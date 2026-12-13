@@ -239,11 +239,41 @@ export default function ForecastWorkspace({
         `${mapPX(p.budgetKwhPerDay).toFixed(1)},${mapPY(p.naiveEqualEnergyLiters).toFixed(1)}`
     )
     .join(" ");
+  const reversedNaivePts = [...tradeoffCurve]
+    .reverse()
+    .map(
+      (p) =>
+        `${mapPX(p.budgetKwhPerDay).toFixed(1)},${mapPY(p.naiveEqualEnergyLiters).toFixed(1)}`
+    )
+    .join(" ");
+  const paretoAdvantagePolygon = `${nadaCurvePts} ${reversedNaivePts}`;
+
+  // 48h LiFePO4 Battery SoC (%) SVG Geometry
+  const socW = 420;
+  const socH = 74;
+  const socPadL = 28;
+  const socPadR = 10;
+  const socPadT = 8;
+  const socPadB = 16;
+  const socArr = solarSim.hourlyBatterySocPct;
+  const socMapX = (idx: number) =>
+    socPadL + (idx / Math.max(1, socArr.length - 1)) * (socW - socPadL - socPadR);
+  const socMapY = (pct: number) =>
+    socPadT + (socH - socPadT - socPadB) * (1 - Math.min(100, Math.max(0, pct)) / 100);
+  const socLinePts = socArr
+    .map((pct, i) => `${socMapX(i).toFixed(1)},${socMapY(pct).toFixed(1)}`)
+    .join(" ");
+  const socAreaPts =
+    socArr.length > 0
+      ? `${socMapX(0).toFixed(1)},${socH - socPadB} ${socLinePts} ${socMapX(
+          socArr.length - 1
+        ).toFixed(1)},${socH - socPadB}`
+      : "";
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       {/* DATA PROVENANCE & FRESHNESS */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E5E3DC] rounded-xl px-4 py-2.5 text-xs">
+      <div className="nada-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           {forecastSource === "live" ? (
             <span className="inline-flex items-center gap-1.5 font-medium text-[#0F766E] bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full">
@@ -278,7 +308,7 @@ export default function ForecastWorkspace({
       </div>
 
       {/* CONTROL BAR */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="nada-card rounded-2xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
             {isAr ? "١. الموقع في الظفرة" : "1. Al Dhafra Location"}
@@ -387,11 +417,11 @@ export default function ForecastWorkspace({
 
       {/* EQUAL-ENERGY HEADLINE KPI STRIP */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
-        <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
-          <span className="text-xs text-gray-500 block">
+        <div className="nada-card rounded-2xl p-4 border-t-2 border-t-[#0F766E]">
+          <span className="text-xs font-medium text-gray-500 block">
             {isAr ? "مقارنة الطاقة المتساوية (٤٨ ساعة)" : "Equal-Energy Baselines (Same kWh)"}
           </span>
-          <div className="text-xl font-bold text-[#0F766E] mt-1 font-mono">
+          <div className="text-2xl font-bold text-[#0F766E] mt-1 font-mono">
             {result.fixedNightTimer.deltaVsFixedTimerPct >= 0 ? "+" : ""}
             {result.fixedNightTimer.deltaVsFixedTimerPct}%{" "}
             <span className="text-xs font-medium text-gray-600">vs Fixed Timer</span>
@@ -402,8 +432,8 @@ export default function ForecastWorkspace({
           </span>
         </div>
 
-        <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
-          <span className="text-xs text-gray-500 block">
+        <div className="nada-card rounded-2xl p-4 border-t-2 border-t-[#111827]">
+          <span className="text-xs font-medium text-gray-500 block">
             {isAr ? "إنتاج ٤٨ ساعة (±١٥٪ نطاق ثقة)" : "48h Harvest (±15% Uncertainty)"}
           </span>
           <div className="text-2xl font-bold text-[#111827] mt-1 font-mono">
@@ -416,8 +446,8 @@ export default function ForecastWorkspace({
           </span>
         </div>
 
-        <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
-          <span className="text-xs text-gray-500 block">
+        <div className="nada-card rounded-2xl p-4 border-t-2 border-t-[#0369A1]">
+          <span className="text-xs font-medium text-gray-500 block">
             {isAr ? "كفاءة الطاقة المحققة" : "Realized Yield Efficiency"}
           </span>
           <div className="text-2xl font-bold text-[#0369A1] mt-1 font-mono">
@@ -430,8 +460,8 @@ export default function ForecastWorkspace({
           </span>
         </div>
 
-        <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
-          <span className="text-xs text-gray-500 block">
+        <div className="nada-card rounded-2xl p-4 border-t-2 border-t-[#B45309]">
+          <span className="text-xs font-medium text-gray-500 block">
             {isAr ? "توفير تآكل الفلاتر بالغبار" : "Avoidable Filter Wear Guard"}
           </span>
           <div className="text-2xl font-bold text-[#B45309] mt-1 font-mono">
@@ -446,7 +476,7 @@ export default function ForecastWorkspace({
       </div>
 
       {/* 48-HOUR FORECAST + SOLAR OVERLAY CHART */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5">
+      <div className="nada-card rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 className="text-sm sm:text-base font-semibold text-[#111827]">
@@ -483,7 +513,7 @@ export default function ForecastWorkspace({
       {/* OFF-GRID SOLAR + BATTERY NIGHT-SHIFT SIMULATOR  &  WATER-VS-ENERGY PARETO CURVE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* LEFT: EQUAL-CAPEX OFF-GRID SOLAR + BATTERY SIMULATOR */}
-        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-6 nada-card rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
@@ -609,6 +639,87 @@ export default function ForecastWorkspace({
             </div>
           </div>
 
+          {/* 48h LiFePO4 Battery State-of-Charge Sparkline */}
+          {socArr.length > 1 && (
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-3 space-y-1.5">
+              <div className="flex justify-between items-center text-[11px]">
+                <span className="font-semibold text-gray-700">
+                  {isAr
+                    ? "شحن وتفريغ البطارية خلال ٤٨ ساعة (SoC %)"
+                    : "48h LiFePO₄ Battery State-of-Charge Cycle (Solar Charge → Night Harvest)"}
+                </span>
+                <span className="font-mono text-[#0F766E] font-semibold">
+                  {batteryCapacityKwh} kWh ({solarSim.usableBatteryKwh} kWh usable)
+                </span>
+              </div>
+              <svg viewBox={`0 0 ${socW} ${socH}`} className="w-full h-[74px] block">
+                <defs>
+                  <linearGradient id="nadaSocGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#0F766E" stopOpacity="0.32" />
+                    <stop offset="100%" stopColor="#0F766E" stopOpacity="0.03" />
+                  </linearGradient>
+                </defs>
+                {[0, 50, 100].map((pct) => {
+                  const y = socMapY(pct);
+                  return (
+                    <g key={pct}>
+                      <line
+                        x1={socPadL}
+                        y1={y}
+                        x2={socW - socPadR}
+                        y2={y}
+                        stroke="#E5E3DC"
+                        strokeDasharray="3 3"
+                        strokeWidth="0.9"
+                      />
+                      <text
+                        x={socPadL - 4}
+                        y={y + 3}
+                        textAnchor="end"
+                        fill="#9CA3AF"
+                        fontSize="8.5"
+                        fontFamily="monospace"
+                      >
+                        {pct}%
+                      </text>
+                    </g>
+                  );
+                })}
+                <polygon points={socAreaPts} fill="url(#nadaSocGrad)" />
+                <polyline
+                  fill="none"
+                  stroke="#0F766E"
+                  strokeWidth="2"
+                  strokeLinejoin="round"
+                  points={socLinePts}
+                />
+                <text x={socPadL} y={socH - 3} fill="#6B7280" fontSize="8.5" fontFamily="monospace">
+                  0h
+                </text>
+                <text
+                  x={socMapX(Math.floor(socArr.length / 2))}
+                  y={socH - 3}
+                  textAnchor="middle"
+                  fill="#6B7280"
+                  fontSize="8.5"
+                  fontFamily="monospace"
+                >
+                  24h
+                </text>
+                <text
+                  x={socW - socPadR}
+                  y={socH - 3}
+                  textAnchor="end"
+                  fill="#6B7280"
+                  fontSize="8.5"
+                  fontFamily="monospace"
+                >
+                  48h
+                </text>
+              </svg>
+            </div>
+          )}
+
           <p className="text-[11px] text-gray-500 leading-relaxed">
             {isAr
               ? `مقارنة مرجعية: تشغيل نهاري بنفس الألواح (${pvArrayKwp} kWp بدون بطارية) ينتج ${solarSim.directMiddayLiters} L فقط. معامل أداء الألواح PR=0.78، عمق تفريغ DoD=85%، كفاءة بطارية RTE=90%.`
@@ -617,7 +728,7 @@ export default function ForecastWorkspace({
         </div>
 
         {/* RIGHT: WATER-VS-ENERGY PARETO TRADE-OFF CURVE */}
-        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+        <div className="lg:col-span-6 nada-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
               <h3 className="text-sm font-semibold text-[#111827]">
@@ -655,6 +766,7 @@ export default function ForecastWorkspace({
               );
             })}
 
+            <polygon points={paretoAdvantagePolygon} fill="#0F766E" fillOpacity="0.10" />
             <polyline
               fill="none"
               stroke="#6B7280"
@@ -662,7 +774,7 @@ export default function ForecastWorkspace({
               strokeDasharray="4 3"
               points={naiveCurvePts}
             />
-            <polyline fill="none" stroke="#0F766E" strokeWidth="2.4" points={nadaCurvePts} />
+            <polyline fill="none" stroke="#0F766E" strokeWidth="2.5" strokeLinejoin="round" points={nadaCurvePts} />
 
             {/* Current budget dot */}
             <circle
@@ -686,7 +798,7 @@ export default function ForecastWorkspace({
 
       {/* LOWER TWO COLUMNS: RUN WINDOWS + SMART-RELAY AUTOMATION / APPLES-TO-APPLES TABLE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 space-y-4">
+        <div className="lg:col-span-6 nada-card rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#0F766E]" />
@@ -834,7 +946,7 @@ export default function ForecastWorkspace({
         </div>
 
         {/* RIGHT: HONEST 4-COLUMN APPLES-TO-APPLES AUDIT TABLE */}
-        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
+        <div className="lg:col-span-6 nada-card rounded-2xl overflow-hidden">
           <div className="px-4 sm:px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
             <h3 className="text-sm font-semibold text-[#111827]">
               {isAr

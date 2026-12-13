@@ -26,7 +26,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5 text-sm">
-      <div className="bg-white border border-[#E5E3DC] rounded-xl p-5 sm:p-6 space-y-2">
+      <div className="nada-card rounded-2xl p-5 sm:p-6 space-y-2 border-t-2 border-t-[#0C2D2B]">
         <h2 className="text-lg font-bold text-[#111827]">
           {isAr
             ? "التحقق التاريخي، اختبار المؤقت الليلي الثابت، والاقتصاديات الشفافة"
@@ -89,7 +89,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
       )}
 
       {/* 1. Synthetic Forecast-Noise Sensitivity Test Table */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
+      <div className="nada-card rounded-2xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
           <h3 className="text-sm font-bold text-[#111827]">
             {isAr
@@ -145,7 +145,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
       </div>
 
       {/* 2. Uncalibrated Physics & Assumption Disclosure */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl p-5 sm:p-6 space-y-3">
+      <div className="nada-card rounded-2xl p-5 sm:p-6 space-y-3">
         <h3 className="text-sm font-bold text-[#111827]">
           {isAr
             ? "٢. الديناميكا الحرارية والافتراضات الفيزيائية غير المعايرة (±١٥٪)"
@@ -164,7 +164,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
       </div>
 
       {/* 3. Ma Hawa Specs */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
+      <div className="nada-card rounded-2xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
           <h3 className="text-sm font-bold text-[#111827]">3. Published Ma Hawa AWG Specifications</h3>
         </div>
@@ -197,7 +197,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
       </div>
 
       {/* 4. Indicative Economics & Water Cost Benchmarks */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
+      <div className="nada-card rounded-2xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
           <h3 className="text-sm font-bold text-[#111827]">
             4. Indicative UAE Economics &amp; Water Cost Benchmark (AED / Liter)

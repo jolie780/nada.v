@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { ArrowRight, BatteryCharging, MapPin, Sun } from "lucide-react";
+import { ArrowRight, BatteryCharging, Droplets, Layers, MapPin, Sun } from "lucide-react";
 import { MA_HAWA_MODELS, getAwgModel } from "@/lib/awgModels";
 import { recommendOffGridSystem } from "@/lib/solarSizing";
 import type { AtlasDataset, AtlasSite } from "@/lib/types";
@@ -52,7 +52,7 @@ const MAX_LAT = 24.65;
 
 function project(lat: number, lon: number) {
   const x = ((lon - MIN_LON) / (MAX_LON - MIN_LON)) * 780;
-  const y = (1 - (lat - MIN_LAT) / (MAX_LAT - MIN_LAT)) * 340;
+  const y = (1 - (lat - MIN_LAT) / (MAX_LAT - MIN_LAT)) * 355;
   return { x, y };
 }
 
@@ -60,8 +60,20 @@ function yieldColor(litersPerDay: number): string {
   if (litersPerDay >= 140) return "#0F766E";
   if (litersPerDay >= 100) return "#0284C7";
   if (litersPerDay >= 65) return "#D97706";
-  return "#9CA3AF";
+  return "#6B7280";
 }
+
+function zoneBadgeStyle(zone: string): string {
+  if (zone === "Island" || zone === "Coastal") {
+    return "bg-sky-50 text-sky-900 border-sky-200";
+  }
+  if (zone === "Inland") {
+    return "bg-amber-50 text-amber-900 border-amber-200";
+  }
+  return "bg-stone-100 text-stone-800 border-stone-200";
+}
+
+type ZoneFilter = "all" | "coastal" | "inland" | "desert";
 
 export default function AlDhafraAtlasView({
   atlas,
@@ -71,6 +83,8 @@ export default function AlDhafraAtlasView({
 }: AlDhafraAtlasViewProps) {
   const [monthIdx, setMonthIdx] = useState<number>(0);
   const [inspectedId, setInspectedId] = useState<string>(selectedSiteId);
+  const [hoveredSiteId, setHoveredSiteId] = useState<string | null>(null);
+  const [zoneFilter, setZoneFilter] = useState<ZoneFilter>("all");
   const [targetLitersDay, setTargetLitersDay] = useState<number>(400);
   const [plannerModelId, setPlannerModelId] = useState<string>("gen-m1");
 
@@ -82,10 +96,35 @@ export default function AlDhafraAtlasView({
     [atlas.sites, inspectedId]
   );
 
+  const hoveredSite = useMemo(
+    () => (hoveredSiteId ? atlas.sites.find((s) => s.id === hoveredSiteId) ?? null : null),
+    [atlas.sites, hoveredSiteId]
+  );
+
   const fleetPlan = useMemo(
     () => recommendOffGridSystem(targetLitersDay, inspectedSite, plannerModel),
     [targetLitersDay, inspectedSite, plannerModel]
   );
+
+  const executiveSummary = useMemo(() => {
+    const genM1 = getAwgModel("gen-m1");
+    const sortedAnnual = [...atlas.sites].sort(
+      (a, b) => b.annualAvgDailyLiters - a.annualAvgDailyLiters
+    );
+    const best = sortedAnnual[0];
+    const lowest = sortedAnnual[sortedAnnual.length - 1];
+    const ratio = (best.annualAvgDailyLiters / Math.max(1, lowest.annualAvgDailyLiters)).toFixed(1);
+    const lcows = atlas.sites.map(
+      (s) => recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1).estimatedOffGridLcowAedPerL
+    );
+    return {
+      best,
+      lowest,
+      ratio,
+      minLcow: Math.min(...lcows).toFixed(2),
+      maxLcow: Math.max(...lcows).toFixed(2),
+    };
+  }, [atlas.sites]);
 
   const getSiteMetric = (site: AtlasSite) => {
     const scale = plannerModel.ratedLitersPerDay / 220.0;
@@ -107,41 +146,144 @@ export default function AlDhafraAtlasView({
   };
 
   const sortedSites = useMemo(() => {
-    return [...atlas.sites].sort(
+    const filtered = atlas.sites.filter((s) => {
+      if (zoneFilter === "all") return true;
+      if (zoneFilter === "coastal") return s.zone === "Coastal" || s.zone === "Island";
+      if (zoneFilter === "inland") return s.zone === "Inland";
+      return s.zone === "Oasis" || s.zone === "Deep Desert";
+    });
+    return [...filtered].sort(
       (a, b) => getSiteMetric(b).dailyLiters - getSiteMetric(a).dailyLiters
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [atlas.sites, monthIdx, plannerModelId]);
+  }, [atlas.sites, monthIdx, plannerModelId, zoneFilter]);
+
+  const maxMetricDailyLiters = Math.max(
+    1,
+    ...atlas.sites.map((s) => getSiteMetric(s).dailyLiters)
+  );
 
   const maxInspectedMonthL = Math.max(
     180,
     ...inspectedSite.monthly.map((m) => m.avgDailyLiters)
   );
 
+  const quickPresets = ["dalma", "al-mirfa", "madinat-zayed", "mezairaa", "qasr-al-sarab"]
+    .map((id) => atlas.sites.find((s) => s.id === id))
+    .filter((s): s is AtlasSite => Boolean(s));
+
+  // Visual LCOW Horizontal Track positions (0.00 -> 2.00 AED/L)
+  const clampPct = (val: number) => Math.max(1, Math.min(98, (val / 2.0) * 100));
+  const offGridPinPct = clampPct(fleetPlan.estimatedOffGridLcowAedPerL);
+  const gridPinPct = clampPct(fleetPlan.estimatedGridLcowAedPerL);
+
   return (
-    <div dir={isAr ? "rtl" : "ltr"} className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      {/* EXECUTIVE FLEET & OFF-GRID SITING PLANNER */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] mb-1">
+    <div dir={isAr ? "rtl" : "ltr"} className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+      {/* ARCHITECTURAL EXECUTIVE INSIGHT BANNER */}
+      <section className="relative overflow-hidden rounded-2xl bg-[#0C2D2B] text-white border border-[#164945] px-5 py-5 sm:px-7 sm:py-6 shadow-sm">
+        {/* Subtle topographic contour lines */}
+        <svg
+          viewBox="0 0 900 180"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full opacity-[0.09] pointer-events-none"
+          aria-hidden="true"
+        >
+          <path d="M-20,140 Q180,85 380,125 T780,95 T940,120" fill="none" stroke="#D4B483" strokeWidth="1.5" />
+          <path d="M-20,110 Q210,55 420,95 T810,60 T940,85" fill="none" stroke="#D4B483" strokeWidth="1.2" />
+          <path d="M-20,168 Q160,120 350,152 T760,130 T940,150" fill="none" stroke="#5EEAD4" strokeWidth="1.2" />
+        </svg>
+
+        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4B483]">
+              <Droplets className="w-3.5 h-3.5" />
               {isAr
-                ? "أداة التخطيط الإقليمي • أين ننشر الوحدات وكم نحتاج من الطاقة الشمسية؟"
-                : "Regional Siting & Sizing Planner • Where & How to Deploy AWGs in Al Dhafra"}
-            </span>
-            <h2 className="text-base sm:text-lg font-bold text-[#111827]">
+                ? "مفارقة الصحراء: الشمس ظهراً، والرطوبة ليلاً"
+                : "The Al Dhafra Solar-Humidity Decision Engine"}
+            </div>
+            <h2 className="text-lg sm:text-xl font-bold leading-snug text-white">
               {isAr
-                ? "أطلس الظفرة للطاقة الشمسية وملاءمة حصاد المياه (٢٠ موقعاً — ٢٠٢٥)"
-                : "Al Dhafra Solar-Humidity Suitability Atlas (20 Real Sites • 2025 ERA5)"}
+                ? "أين ننشر أجهزة ماء الهوا، وكم نحتاج من الطاقة الشمسية والبطاريات بأقل تكلفة للتر؟"
+                : "Solar peaks when desert air is driest. NADA maps where AWGs work, sizes equal-CAPEX solar + battery, and automates dust lockouts."}
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
-              {atlas.dataSource}
-            </p>
+            {/* 1-click climate contrast presets */}
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <span className="text-[11px] text-teal-200/80 me-1">
+                {isAr ? "مقارنة سريعة:" : "Compare microclimates:"}
+              </span>
+              {quickPresets.map((preset) => {
+                const active = preset.id === inspectedSite.id;
+                return (
+                  <button
+                    key={preset.id}
+                    onClick={() => setInspectedId(preset.id)}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
+                      active
+                        ? "bg-[#D4B483] text-[#0C2D2B] font-semibold"
+                        : "bg-white/10 text-teal-50 hover:bg-white/20"
+                    }`}
+                  >
+                    {isAr ? preset.nameAr.split("(")[0].trim() : preset.nameEn.split("(")[0].trim()} (
+                    {preset.annualAvgDailyLiters} L/d)
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Planner Inputs: Target Demand + Model + Season */}
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0 tabular-nums">
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
+                {isAr ? "تفاوت المواقع" : "Site Spread"}
+              </span>
+              <span className="text-lg sm:text-xl font-bold font-mono text-white">
+                {executiveSummary.ratio}×
+              </span>
+              <span className="text-[10.5px] text-teal-100/80 block">
+                {executiveSummary.best.annualAvgDailyLiters} vs {executiveSummary.lowest.annualAvgDailyLiters} L/d
+              </span>
+            </div>
+
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
+                {isAr ? "تكلفة اللتر (شمس)" : "Off-Grid LCOW"}
+              </span>
+              <span className="text-lg sm:text-xl font-bold font-mono text-[#D4B483]">
+                {executiveSummary.minLcow}–{executiveSummary.maxLcow}
+              </span>
+              <span className="text-[10.5px] text-teal-100/80 block">AED/L (vs 1.0–2.0 bottled)</span>
+            </div>
+
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
+              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
+                {isAr ? "بيانات ٢٠٢٥ حقيقية" : "2025 ERA5 Dataset"}
+              </span>
+              <span className="text-lg sm:text-xl font-bold font-mono text-white">175,200h</span>
+              <span className="text-[10.5px] text-teal-100/80 block">20 Sites × 8,760 hrs</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* EXECUTIVE FLEET & OFF-GRID SITING PLANNER */}
+      <div className="nada-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] mb-0.5">
+              {isAr
+                ? "مخطط الأسطول والتكلفة الإقليمي"
+                : "Fleet Sizer & Economics Calculator"}
+            </span>
+            <h3 className="text-base sm:text-lg font-bold text-[#111827]">
+              {isAr
+                ? `تخصيص النظام لموقع: ${inspectedSite.nameAr}`
+                : `Sizing & Cost Profile — ${inspectedSite.nameEn}`}
+            </h3>
+            <p className="text-xs text-gray-500 mt-0.5">{atlas.dataSource}</p>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[540px]">
-            <div>
+            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2">
               <div className="flex justify-between text-xs font-semibold mb-1">
                 <span className="text-gray-700">{isAr ? "الاحتياج اليومي" : "Target Demand"}</span>
                 <span className="font-mono text-[#0F766E]">{targetLitersDay} L/d</span>
@@ -157,14 +299,14 @@ export default function AlDhafraAtlasView({
               />
             </div>
 
-            <div>
+            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2">
               <label className="block text-xs font-semibold text-gray-700 mb-1">
                 {isAr ? "طراز ماء الهوا" : "Ma Hawa Model"}
               </label>
               <select
                 value={plannerModelId}
                 onChange={(e) => setPlannerModelId(e.target.value)}
-                className="w-full bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg px-2 py-1.5 text-xs font-medium text-gray-900"
+                className="w-full bg-white border border-[#E5E3DC] rounded-lg px-2 py-1 text-xs font-medium text-gray-900"
               >
                 {MA_HAWA_MODELS.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -174,10 +316,10 @@ export default function AlDhafraAtlasView({
               </select>
             </div>
 
-            <div>
+            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2">
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="text-gray-700">{isAr ? "الشهر" : "Month"}</span>
-                <span className="text-[#0F766E]">
+                <span className="text-gray-700">{isAr ? "الموسم / الشهر" : "Season"}</span>
+                <span className="text-[#0F766E] font-semibold">
                   {isAr ? MONTH_NAMES_AR[monthIdx] : MONTH_NAMES_EN[monthIdx]}
                 </span>
               </div>
@@ -194,55 +336,53 @@ export default function AlDhafraAtlasView({
           </div>
         </div>
 
-        {/* Recommended Off-Grid Deployment Sizing & Economics Summary for Inspected Location */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-[#EFECE6] tabular-nums">
-          <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
-            <span className="text-[11px] text-gray-500 block">
-              {isAr
-                ? `عدد وحدات ${plannerModel.name} المطلوبة`
-                : `Units Needed (${inspectedSite.nameEn.split("(")[0].trim()})`}
+        {/* 5 KPI CARDS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 tabular-nums">
+          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#111827]">
+            <span className="text-[11px] font-medium text-gray-500 block">
+              {isAr ? "عدد الوحدات المطلوبة" : "Fleet Sizing"}
             </span>
-            <span className="text-lg font-bold font-mono text-[#111827]">
+            <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
               {fleetPlan.unitsNeeded}× {plannerModel.name.replace("Ma Hawa ", "")}
             </span>
             <span className="text-[11px] text-gray-600 block">
-              ~{fleetPlan.expectedDailyLitersPerUnit} L/d {isAr ? "لكل وحدة" : "per unit avg"}
+              ~{fleetPlan.expectedDailyLitersPerUnit} L/d {isAr ? "لكل وحدة" : "avg per unit"}
             </span>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
-            <span className="text-[11px] text-gray-500 flex items-center gap-1">
+          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-amber-500">
+            <span className="text-[11px] font-medium text-gray-500 flex items-center gap-1">
               <Sun className="w-3.5 h-3.5 text-amber-600" />
-              {isAr ? "ألواح الطاقة الشمسية المطلوبة" : "Recommended Solar PV"}
+              {isAr ? "قدرة الألواح الشمسية" : "Solar PV Array"}
             </span>
-            <span className="text-lg font-bold font-mono text-[#111827]">
+            <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
               {fleetPlan.recommendedPvKwp} kWp
             </span>
             <span className="text-[11px] text-gray-600 block">
-              {inspectedSite.meanPeakSunHours} {isAr ? "ساعة ذروة شمسية/يوم" : "peak sun hrs/day"}
+              {inspectedSite.meanPeakSunHours} {isAr ? "ساعة ذروة/يوم" : "peak sun hrs/day"}
             </span>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
-            <span className="text-[11px] text-gray-500 flex items-center gap-1">
+          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#0F766E]">
+            <span className="text-[11px] font-medium text-gray-500 flex items-center gap-1">
               <BatteryCharging className="w-3.5 h-3.5 text-[#0F766E]" />
-              {isAr ? "بطارية تخزين للعمل الليلي" : "LiFePO₄ Night Battery"}
+              {isAr ? "بطارية العمل الليلي" : "LiFePO₄ Storage"}
             </span>
-            <span className="text-lg font-bold font-mono text-[#0F766E]">
+            <span className="text-xl font-bold font-mono text-[#0F766E] block mt-0.5">
               {fleetPlan.recommendedBatteryKwh} kWh
             </span>
             <span className="text-[11px] text-gray-600 block">
               {isAr
-                ? `رطوبة نهار ${inspectedSite.daytimeMeanRhPct}% ← ليل ${inspectedSite.nighttimeMeanRhPct}%`
+                ? `نهار ${inspectedSite.daytimeMeanRhPct}% ← ليل ${inspectedSite.nighttimeMeanRhPct}%`
                 : `Day RH ${inspectedSite.daytimeMeanRhPct}% → Night ${inspectedSite.nighttimeMeanRhPct}%`}
             </span>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
-            <span className="text-[11px] text-gray-500 block">
-              {isAr ? "التكلفة الرأسمالية التقديرية" : "Est. System CAPEX (AED)"}
+          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#0369A1]">
+            <span className="text-[11px] font-medium text-gray-500 block">
+              {isAr ? "التكلفة الرأسمالية التقديرية" : "Est. System CAPEX"}
             </span>
-            <span className="text-lg font-bold font-mono text-[#111827]">
+            <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
               AED {fleetPlan.estimatedCapexAed.toLocaleString()}
             </span>
             <span className="text-[11px] text-gray-600 block">
@@ -251,16 +391,16 @@ export default function AlDhafraAtlasView({
                   ? `استرداد ~${fleetPlan.bottledWaterPaybackYears} سنة مقابل المعبأ`
                   : `~${fleetPlan.bottledWaterPaybackYears} yr payback vs bottled`
                 : isAr
-                ? "تقدير تخطيطي"
+                ? "تقدير تخطيطي إماراتي"
                 : "Indicative UAE estimate"}
             </span>
           </div>
 
-          <div className="p-3 rounded-lg bg-teal-50/70 border border-teal-200">
-            <span className="text-[11px] text-teal-900 block">
-              {isAr ? "تكلفة اللتر المستوية (LCOW)" : "Indicative LCOW (AED/L)"}
+          <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 border-t-2 border-t-[#0F766E]">
+            <span className="text-[11px] font-semibold text-teal-900 block">
+              {isAr ? "تكلفة اللتر المستوية" : "Indicative LCOW"}
             </span>
-            <span className="text-lg font-bold font-mono text-[#0F766E]">
+            <span className="text-xl font-bold font-mono text-[#0F766E] block mt-0.5">
               AED {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L
             </span>
             <span className="text-[11px] text-teal-900 block">
@@ -271,174 +411,319 @@ export default function AlDhafraAtlasView({
           </div>
         </div>
 
-        <p className="text-[11px] text-gray-500 bg-[#FAF9F6] border border-[#EFECE6] rounded-lg px-3 py-2">
-          {isAr
-            ? "تقدير تخطيطي إماراتي (PV 3,200 درهم/kWp، بطارية 1,350 درهم/kWh، عمر 10 سنوات): مجدٍ لاستبدال المياه المعبأة (1.0–2.0 درهم/لتر) وبعض المواقع النائية، وليس منافساً لتحلية الآبار الزراعية الرخيصة (0.02–0.05 درهم/لتر) أو صهاريج المياه (0.05–0.12 درهم/لتر)."
-            : "Indicative UAE planning estimate (not a Ma Hawa quote). Economical vs. bottled drinking water (AED 1.0–2.0/L); NOT competitive with bulk farm RO (AED 0.02–0.05/L) or cheap trucked water (AED 0.05–0.12/L)."}
-        </p>
-      </div>
-
-      {/* MAP + SELECTED SITE MISMATCH & SEASONAL PROFILE */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-[#E5E3DC] bg-[#FAF9F6] flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-semibold text-gray-800">
+        {/* VISUAL HORIZONTAL LCOW BENCHMARK BAR (0 -> 2.00 AED/L) */}
+        <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="font-semibold text-gray-700">
               {isAr
-                ? "انقر على أي مدينة لمقارنة ملاءمتها وتكلفة الطاقة"
-                : "Click any Al Dhafra settlement to inspect suitability & sizing"}
+                ? "موقع هذا النظام على مقياس تكلفة المياه في الإمارات (درهم / لتر)"
+                : "Where This Site Lands on UAE Water Cost Benchmarks (AED / Liter)"}
             </span>
-            <div className="flex items-center gap-3 text-[11px] text-gray-600">
-              <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] inline-block" /> Optimal
+            <span className="text-gray-500">
+              {isAr
+                ? "مجدٍ بديلاً للمياه المعبأة، وليس بديلاً للآبار الزراعية"
+                : "Competitive vs. bottled potable water (1.0–2.0), NOT farm brackish RO (0.02–0.05)"}
+            </span>
+          </div>
+
+          <div className="relative h-7 rounded-lg bg-white border border-[#E5E3DC] overflow-visible">
+            {/* Shaded cost zones */}
+            <div
+              className="absolute top-0 bottom-0 left-[1%] w-[2.5%] bg-sky-100 border-x border-sky-300"
+              title="Farm Brackish RO (AED 0.02–0.05/L)"
+            />
+            <div
+              className="absolute top-0 bottom-0 left-[2.5%] w-[3.5%] bg-amber-100/80 border-r border-amber-300"
+              title="Trucked Water (AED 0.05–0.12/L)"
+            />
+            <div
+              className="absolute top-0 bottom-0 left-[50%] right-0 bg-rose-50 border-l border-rose-200 rounded-r-lg"
+              title="UAE Bottled Water (AED 1.00–2.00/L)"
+            />
+            <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-rose-800">
+              Bottled Water (AED 1.00–2.00/L)
+            </span>
+            <span className="hidden sm:inline absolute left-[8%] top-1/2 -translate-y-1/2 text-[10px] text-gray-500">
+              RO 0.02–0.05 • Trucked 0.05–0.12
+            </span>
+
+            {/* Grid Pin */}
+            <div
+              className="absolute top-0 bottom-0 w-0.5 bg-[#0369A1]"
+              style={{ left: `${gridPinPct}%` }}
+              title={`Grid-Connected AWG: AED ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L`}
+            >
+              <span className="absolute -top-2 -translate-x-1/2 px-1 py-0.2 rounded bg-[#0369A1] text-white text-[9px] font-mono font-semibold whitespace-nowrap">
+                Grid {fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}
               </span>
-              <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7] inline-block" /> Good
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] inline-block" /> Night-Only
-              </span>
-              <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#9CA3AF] inline-block" /> Low
+            </div>
+
+            {/* Off-Grid Solar Pin */}
+            <div
+              className="absolute top-0 bottom-0 w-0.5 bg-[#0F766E]"
+              style={{ left: `${offGridPinPct}%` }}
+              title={`Off-Grid Solar AWG: AED ${fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L`}
+            >
+              <span className="absolute -bottom-2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-[#0C2D2B] text-white text-[9.5px] font-mono font-bold whitespace-nowrap shadow-sm">
+                Solar {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}
               </span>
             </div>
           </div>
 
-          <svg viewBox="0 0 780 340" className="w-full h-[320px] block bg-[#F5F2EB]">
-            <path
-              d="M 0,0 L 780,0 L 780,95 Q 590,82 430,78 Q 220,70 0,108 Z"
-              fill="#DCEBF3"
-            />
-            <path
-              d="M 0,108 Q 220,70 430,78 Q 590,82 780,95"
-              fill="none"
-              stroke="#8EB7CE"
-              strokeWidth="1.5"
-            />
-            <text x="645" y="42" fill="#4B728A" fontSize="10" fontWeight="600">
-              ARABIAN GULF
-            </text>
+          <div className="flex justify-between text-[10px] font-mono text-gray-400 pt-1">
+            <span>AED 0.00</span>
+            <span>AED 0.50</span>
+            <span>AED 1.00</span>
+            <span>AED 1.50</span>
+            <span>AED 2.00/L</span>
+          </div>
+        </div>
+      </div>
 
-            {[52.0, 52.8, 53.6, 54.4].map((lon) => {
-              const p = project(23.5, lon);
-              return (
-                <g key={lon}>
-                  <line x1={p.x} y1={0} x2={p.x} y2={340} stroke="#E6E1D6" strokeWidth="1" />
-                  <text x={p.x + 3} y={332} fill="#8C867A" fontSize="9" fontFamily="monospace">
-                    {lon.toFixed(1)}°E
-                  </text>
-                </g>
-              );
-            })}
-            {[23.0, 23.5, 24.0, 24.5].map((lat) => {
-              const p = project(lat, 53.0);
-              return (
-                <g key={lat}>
-                  <line x1={0} y1={p.y} x2={780} y2={p.y} stroke="#E6E1D6" strokeWidth="1" />
-                  <text x={8} y={p.y - 3} fill="#8C867A" fontSize="9" fontFamily="monospace">
-                    {lat.toFixed(1)}°N
-                  </text>
-                </g>
-              );
-            })}
+      {/* CARTOGRAPHIC MAP + SELECTED SITE MISMATCH & SEASONAL PROFILE */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-7 nada-card rounded-2xl overflow-hidden flex flex-col">
+          <div className="px-4 py-3 border-b border-[#E5E3DC] bg-[#FAF9F6] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="font-semibold text-gray-800 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-[#0F766E]" />
+              {isAr
+                ? "خريطة مواقع الظفرة — انقر أو مرر للمقارنة"
+                : "Al Dhafra Suitability Atlas — Hover or click any settlement"}
+            </span>
+            <div className="flex items-center gap-3 text-[11px] text-gray-600">
+              <span className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] inline-block" /> ≥140 L/d
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#0284C7] inline-block" /> ≥100 L/d
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] inline-block" /> ≥65 L/d
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#6B7280] inline-block" /> Desert
+              </span>
+            </div>
+          </div>
 
-            {atlas.sites.map((site) => {
-              const pt = project(site.lat, site.lon);
-              const genM1Monthly =
-                monthIdx === 0
-                  ? site.annualAvgDailyLiters
-                  : site.monthly[monthIdx - 1].avgDailyLiters;
-              const col = yieldColor(genM1Monthly);
-              const r = Math.max(5.5, Math.min(13, 4 + genM1Monthly / 20));
-              const isSelected = site.id === inspectedSite.id;
+          <div className="relative flex-1 bg-[#F4F0E6]">
+            <svg viewBox="0 0 780 355" className="w-full h-[340px] block select-none">
+              <defs>
+                <radialGradient id="nadaOptimalHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#0F766E" stopOpacity="0.24" />
+                  <stop offset="100%" stopColor="#0F766E" stopOpacity="0" />
+                </radialGradient>
+              </defs>
 
-              return (
-                <g
-                  key={site.id}
-                  onClick={() => setInspectedId(site.id)}
-                  className="cursor-pointer"
-                >
-                  {isSelected && (
+              {/* Arabian Gulf bathymetry bands */}
+              <path d="M 0,0 L 780,0 L 780,88 Q 590,74 430,70 Q 220,62 0,104 Z" fill="#D5E7F1" />
+              <path d="M 0,0 L 780,0 L 780,62 Q 590,50 430,48 Q 220,42 0,72 Z" fill="#C4DCEB" />
+              <path
+                d="M 0,104 Q 220,62 430,70 Q 590,74 780,88"
+                fill="none"
+                stroke="#7EA9C2"
+                strokeWidth="1.6"
+              />
+              <text x="635" y="34" fill="#446C85" fontSize="10" fontWeight="700" letterSpacing="1.2">
+                ARABIAN GULF
+              </text>
+
+              {/* Subtle Liwa / Rub' al Khali elevation contours */}
+              <path
+                d="M 60,295 Q 260,245 480,275 T 770,255"
+                fill="none"
+                stroke="#E5DEC9"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M 20,250 Q 240,210 490,232 T 775,212"
+                fill="none"
+                stroke="#EAE4D3"
+                strokeWidth="1"
+              />
+
+              {/* Subtle E11 Coastal & E45 Liwa highway corridors */}
+              <path
+                d="M 45,132 Q 240,108 460,106 T 730,108"
+                fill="none"
+                stroke="#CFC8B8"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+              />
+              <path
+                d="M 555,108 Q 565,195 572,285"
+                fill="none"
+                stroke="#CFC8B8"
+                strokeWidth="1.2"
+                strokeDasharray="4 4"
+              />
+              <text x="275" y="99" fill="#9A9383" fontSize="8.5" fontFamily="monospace">
+                E11 CORRIDOR
+              </text>
+              <text x="580" y="210" fill="#9A9383" fontSize="8.5" fontFamily="monospace">
+                E45 LIWA
+              </text>
+
+              {/* Lat/Lon coordinate grid */}
+              {[52.0, 52.8, 53.6, 54.4].map((lon) => {
+                const p = project(23.5, lon);
+                return (
+                  <g key={lon}>
+                    <line x1={p.x} y1={0} x2={p.x} y2={355} stroke="#E8E2D5" strokeWidth="0.8" />
+                    <text x={p.x + 3} y={346} fill="#8C867A" fontSize="9" fontFamily="monospace">
+                      {lon.toFixed(1)}°E
+                    </text>
+                  </g>
+                );
+              })}
+              {[23.0, 23.5, 24.0, 24.5].map((lat) => {
+                const p = project(lat, 53.0);
+                return (
+                  <g key={lat}>
+                    <line x1={0} y1={p.y} x2={780} y2={p.y} stroke="#E8E2D5" strokeWidth="0.8" />
+                    <text x={8} y={p.y - 4} fill="#8C867A" fontSize="9" fontFamily="monospace">
+                      {lat.toFixed(1)}°N
+                    </text>
+                  </g>
+                );
+              })}
+
+              {atlas.sites.map((site) => {
+                const pt = project(site.lat, site.lon);
+                const genM1Monthly =
+                  monthIdx === 0
+                    ? site.annualAvgDailyLiters
+                    : site.monthly[monthIdx - 1].avgDailyLiters;
+                const col = yieldColor(genM1Monthly);
+                const r = Math.max(5.5, Math.min(12.5, 4.2 + genM1Monthly / 21));
+                const isSelected = site.id === inspectedSite.id;
+                const isHovered = site.id === hoveredSiteId;
+
+                return (
+                  <g
+                    key={site.id}
+                    onClick={() => setInspectedId(site.id)}
+                    onMouseEnter={() => setHoveredSiteId(site.id)}
+                    onMouseLeave={() => setHoveredSiteId(null)}
+                    className="cursor-pointer"
+                  >
+                    {genM1Monthly >= 110 && (
+                      <circle cx={pt.x} cy={pt.y} r={r + 13} fill="url(#nadaOptimalHalo)" />
+                    )}
+                    {isSelected && (
+                      <circle
+                        cx={pt.x}
+                        cy={pt.y}
+                        r={r + 6}
+                        fill="none"
+                        stroke="#0F766E"
+                        strokeWidth="1.8"
+                        className="nada-map-pulse"
+                      />
+                    )}
                     <circle
                       cx={pt.x}
                       cy={pt.y}
-                      r={r + 5}
-                      fill="none"
-                      stroke="#111827"
-                      strokeWidth="1.6"
+                      r={isHovered ? r + 1.5 : r}
+                      fill={col}
+                      fillOpacity={isSelected || isHovered ? 1 : 0.88}
+                      stroke="#FFFFFF"
+                      strokeWidth={isSelected ? "2" : "1.5"}
                     />
-                  )}
-                  <circle
-                    cx={pt.x}
-                    cy={pt.y}
-                    r={r}
-                    fill={col}
-                    fillOpacity="0.88"
-                    stroke="#FFFFFF"
-                    strokeWidth="1.5"
-                  />
-                  <text
-                    x={pt.x + r + 4}
-                    y={pt.y + 3.5}
-                    fill="#111827"
-                    fontSize="9.5"
-                    fontWeight={isSelected ? "700" : "500"}
-                  >
-                    {isAr ? site.nameAr.split("(")[0].trim() : site.nameEn.split("(")[0].trim()}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+                    <text
+                      x={pt.x + r + 5}
+                      y={pt.y + 3.5}
+                      fill="#111827"
+                      fontSize={isSelected ? "10.5" : "9.5"}
+                      fontWeight={isSelected ? "700" : "500"}
+                    >
+                      {isAr ? site.nameAr.split("(")[0].trim() : site.nameEn.split("(")[0].trim()}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Interactive Hover Card inside Map Frame */}
+            {hoveredSite && (
+              <div className="pointer-events-none absolute bottom-3 left-3 bg-[#0C2D2B]/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-[#1E5954] backdrop-blur-sm tabular-nums">
+                <div className="font-bold">
+                  {isAr ? hoveredSite.nameAr : hoveredSite.nameEn}{" "}
+                  <span className="text-[#D4B483] font-normal">({hoveredSite.zone})</span>
+                </div>
+                <div className="flex items-center gap-3 text-[11px] font-mono text-teal-100 mt-1">
+                  <span>{getSiteMetric(hoveredSite).dailyLiters} L/d</span>
+                  <span>•</span>
+                  <span>
+                    RH {hoveredSite.daytimeMeanRhPct}% → {hoveredSite.nighttimeMeanRhPct}%
+                  </span>
+                  <span>•</span>
+                  <span>
+                    AED{" "}
+                    {recommendOffGridSystem(
+                      hoveredSite.annualAvgDailyLiters,
+                      hoveredSite,
+                      plannerModel
+                    ).estimatedOffGridLcowAedPerL.toFixed(2)}
+                    /L
+                  </span>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Selected Town Solar-Humidity Mismatch & 12-Month Breakdown */}
-        <div className="lg:col-span-5 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+        <div className="lg:col-span-5 nada-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
           <div>
             <div className="flex items-start justify-between gap-2">
               <div>
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#0F766E]">
-                  {isAr ? inspectedSite.zoneAr : inspectedSite.zone} • {inspectedSite.elevationM} m ASL
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#0F766E]">
+                  <span className={`px-2 py-0.5 rounded-full border text-[10px] ${zoneBadgeStyle(inspectedSite.zone)}`}>
+                    {isAr ? inspectedSite.zoneAr : inspectedSite.zone}
+                  </span>
+                  {inspectedSite.elevationM} m ASL
                 </span>
-                <h3 className="text-base font-bold text-[#111827] mt-0.5">
+                <h3 className="text-base sm:text-lg font-bold text-[#111827] mt-1">
                   {isAr ? inspectedSite.nameAr : inspectedSite.nameEn}
                 </h3>
               </div>
-              <span className="font-mono text-xs text-gray-500">
+              <span className="font-mono text-xs text-gray-500 bg-[#FAF9F6] border border-[#EFECE6] px-2 py-1 rounded-lg">
                 {inspectedSite.lat.toFixed(3)}°N, {inspectedSite.lon.toFixed(3)}°E
               </span>
             </div>
 
             {/* Solar vs Humidity Phase Mismatch Box */}
-            <div className="mt-3 p-3 rounded-lg bg-[#FAF9F6] border border-[#E5E3DC] space-y-1.5 text-xs">
-              <div className="flex justify-between font-medium text-gray-700">
+            <div className="mt-3 p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] space-y-2 text-xs">
+              <div className="flex justify-between font-semibold text-gray-700">
                 <span>
-                  {isAr ? "تباين الرطوبة: النهار مقابل الليل" : "Solar vs. Humidity Mismatch"}
+                  {isAr ? "تباين الرطوبة: النهار مقابل الليل" : "Diurnal RH Swing (Day vs Night)"}
                 </span>
                 <span className="font-mono text-[#0369A1]">
-                  {inspectedSite.daytimeMeanRhPct}% Day vs {inspectedSite.nighttimeMeanRhPct}% Night
+                  {inspectedSite.daytimeMeanRhPct}% Day → {inspectedSite.nighttimeMeanRhPct}% Night
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-2 gap-3 pt-0.5">
                 <div>
-                  <div className="h-2 rounded-full bg-gray-200 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-gray-200 overflow-hidden">
                     <div
-                      className="h-full bg-amber-500"
+                      className="h-full bg-amber-500 rounded-full transition-all"
                       style={{ width: `${inspectedSite.daytimeMeanRhPct}%` }}
                     />
                   </div>
-                  <span className="text-[10.5px] text-gray-500">
-                    {isAr ? "متوسط نهاراً (١٠–١٦)" : "Midday Solar Peak (10–16h)"}
+                  <span className="text-[10.5px] text-gray-500 block mt-1">
+                    {isAr ? "ذروة الشمس نهاراً (١٠–١٦)" : "Midday Solar Peak (10–16h)"}
                   </span>
                 </div>
                 <div>
-                  <div className="h-2 rounded-full bg-gray-200 overflow-hidden">
+                  <div className="h-2.5 rounded-full bg-gray-200 overflow-hidden">
                     <div
-                      className="h-full bg-[#0F766E]"
+                      className="h-full bg-[#0F766E] rounded-full transition-all"
                       style={{ width: `${inspectedSite.nighttimeMeanRhPct}%` }}
                     />
                   </div>
-                  <span className="text-[10.5px] text-gray-500">
-                    {isAr ? "متوسط ليلاً (٢٢–٠٦)" : "Nocturnal Humidity Peak (22–06h)"}
+                  <span className="text-[10.5px] text-gray-500 block mt-1">
+                    {isAr ? "ذروة الرطوبة ليلاً (٢٢–٠٦)" : "Nocturnal Moisture Peak (22–06h)"}
                   </span>
                 </div>
               </div>
@@ -446,12 +731,22 @@ export default function AlDhafraAtlasView({
 
             {/* 12-Month Bar Chart */}
             <div className="mt-4">
-              <span className="text-xs font-semibold text-gray-700 block mb-2">
-                {isAr
-                  ? "الإنتاج الشهري الحقيقي لعام 2025 (GEN-M1 لتر/يوم)"
-                  : "2025 Monthly GEN-M1 Yield Profile (L/day)"}
-              </span>
-              <div className="flex items-end gap-1.5 h-28 pt-3 px-2 bg-[#FAF9F6] border border-[#EFECE6] rounded-lg">
+              <div className="flex justify-between items-center mb-2">
+                <span className="text-xs font-semibold text-gray-700">
+                  {isAr
+                    ? "الإنتاج الشهري لعام 2025 (GEN-M1 لتر/يوم)"
+                    : "2025 Monthly GEN-M1 Yield Profile (L/day)"}
+                </span>
+                {monthIdx > 0 && (
+                  <button
+                    onClick={() => setMonthIdx(0)}
+                    className="text-[11px] text-[#0F766E] font-medium hover:underline"
+                  >
+                    {isAr ? "إعادة للسنوي" : "Reset to Annual"}
+                  </button>
+                )}
+              </div>
+              <div className="flex items-end gap-1.5 h-28 pt-3 px-2.5 bg-[#FAF9F6] border border-[#EFECE6] rounded-xl">
                 {inspectedSite.monthly.map((m) => {
                   const hPct = Math.max(8, (m.avgDailyLiters / maxInspectedMonthL) * 100);
                   const activeM = monthIdx === m.month;
@@ -465,9 +760,9 @@ export default function AlDhafraAtlasView({
                       <div
                         style={{
                           height: `${hPct}%`,
-                          backgroundColor: activeM ? "#111827" : yieldColor(m.avgDailyLiters),
+                          backgroundColor: activeM ? "#0C2D2B" : yieldColor(m.avgDailyLiters),
                         }}
-                        className="w-full rounded-t transition-opacity opacity-85 group-hover:opacity-100"
+                        className="w-full rounded-t-md transition-all opacity-85 group-hover:opacity-100"
                       />
                     </div>
                   );
@@ -492,7 +787,7 @@ export default function AlDhafraAtlasView({
                 fleetPlan.recommendedBatteryKwh
               )
             }
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-semibold transition"
+            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-semibold transition shadow-sm"
           >
             <MapPin className="w-4 h-4" />
             {isAr
@@ -503,51 +798,77 @@ export default function AlDhafraAtlasView({
         </div>
       </div>
 
-      {/* 20-SITE RANKED TABLE */}
-      <div className="bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#E5E3DC] bg-[#FAF9F6] flex flex-wrap justify-between items-center gap-2 text-xs">
-          <span className="font-semibold text-[#111827]">
-            {isAr
-              ? `ترتيب جميع مواقع الظفرة (${MONTH_NAMES_AR[monthIdx]} • ${plannerModel.name})`
-              : `All 20 Al Dhafra Sites Ranked (${MONTH_NAMES_EN[monthIdx]} • ${plannerModel.name})`}
-          </span>
-          <span className="text-gray-500">
-            {isAr
-              ? "تحليل 2025 (٨,٧٦٠ ساعة/موقع) + دقة التنبؤ التاريخي"
-              : "2025 ERA5 (8,760h/site) + 365-Day Backtest"}
-          </span>
+      {/* 20-SITE RANKED TABLE WITH ZONE FILTERS & INLINE PROPORTIONAL BARS */}
+      <div className="nada-card rounded-2xl overflow-hidden">
+        <div className="px-4 py-3 border-b border-[#E5E3DC] bg-[#FAF9F6] flex flex-wrap justify-between items-center gap-3 text-xs">
+          <div>
+            <span className="font-bold text-[#111827] block">
+              {isAr
+                ? `ترتيب مواقع الظفرة (${MONTH_NAMES_AR[monthIdx]} • ${plannerModel.name})`
+                : `Al Dhafra Site Suitability Matrix (${MONTH_NAMES_EN[monthIdx]} • ${plannerModel.name})`}
+            </span>
+            <span className="text-[11px] text-gray-500">
+              {isAr
+                ? "تحليل 2025 (٨,٧٦٠ ساعة/موقع) + تكلفة اللتر التقديرية"
+                : "2025 ERA5 (8,760h/site) + Fixed Night Timer Comparison + Indicative Off-Grid LCOW"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 bg-white border border-[#E5E3DC] rounded-xl p-1">
+            {(
+              [
+                ["all", isAr ? "الكل (٢٠)" : "All (20)"],
+                ["coastal", isAr ? "ساحلي وجزر" : "Island & Coastal"],
+                ["inland", isAr ? "داخلي" : "Inland"],
+                ["desert", isAr ? "واحات وصحراء" : "Oasis & Desert"],
+              ] as const
+            ).map(([zKey, zLabel]) => (
+              <button
+                key={zKey}
+                onClick={() => setZoneFilter(zKey)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${
+                  zoneFilter === zKey
+                    ? "bg-[#0C2D2B] text-white"
+                    : "text-gray-600 hover:bg-[#F8F7F4]"
+                }`}
+              >
+                {zLabel}
+              </button>
+            ))}
+          </div>
         </div>
+
         <div className="overflow-x-auto">
           <table className="w-full text-xs tabular-nums border-collapse">
             <thead>
-              <tr className="border-b border-[#EFECE6] text-gray-500">
+              <tr className="border-b border-[#EFECE6] text-gray-500 bg-[#FCFBF9]">
                 <th className="py-2.5 px-4 text-start font-medium">#</th>
                 <th className="py-2.5 px-4 text-start font-medium">
                   {isAr ? "الموقع" : "Location"}
                 </th>
-                <th className="py-2.5 px-4 text-start font-medium">
+                <th className="py-2.5 px-3 text-start font-medium">
                   {isAr ? "النطاق" : "Zone"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
                   {isAr ? "الإنتاج اليومي" : "Daily Yield"}
                 </th>
-                <th className="py-2.5 px-4 text-end font-medium">
+                <th className="py-2.5 px-3 text-end font-medium">
                   {isAr ? "كفاءة الطاقة" : "Efficiency"}
                 </th>
-                <th className="py-2.5 px-4 text-end font-medium">
+                <th className="py-2.5 px-3 text-end font-medium">
                   {isAr ? "نهار / ليل RH" : "Day / Night RH"}
                 </th>
-                <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "التقاط الذروة ٢٠٢٥" : "2025 Oracle Capture"}
+                <th className="py-2.5 px-3 text-end font-medium">
+                  {isAr ? "التقاط الذروة" : "Oracle Capture"}
+                </th>
+                <th className="py-2.5 px-3 text-end font-medium">
+                  {isAr ? "مقابل المؤقت" : "vs Fixed Timer"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "مؤقت ليلي" : "vs Fixed Timer"}
+                  {isAr ? "تكلفة اللتر" : "Est. LCOW"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "تكلفة اللتر (شمس)" : "Est. LCOW"}
-                </th>
-                <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "محاكاة" : "Simulate"}
+                  {isAr ? "محاكاة" : "Action"}
                 </th>
               </tr>
             </thead>
@@ -555,32 +876,52 @@ export default function AlDhafraAtlasView({
               {sortedSites.map((s, idx) => {
                 const m = getSiteMetric(s);
                 const sitePlan = recommendOffGridSystem(targetLitersDay, s, plannerModel);
+                const barPct = Math.max(8, Math.round((m.dailyLiters / maxMetricDailyLiters) * 100));
                 return (
                   <tr
                     key={s.id}
                     onClick={() => setInspectedId(s.id)}
                     className={`cursor-pointer transition ${
-                      s.id === inspectedSite.id ? "bg-teal-50/70" : "hover:bg-[#FAF9F6]"
+                      s.id === inspectedSite.id ? "bg-teal-50/75" : "hover:bg-[#FAF9F6]"
                     }`}
                   >
                     <td className="py-2.5 px-4 font-mono text-gray-500">{idx + 1}</td>
-                    <td className="py-2.5 px-4 font-medium text-[#111827]">
+                    <td className="py-2.5 px-4 font-semibold text-[#111827]">
                       {isAr ? s.nameAr : s.nameEn}
                     </td>
-                    <td className="py-2.5 px-4 text-gray-600">{isAr ? s.zoneAr : s.zone}</td>
-                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
-                      {m.dailyLiters} L/d
+                    <td className="py-2.5 px-3">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full border text-[10.5px] font-medium ${zoneBadgeStyle(
+                          s.zone
+                        )}`}
+                      >
+                        {isAr ? s.zoneAr : s.zone}
+                      </span>
                     </td>
-                    <td className="py-2.5 px-4 text-end font-mono text-gray-800">
+                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
+                      <div className="inline-flex items-center justify-end gap-2">
+                        <div className="hidden sm:block w-14 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{
+                              width: `${barPct}%`,
+                              backgroundColor: yieldColor(s.annualAvgDailyLiters),
+                            }}
+                          />
+                        </div>
+                        <span>{m.dailyLiters} L/d</span>
+                      </div>
+                    </td>
+                    <td className="py-2.5 px-3 text-end font-mono text-gray-800">
                       {m.eff} L/kWh
                     </td>
-                    <td className="py-2.5 px-4 text-end font-mono text-[#0369A1]">
+                    <td className="py-2.5 px-3 text-end font-mono text-[#0369A1]">
                       {s.daytimeMeanRhPct}% / {s.nighttimeMeanRhPct}%
                     </td>
-                    <td className="py-2.5 px-4 text-end font-mono text-gray-800">
+                    <td className="py-2.5 px-3 text-end font-mono text-gray-800">
                       {s.backtest.oracleCapturePct}%
                     </td>
-                    <td className="py-2.5 px-4 text-end font-mono text-gray-700">
+                    <td className="py-2.5 px-3 text-end font-mono text-gray-700">
                       {s.backtest.gainVsFixedTimerPct >= 0 ? "+" : ""}
                       {s.backtest.gainVsFixedTimerPct}%
                     </td>
@@ -598,9 +939,9 @@ export default function AlDhafraAtlasView({
                             sitePlan.recommendedBatteryKwh
                           );
                         }}
-                        className="text-[#0F766E] font-medium hover:underline"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F2EC] hover:bg-[#0F766E] hover:text-white text-[#0F766E] font-medium transition"
                       >
-                        {isAr ? "فتح ←" : "Open →"}
+                        {isAr ? "تشغيل ←" : "Simulate →"}
                       </button>
                     </td>
                   </tr>

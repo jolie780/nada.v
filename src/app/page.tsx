@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { Activity, Compass, Languages, ShieldCheck, Wifi, WifiOff } from "lucide-react";
 import atlasJson from "@/data/alDhafraAtlas.json";
 import cachedForecastJson from "@/data/cachedForecast.json";
 import type { RawForecastHour } from "@/lib/scheduler";
@@ -113,47 +114,68 @@ export default function NadaAppPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
       {/* CLEAN ADAPTIVE HEADER */}
-      <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#E5E3DC]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E3DC] shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#0F766E] text-white font-bold flex items-center justify-center text-sm shrink-0">
-              ن
+            {/* Geometric Dew-Drop + Solar Arc Brand Emblem */}
+            <div className="w-9 h-9 rounded-xl bg-[#0C2D2B] border border-[#164945] flex items-center justify-center shrink-0 shadow-sm">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M4.5 14.5C6 10.2 9 7.8 12 7.8C15 7.8 18 10.2 19.5 14.5"
+                  stroke="#D4B483"
+                  strokeWidth="1.7"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M12 4.2C12 4.2 16.5 9.6 16.5 13.6C16.5 16.1 14.48 18.2 12 18.2C9.52 18.2 7.5 16.1 7.5 13.6C7.5 9.6 12 4.2 12 4.2Z"
+                  fill="#0F766E"
+                  stroke="#FFFFFF"
+                  strokeWidth="1.5"
+                />
+                <circle cx="10.4" cy="13.4" r="1.1" fill="#A7F3D0" />
+              </svg>
             </div>
             <div>
               <div className="flex items-baseline gap-2">
-                <h1 className="text-base font-bold tracking-tight text-[#111827]">
+                <h1 className="text-base font-extrabold tracking-tight text-[#111827]">
                   NADA <span className="text-[#0F766E] font-semibold">ندى</span>
                 </h1>
-                <span className="hidden sm:inline-block text-[11px] font-medium text-gray-500">
-                  Track 1: Ma Hawa Environment Award • Al Dhafra
+                <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
+                  <span className="w-1 h-1 rounded-full bg-[#0F766E]" />
+                  Al Dhafra Atmospheric Water Decision Workbench
                 </span>
               </div>
               <p className="text-[11px] text-gray-500">
                 {isAr
                   ? "تخطيط نشر وحدات ماء الهوا، توازن الطاقة الشمسية، والتحكم الآلي بالجدولة"
-                  : "AWG Deployment Atlas, Solar-Battery Sizer & Dust-Safe Automation"}
+                  : "Deployment Atlas, Equal-CAPEX Solar Sizing & Dust-Safe Control"}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <nav className="flex items-center bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg p-0.5 text-xs">
+            <nav className="flex items-center bg-[#F4F2EC] border border-[#E5E3DC] rounded-xl p-1 text-xs">
               {(
                 [
-                  ["atlas", isAr ? "١. التخطيط والأطلس" : "1. Deployment Atlas"],
-                  ["forecast", isAr ? "٢. التوقعات والطاقة الشمسية" : "2. Forecast, Solar & Control"],
-                  ["methodology", isAr ? "٣. التحقق والمنهجية" : "3. Validation & Methods"],
+                  ["atlas", isAr ? "١. الأطلس والجدوى" : "1. Deployment Atlas", Compass],
+                  ["forecast", isAr ? "٢. التوقعات والشمس" : "2. Forecast, Solar & Control", Activity],
+                  ["methodology", isAr ? "٣. التحقق والاقتصاد" : "3. Validation & Economics", ShieldCheck],
                 ] as const
-              ).map(([tabKey, label]) => (
+              ).map(([tabKey, label, Icon]) => (
                 <button
                   key={tabKey}
                   onClick={() => setActiveTab(tabKey)}
-                  className={`px-3 py-1.5 rounded-md font-medium transition whitespace-nowrap ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap ${
                     activeTab === tabKey
-                      ? "bg-white text-[#111827] shadow-sm"
+                      ? "bg-white text-[#0C2D2B] shadow-sm font-semibold"
                       : "text-gray-600 hover:text-[#111827]"
                   }`}
                 >
+                  <Icon
+                    className={`w-3.5 h-3.5 ${
+                      activeTab === tabKey ? "text-[#0F766E]" : "text-gray-400"
+                    }`}
+                  />
                   {label}
                 </button>
               ))}
@@ -162,15 +184,20 @@ export default function NadaAppPage() {
             <button
               onClick={toggleOfflineDemoMode}
               title="Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
-              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ${
                 offlineDemoMode
                   ? "border-amber-300 bg-amber-50 text-amber-900"
-                  : "border-teal-200 bg-teal-50/70 text-[#0F766E] hover:bg-teal-50"
+                  : "border-teal-200 bg-teal-50/80 text-[#0F766E] hover:bg-teal-50"
               }`}
             >
+              {offlineDemoMode ? (
+                <WifiOff className="w-3.5 h-3.5" />
+              ) : (
+                <Wifi className="w-3.5 h-3.5" />
+              )}
               {offlineDemoMode
                 ? isAr
-                  ? "وضع عدم الاتصال (تجريبي)"
+                  ? "وضع عدم الاتصال"
                   : "Offline Demo"
                 : isAr
                 ? "بيانات حية"
@@ -179,9 +206,10 @@ export default function NadaAppPage() {
 
             <button
               onClick={() => setLang((l) => (l === "en" ? "ar" : "en"))}
-              className="px-3 py-1.5 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#FAF9F6] text-xs font-medium text-[#111827] transition"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5E3DC] bg-white hover:bg-[#FAF9F6] text-xs font-medium text-[#111827] transition"
             >
-              {isAr ? "English" : "العربية"}
+              <Languages className="w-3.5 h-3.5 text-gray-500" />
+              {isAr ? "EN" : "العربية"}
             </button>
           </div>
         </div>
