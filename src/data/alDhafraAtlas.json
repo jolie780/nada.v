@@ -1,0 +1,2508 @@
+{
+  "generatedAt": "2026-12-13T18:49:15+04:00",
+  "year": 2025,
+  "referenceModel": "GEN-M1 (220 L/day rated @ 30C 80% RH, cutoff T>=15C RH>=20%)",
+  "dataSource": "Open-Meteo ERA5 Reanalysis (8,760h/site, 2025) & Copernicus GLO-30 DEM (CC-BY 4.0)",
+  "sites": [
+    {
+      "id": "mezairaa",
+      "nameEn": "Mezaira'a (Liwa Oasis)",
+      "nameAr": "مزيرعة (واحة ليوا)",
+      "zone": "Oasis",
+      "zoneAr": "واحة",
+      "lat": 23.1435,
+      "lon": 53.7881,
+      "elevationM": 135.0,
+      "annualAvgDailyLiters": 54.2,
+      "annualTotalLitersGenM1": 19784,
+      "annualAvgLitersPerKwh": 3.11,
+      "annualMeanRhPct": 41.2,
+      "annualEligibleHoursPerDay": 16.9,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 23.5,
+          "avgLitersPerKwh": 2.56,
+          "meanRhPct": 62.4,
+          "meanTempC": 17.5,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 14.6
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 41.9,
+          "avgLitersPerKwh": 2.91,
+          "meanRhPct": 57.9,
+          "meanTempC": 20.5,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 29.5,
+          "avgLitersPerKwh": 2.39,
+          "meanRhPct": 41.5,
+          "meanTempC": 24.1,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 17.3
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 16.6,
+          "avgLitersPerKwh": 2.16,
+          "meanRhPct": 23.1,
+          "meanTempC": 31.0,
+          "peakNightRhPct": 60,
+          "eligibleHoursPerDay": 9.9
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 27.2,
+          "avgLitersPerKwh": 2.23,
+          "meanRhPct": 23.1,
+          "meanTempC": 34.5,
+          "peakNightRhPct": 48,
+          "eligibleHoursPerDay": 12.6
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 47.7,
+          "avgLitersPerKwh": 2.98,
+          "meanRhPct": 28.3,
+          "meanTempC": 35.2,
+          "peakNightRhPct": 65,
+          "eligibleHoursPerDay": 13.7
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 68.3,
+          "avgLitersPerKwh": 3.37,
+          "meanRhPct": 29.2,
+          "meanTempC": 37.6,
+          "peakNightRhPct": 62,
+          "eligibleHoursPerDay": 14.5
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 79.9,
+          "avgLitersPerKwh": 3.24,
+          "meanRhPct": 29.7,
+          "meanTempC": 38.4,
+          "peakNightRhPct": 65,
+          "eligibleHoursPerDay": 17.0
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 109.7,
+          "avgLitersPerKwh": 3.81,
+          "meanRhPct": 42.5,
+          "meanTempC": 34.9,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 19.2
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 94.9,
+          "avgLitersPerKwh": 3.58,
+          "meanRhPct": 48.7,
+          "meanTempC": 30.4,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 21.3
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 60.9,
+          "avgLitersPerKwh": 3.03,
+          "meanRhPct": 50.6,
+          "meanTempC": 24.8,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 22.5
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 49.7,
+          "avgLitersPerKwh": 3.0,
+          "meanRhPct": 58.8,
+          "meanTempC": 20.6,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 21.3
+        }
+      ]
+    },
+    {
+      "id": "madinat-zayed",
+      "nameEn": "Madinat Zayed",
+      "nameAr": "مدينة زايد",
+      "zone": "Inland",
+      "zoneAr": "داخلي",
+      "lat": 23.6519,
+      "lon": 53.7141,
+      "elevationM": 123.0,
+      "annualAvgDailyLiters": 75.5,
+      "annualTotalLitersGenM1": 27542,
+      "annualAvgLitersPerKwh": 3.5,
+      "annualMeanRhPct": 48.3,
+      "annualEligibleHoursPerDay": 19.1,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 32.9,
+          "avgLitersPerKwh": 3.01,
+          "meanRhPct": 66.4,
+          "meanTempC": 17.4,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 16.3
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 48.9,
+          "avgLitersPerKwh": 3.23,
+          "meanRhPct": 63.8,
+          "meanTempC": 20.0,
+          "peakNightRhPct": 94,
+          "eligibleHoursPerDay": 19.2
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 42.8,
+          "avgLitersPerKwh": 2.82,
+          "meanRhPct": 49.2,
+          "meanTempC": 23.3,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 19.5
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 33.7,
+          "avgLitersPerKwh": 2.62,
+          "meanRhPct": 30.4,
+          "meanTempC": 30.2,
+          "peakNightRhPct": 70,
+          "eligibleHoursPerDay": 14.4
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 50.8,
+          "avgLitersPerKwh": 2.82,
+          "meanRhPct": 30.8,
+          "meanTempC": 33.5,
+          "peakNightRhPct": 62,
+          "eligibleHoursPerDay": 16.5
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 78.8,
+          "avgLitersPerKwh": 3.41,
+          "meanRhPct": 37.5,
+          "meanTempC": 33.9,
+          "peakNightRhPct": 84,
+          "eligibleHoursPerDay": 17.9
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 107.1,
+          "avgLitersPerKwh": 3.81,
+          "meanRhPct": 39.1,
+          "meanTempC": 36.2,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 18.3
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 112.3,
+          "avgLitersPerKwh": 3.73,
+          "meanRhPct": 37.9,
+          "meanTempC": 37.5,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 19.0
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 144.8,
+          "avgLitersPerKwh": 4.18,
+          "meanRhPct": 51.9,
+          "meanTempC": 34.1,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 21.3
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 121.7,
+          "avgLitersPerKwh": 3.99,
+          "meanRhPct": 57.4,
+          "meanTempC": 29.7,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 22.6
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 74.5,
+          "avgLitersPerKwh": 3.36,
+          "meanRhPct": 55.2,
+          "meanTempC": 24.8,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 23.0
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 55.5,
+          "avgLitersPerKwh": 3.16,
+          "meanRhPct": 60.7,
+          "meanTempC": 20.9,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 21.8
+        }
+      ]
+    },
+    {
+      "id": "ruwais",
+      "nameEn": "Al Dhannah (Ruwais)",
+      "nameAr": "الظنة (الرويس)",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 24.1103,
+      "lon": 52.7306,
+      "elevationM": 12.0,
+      "annualAvgDailyLiters": 104.6,
+      "annualTotalLitersGenM1": 38185,
+      "annualAvgLitersPerKwh": 3.84,
+      "annualMeanRhPct": 55.1,
+      "annualEligibleHoursPerDay": 22.0,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 48.8,
+          "avgLitersPerKwh": 3.24,
+          "meanRhPct": 66.1,
+          "meanTempC": 18.4,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 21.6
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 62.3,
+          "avgLitersPerKwh": 3.61,
+          "meanRhPct": 69.2,
+          "meanTempC": 19.5,
+          "peakNightRhPct": 94,
+          "eligibleHoursPerDay": 21.4
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 59.3,
+          "avgLitersPerKwh": 3.24,
+          "meanRhPct": 56.0,
+          "meanTempC": 22.8,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 21.9
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 58.0,
+          "avgLitersPerKwh": 3.0,
+          "meanRhPct": 38.8,
+          "meanTempC": 29.3,
+          "peakNightRhPct": 75,
+          "eligibleHoursPerDay": 18.9
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 89.9,
+          "avgLitersPerKwh": 3.44,
+          "meanRhPct": 42.1,
+          "meanTempC": 32.5,
+          "peakNightRhPct": 80,
+          "eligibleHoursPerDay": 20.4
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 112.5,
+          "avgLitersPerKwh": 3.67,
+          "meanRhPct": 44.6,
+          "meanTempC": 33.6,
+          "peakNightRhPct": 82,
+          "eligibleHoursPerDay": 21.5
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 155.4,
+          "avgLitersPerKwh": 4.12,
+          "meanRhPct": 49.7,
+          "meanTempC": 35.1,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 22.5
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 171.4,
+          "avgLitersPerKwh": 4.32,
+          "meanRhPct": 51.2,
+          "meanTempC": 36.3,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 21.9
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 188.4,
+          "avgLitersPerKwh": 4.5,
+          "meanRhPct": 60.3,
+          "meanTempC": 33.7,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 23.4
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 144.1,
+          "avgLitersPerKwh": 4.19,
+          "meanRhPct": 61.8,
+          "meanTempC": 29.7,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 23.8
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 93.3,
+          "avgLitersPerKwh": 3.64,
+          "meanRhPct": 57.7,
+          "meanTempC": 25.7,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 23.7
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 69.2,
+          "avgLitersPerKwh": 3.49,
+          "meanRhPct": 63.9,
+          "meanTempC": 21.5,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 22.5
+        }
+      ]
+    },
+    {
+      "id": "dalma",
+      "nameEn": "Dalma Island",
+      "nameAr": "جزيرة دلما",
+      "zone": "Island",
+      "zoneAr": "جزيرة",
+      "lat": 24.495,
+      "lon": 52.313,
+      "elevationM": 27.0,
+      "annualAvgDailyLiters": 151.6,
+      "annualTotalLitersGenM1": 55336,
+      "annualAvgLitersPerKwh": 4.47,
+      "annualMeanRhPct": 68.3,
+      "annualEligibleHoursPerDay": 24.0,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 63.9,
+          "avgLitersPerKwh": 3.51,
+          "meanRhPct": 67.9,
+          "meanTempC": 19.2,
+          "peakNightRhPct": 84,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 78.5,
+          "avgLitersPerKwh": 3.96,
+          "meanRhPct": 76.4,
+          "meanTempC": 19.1,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 91.6,
+          "avgLitersPerKwh": 4.05,
+          "meanRhPct": 74.6,
+          "meanTempC": 20.9,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 130.5,
+          "avgLitersPerKwh": 4.31,
+          "meanRhPct": 70.8,
+          "meanTempC": 25.6,
+          "peakNightRhPct": 83,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 172.8,
+          "avgLitersPerKwh": 4.55,
+          "meanRhPct": 68.3,
+          "meanTempC": 29.6,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 198.1,
+          "avgLitersPerKwh": 4.66,
+          "meanRhPct": 66.7,
+          "meanTempC": 31.8,
+          "peakNightRhPct": 78,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 237.6,
+          "avgLitersPerKwh": 4.95,
+          "meanRhPct": 71.7,
+          "meanTempC": 33.1,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 252.0,
+          "avgLitersPerKwh": 5.01,
+          "meanRhPct": 70.4,
+          "meanTempC": 34.6,
+          "peakNightRhPct": 84,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 225.9,
+          "avgLitersPerKwh": 4.82,
+          "meanRhPct": 67.3,
+          "meanTempC": 33.4,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 167.1,
+          "avgLitersPerKwh": 4.43,
+          "meanRhPct": 63.9,
+          "meanTempC": 30.3,
+          "peakNightRhPct": 76,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 105.4,
+          "avgLitersPerKwh": 3.75,
+          "meanRhPct": 57.0,
+          "meanTempC": 27.0,
+          "peakNightRhPct": 72,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 90.5,
+          "avgLitersPerKwh": 3.8,
+          "meanRhPct": 64.8,
+          "meanTempC": 23.1,
+          "peakNightRhPct": 74,
+          "eligibleHoursPerDay": 24.0
+        }
+      ]
+    },
+    {
+      "id": "al-mirfa",
+      "nameEn": "Al Mirfa",
+      "nameAr": "المرفأ",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 24.0981,
+      "lon": 53.4906,
+      "elevationM": 15.0,
+      "annualAvgDailyLiters": 122.2,
+      "annualTotalLitersGenM1": 44590,
+      "annualAvgLitersPerKwh": 4.04,
+      "annualMeanRhPct": 58.4,
+      "annualEligibleHoursPerDay": 23.1,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 56.2,
+          "avgLitersPerKwh": 3.36,
+          "meanRhPct": 66.4,
+          "meanTempC": 19.1,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 22.8
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 71.3,
+          "avgLitersPerKwh": 3.66,
+          "meanRhPct": 68.5,
+          "meanTempC": 20.4,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 23.2
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 71.2,
+          "avgLitersPerKwh": 3.56,
+          "meanRhPct": 59.9,
+          "meanTempC": 23.0,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 22.3
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 80.9,
+          "avgLitersPerKwh": 3.47,
+          "meanRhPct": 46.7,
+          "meanTempC": 28.8,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 20.6
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 121.6,
+          "avgLitersPerKwh": 3.81,
+          "meanRhPct": 49.8,
+          "meanTempC": 31.8,
+          "peakNightRhPct": 80,
+          "eligibleHoursPerDay": 22.7
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 152.5,
+          "avgLitersPerKwh": 4.08,
+          "meanRhPct": 54.0,
+          "meanTempC": 32.7,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 23.8
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 187.1,
+          "avgLitersPerKwh": 4.43,
+          "meanRhPct": 57.0,
+          "meanTempC": 34.4,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 23.6
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 191.4,
+          "avgLitersPerKwh": 4.43,
+          "meanRhPct": 54.5,
+          "meanTempC": 36.0,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 23.1
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 203.9,
+          "avgLitersPerKwh": 4.61,
+          "meanRhPct": 62.8,
+          "meanTempC": 33.7,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 23.9
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 156.8,
+          "avgLitersPerKwh": 4.31,
+          "meanRhPct": 62.6,
+          "meanTempC": 30.2,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 96.1,
+          "avgLitersPerKwh": 3.63,
+          "meanRhPct": 56.9,
+          "meanTempC": 26.2,
+          "peakNightRhPct": 77,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 73.4,
+          "avgLitersPerKwh": 3.52,
+          "meanRhPct": 62.5,
+          "meanTempC": 22.1,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 23.0
+        }
+      ]
+    },
+    {
+      "id": "al-sila",
+      "nameEn": "Al Sila",
+      "nameAr": "السلع",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 24.06,
+      "lon": 51.77,
+      "elevationM": 27.0,
+      "annualAvgDailyLiters": 98.1,
+      "annualTotalLitersGenM1": 35815,
+      "annualAvgLitersPerKwh": 3.79,
+      "annualMeanRhPct": 52.6,
+      "annualEligibleHoursPerDay": 21.1,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 38.5,
+          "avgLitersPerKwh": 3.25,
+          "meanRhPct": 63.8,
+          "meanTempC": 17.6,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 17.6
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 53.3,
+          "avgLitersPerKwh": 3.48,
+          "meanRhPct": 65.8,
+          "meanTempC": 19.0,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 20.2
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 56.8,
+          "avgLitersPerKwh": 3.17,
+          "meanRhPct": 54.4,
+          "meanTempC": 22.6,
+          "peakNightRhPct": 84,
+          "eligibleHoursPerDay": 21.7
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 67.6,
+          "avgLitersPerKwh": 3.12,
+          "meanRhPct": 41.9,
+          "meanTempC": 29.0,
+          "peakNightRhPct": 72,
+          "eligibleHoursPerDay": 20.5
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 83.7,
+          "avgLitersPerKwh": 3.29,
+          "meanRhPct": 38.8,
+          "meanTempC": 32.7,
+          "peakNightRhPct": 76,
+          "eligibleHoursPerDay": 20.2
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 81.2,
+          "avgLitersPerKwh": 3.38,
+          "meanRhPct": 35.0,
+          "meanTempC": 34.8,
+          "peakNightRhPct": 76,
+          "eligibleHoursPerDay": 17.8
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 136.1,
+          "avgLitersPerKwh": 4.0,
+          "meanRhPct": 44.1,
+          "meanTempC": 35.7,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 20.7
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 190.3,
+          "avgLitersPerKwh": 4.48,
+          "meanRhPct": 53.8,
+          "meanTempC": 36.4,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 22.3
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 172.2,
+          "avgLitersPerKwh": 4.36,
+          "meanRhPct": 54.9,
+          "meanTempC": 34.2,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 22.7
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 135.5,
+          "avgLitersPerKwh": 4.1,
+          "meanRhPct": 59.0,
+          "meanTempC": 29.6,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 23.6
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 84.7,
+          "avgLitersPerKwh": 3.49,
+          "meanRhPct": 55.6,
+          "meanTempC": 25.2,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 23.7
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 73.6,
+          "avgLitersPerKwh": 3.63,
+          "meanRhPct": 65.1,
+          "meanTempC": 21.5,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 22.2
+        }
+      ]
+    },
+    {
+      "id": "ghayathi",
+      "nameEn": "Ghayathi",
+      "nameAr": "غياثي",
+      "zone": "Inland",
+      "zoneAr": "داخلي",
+      "lat": 23.8425,
+      "lon": 52.81,
+      "elevationM": 69.0,
+      "annualAvgDailyLiters": 77.7,
+      "annualTotalLitersGenM1": 28351,
+      "annualAvgLitersPerKwh": 3.54,
+      "annualMeanRhPct": 49.3,
+      "annualEligibleHoursPerDay": 19.2,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 31.1,
+          "avgLitersPerKwh": 3.05,
+          "meanRhPct": 67.6,
+          "meanTempC": 17.1,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 15.3
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 47.9,
+          "avgLitersPerKwh": 3.27,
+          "meanRhPct": 65.1,
+          "meanTempC": 19.5,
+          "peakNightRhPct": 96,
+          "eligibleHoursPerDay": 18.8
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 41.5,
+          "avgLitersPerKwh": 2.82,
+          "meanRhPct": 49.7,
+          "meanTempC": 23.1,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 19.0
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 33.4,
+          "avgLitersPerKwh": 2.48,
+          "meanRhPct": 30.1,
+          "meanTempC": 30.3,
+          "peakNightRhPct": 66,
+          "eligibleHoursPerDay": 15.2
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 54.0,
+          "avgLitersPerKwh": 2.93,
+          "meanRhPct": 32.3,
+          "meanTempC": 33.3,
+          "peakNightRhPct": 69,
+          "eligibleHoursPerDay": 16.6
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 70.1,
+          "avgLitersPerKwh": 3.29,
+          "meanRhPct": 35.2,
+          "meanTempC": 34.1,
+          "peakNightRhPct": 73,
+          "eligibleHoursPerDay": 17.0
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 112.6,
+          "avgLitersPerKwh": 3.8,
+          "meanRhPct": 40.5,
+          "meanTempC": 35.9,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 19.2
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 125.3,
+          "avgLitersPerKwh": 3.88,
+          "meanRhPct": 41.2,
+          "meanTempC": 37.2,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 19.7
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 154.4,
+          "avgLitersPerKwh": 4.25,
+          "meanRhPct": 54.4,
+          "meanTempC": 33.9,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 22.0
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 121.3,
+          "avgLitersPerKwh": 3.99,
+          "meanRhPct": 58.2,
+          "meanTempC": 29.5,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 22.6
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 80.1,
+          "avgLitersPerKwh": 3.46,
+          "meanRhPct": 56.8,
+          "meanTempC": 24.9,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 23.3
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 58.3,
+          "avgLitersPerKwh": 3.24,
+          "meanRhPct": 61.4,
+          "meanTempC": 21.0,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 22.0
+        }
+      ]
+    },
+    {
+      "id": "tal-moreeb",
+      "nameEn": "Tal Moreeb (Liwa South)",
+      "nameAr": "تل مرعب (جنوب ليوا)",
+      "zone": "Deep Desert",
+      "zoneAr": "صحراء عميقة",
+      "lat": 22.9805,
+      "lon": 53.7866,
+      "elevationM": 207.0,
+      "annualAvgDailyLiters": 50.9,
+      "annualTotalLitersGenM1": 18563,
+      "annualAvgLitersPerKwh": 3.05,
+      "annualMeanRhPct": 40.1,
+      "annualEligibleHoursPerDay": 16.4,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 21.8,
+          "avgLitersPerKwh": 2.44,
+          "meanRhPct": 62.0,
+          "meanTempC": 17.4,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 14.4
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 40.0,
+          "avgLitersPerKwh": 2.83,
+          "meanRhPct": 56.5,
+          "meanTempC": 20.7,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 18.8
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 27.7,
+          "avgLitersPerKwh": 2.36,
+          "meanRhPct": 40.4,
+          "meanTempC": 24.2,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 16.5
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 14.6,
+          "avgLitersPerKwh": 2.07,
+          "meanRhPct": 22.4,
+          "meanTempC": 31.1,
+          "peakNightRhPct": 55,
+          "eligibleHoursPerDay": 9.2
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 23.9,
+          "avgLitersPerKwh": 2.17,
+          "meanRhPct": 22.3,
+          "meanTempC": 34.6,
+          "peakNightRhPct": 48,
+          "eligibleHoursPerDay": 11.7
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 43.0,
+          "avgLitersPerKwh": 2.91,
+          "meanRhPct": 27.0,
+          "meanTempC": 35.3,
+          "peakNightRhPct": 63,
+          "eligibleHoursPerDay": 13.0
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 63.0,
+          "avgLitersPerKwh": 3.28,
+          "meanRhPct": 27.8,
+          "meanTempC": 37.8,
+          "peakNightRhPct": 59,
+          "eligibleHoursPerDay": 14.1
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 75.7,
+          "avgLitersPerKwh": 3.19,
+          "meanRhPct": 28.6,
+          "meanTempC": 38.6,
+          "peakNightRhPct": 60,
+          "eligibleHoursPerDay": 16.5
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 104.0,
+          "avgLitersPerKwh": 3.71,
+          "meanRhPct": 40.4,
+          "meanTempC": 35.1,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 89.9,
+          "avgLitersPerKwh": 3.52,
+          "meanRhPct": 47.0,
+          "meanTempC": 30.5,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 20.8
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 58.1,
+          "avgLitersPerKwh": 2.99,
+          "meanRhPct": 49.6,
+          "meanTempC": 24.8,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 22.0
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 48.0,
+          "avgLitersPerKwh": 2.96,
+          "meanRhPct": 58.4,
+          "meanTempC": 20.6,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 20.9
+        }
+      ]
+    },
+    {
+      "id": "hameem",
+      "nameEn": "Hameem",
+      "nameAr": "حميم",
+      "zone": "Oasis",
+      "zoneAr": "واحة",
+      "lat": 22.976,
+      "lon": 54.303,
+      "elevationM": 122.0,
+      "annualAvgDailyLiters": 49.4,
+      "annualTotalLitersGenM1": 18014,
+      "annualAvgLitersPerKwh": 2.93,
+      "annualMeanRhPct": 38.3,
+      "annualEligibleHoursPerDay": 16.7,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 24.6,
+          "avgLitersPerKwh": 2.45,
+          "meanRhPct": 59.8,
+          "meanTempC": 18.0,
+          "peakNightRhPct": 94,
+          "eligibleHoursPerDay": 16.3
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 40.2,
+          "avgLitersPerKwh": 2.75,
+          "meanRhPct": 53.4,
+          "meanTempC": 21.4,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 19.4
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 27.9,
+          "avgLitersPerKwh": 2.32,
+          "meanRhPct": 39.2,
+          "meanTempC": 24.7,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 16.7
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 14.0,
+          "avgLitersPerKwh": 1.98,
+          "meanRhPct": 21.4,
+          "meanTempC": 31.6,
+          "peakNightRhPct": 50,
+          "eligibleHoursPerDay": 9.1
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 26.3,
+          "avgLitersPerKwh": 2.29,
+          "meanRhPct": 22.3,
+          "meanTempC": 35.1,
+          "peakNightRhPct": 50,
+          "eligibleHoursPerDay": 11.6
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 46.0,
+          "avgLitersPerKwh": 2.93,
+          "meanRhPct": 26.6,
+          "meanTempC": 36.0,
+          "peakNightRhPct": 64,
+          "eligibleHoursPerDay": 13.1
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 56.0,
+          "avgLitersPerKwh": 3.06,
+          "meanRhPct": 25.5,
+          "meanTempC": 38.4,
+          "peakNightRhPct": 51,
+          "eligibleHoursPerDay": 13.6
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 71.8,
+          "avgLitersPerKwh": 2.97,
+          "meanRhPct": 26.9,
+          "meanTempC": 38.8,
+          "peakNightRhPct": 50,
+          "eligibleHoursPerDay": 17.2
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 98.0,
+          "avgLitersPerKwh": 3.54,
+          "meanRhPct": 37.7,
+          "meanTempC": 35.6,
+          "peakNightRhPct": 68,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 80.6,
+          "avgLitersPerKwh": 3.27,
+          "meanRhPct": 42.5,
+          "meanTempC": 31.0,
+          "peakNightRhPct": 83,
+          "eligibleHoursPerDay": 20.7
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 56.7,
+          "avgLitersPerKwh": 2.88,
+          "meanRhPct": 47.5,
+          "meanTempC": 25.2,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 22.3
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 50.0,
+          "avgLitersPerKwh": 2.98,
+          "meanRhPct": 57.9,
+          "meanTempC": 20.9,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 21.4
+        }
+      ]
+    },
+    {
+      "id": "arada",
+      "nameEn": "Arada",
+      "nameAr": "عرادة",
+      "zone": "Oasis",
+      "zoneAr": "واحة",
+      "lat": 22.975,
+      "lon": 53.41,
+      "elevationM": 98.0,
+      "annualAvgDailyLiters": 50.2,
+      "annualTotalLitersGenM1": 18329,
+      "annualAvgLitersPerKwh": 3.07,
+      "annualMeanRhPct": 40.5,
+      "annualEligibleHoursPerDay": 16.2,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 21.0,
+          "avgLitersPerKwh": 2.5,
+          "meanRhPct": 61.7,
+          "meanTempC": 17.3,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 13.5
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 38.8,
+          "avgLitersPerKwh": 2.81,
+          "meanRhPct": 57.3,
+          "meanTempC": 20.4,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 18.2
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 28.9,
+          "avgLitersPerKwh": 2.35,
+          "meanRhPct": 41.5,
+          "meanTempC": 23.9,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 17.2
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 14.2,
+          "avgLitersPerKwh": 2.03,
+          "meanRhPct": 22.2,
+          "meanTempC": 31.1,
+          "peakNightRhPct": 54,
+          "eligibleHoursPerDay": 9.3
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 22.6,
+          "avgLitersPerKwh": 2.07,
+          "meanRhPct": 21.9,
+          "meanTempC": 34.6,
+          "peakNightRhPct": 47,
+          "eligibleHoursPerDay": 11.8
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 38.1,
+          "avgLitersPerKwh": 2.77,
+          "meanRhPct": 25.8,
+          "meanTempC": 35.3,
+          "peakNightRhPct": 60,
+          "eligibleHoursPerDay": 12.6
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 63.5,
+          "avgLitersPerKwh": 3.32,
+          "meanRhPct": 28.1,
+          "meanTempC": 37.7,
+          "peakNightRhPct": 61,
+          "eligibleHoursPerDay": 14.0
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 75.2,
+          "avgLitersPerKwh": 3.26,
+          "meanRhPct": 29.2,
+          "meanTempC": 38.5,
+          "peakNightRhPct": 64,
+          "eligibleHoursPerDay": 16.0
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 104.2,
+          "avgLitersPerKwh": 3.79,
+          "meanRhPct": 41.5,
+          "meanTempC": 35.0,
+          "peakNightRhPct": 83,
+          "eligibleHoursPerDay": 18.6
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 90.4,
+          "avgLitersPerKwh": 3.62,
+          "meanRhPct": 48.5,
+          "meanTempC": 30.3,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 20.3
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 58.9,
+          "avgLitersPerKwh": 3.03,
+          "meanRhPct": 50.2,
+          "meanTempC": 24.7,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 22.0
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 46.1,
+          "avgLitersPerKwh": 2.9,
+          "meanRhPct": 58.5,
+          "meanTempC": 20.5,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 20.7
+        }
+      ]
+    },
+    {
+      "id": "habshan",
+      "nameEn": "Habshan",
+      "nameAr": "حبشان",
+      "zone": "Inland",
+      "zoneAr": "داخلي",
+      "lat": 23.8167,
+      "lon": 53.6167,
+      "elevationM": 74.0,
+      "annualAvgDailyLiters": 84.7,
+      "annualTotalLitersGenM1": 30898,
+      "annualAvgLitersPerKwh": 3.64,
+      "annualMeanRhPct": 51.7,
+      "annualEligibleHoursPerDay": 19.8,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 33.8,
+          "avgLitersPerKwh": 3.13,
+          "meanRhPct": 69.1,
+          "meanTempC": 17.2,
+          "peakNightRhPct": 97,
+          "eligibleHoursPerDay": 15.6
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 51.0,
+          "avgLitersPerKwh": 3.34,
+          "meanRhPct": 66.3,
+          "meanTempC": 19.7,
+          "peakNightRhPct": 97,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 46.6,
+          "avgLitersPerKwh": 3.03,
+          "meanRhPct": 52.3,
+          "meanTempC": 23.0,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 19.2
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 41.4,
+          "avgLitersPerKwh": 2.82,
+          "meanRhPct": 34.0,
+          "meanTempC": 29.7,
+          "peakNightRhPct": 76,
+          "eligibleHoursPerDay": 15.7
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 63.7,
+          "avgLitersPerKwh": 3.08,
+          "meanRhPct": 35.5,
+          "meanTempC": 32.9,
+          "peakNightRhPct": 70,
+          "eligibleHoursPerDay": 18.0
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 93.0,
+          "avgLitersPerKwh": 3.53,
+          "meanRhPct": 41.5,
+          "meanTempC": 33.4,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 19.7
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 126.5,
+          "avgLitersPerKwh": 3.92,
+          "meanRhPct": 43.8,
+          "meanTempC": 35.6,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 20.4
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 128.5,
+          "avgLitersPerKwh": 3.92,
+          "meanRhPct": 42.1,
+          "meanTempC": 37.1,
+          "peakNightRhPct": 94,
+          "eligibleHoursPerDay": 19.8
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 159.1,
+          "avgLitersPerKwh": 4.3,
+          "meanRhPct": 55.7,
+          "meanTempC": 33.8,
+          "peakNightRhPct": 96,
+          "eligibleHoursPerDay": 22.1
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 130.5,
+          "avgLitersPerKwh": 4.11,
+          "meanRhPct": 61.0,
+          "meanTempC": 29.4,
+          "peakNightRhPct": 96,
+          "eligibleHoursPerDay": 23.0
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 80.6,
+          "avgLitersPerKwh": 3.48,
+          "meanRhPct": 57.9,
+          "meanTempC": 24.7,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 23.4
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 59.1,
+          "avgLitersPerKwh": 3.26,
+          "meanRhPct": 62.0,
+          "meanTempC": 20.9,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 22.0
+        }
+      ]
+    },
+    {
+      "id": "tarif",
+      "nameEn": "Tarif",
+      "nameAr": "طريف",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 24.05,
+      "lon": 53.7667,
+      "elevationM": 5.0,
+      "annualAvgDailyLiters": 112.8,
+      "annualTotalLitersGenM1": 41170,
+      "annualAvgLitersPerKwh": 3.93,
+      "annualMeanRhPct": 55.8,
+      "annualEligibleHoursPerDay": 22.4,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 55.6,
+          "avgLitersPerKwh": 3.4,
+          "meanRhPct": 66.4,
+          "meanTempC": 19.0,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 22.2
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 67.5,
+          "avgLitersPerKwh": 3.55,
+          "meanRhPct": 66.1,
+          "meanTempC": 20.7,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 22.9
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 65.0,
+          "avgLitersPerKwh": 3.39,
+          "meanRhPct": 56.4,
+          "meanTempC": 23.4,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 21.6
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 65.6,
+          "avgLitersPerKwh": 3.3,
+          "meanRhPct": 41.0,
+          "meanTempC": 29.5,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 18.3
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 107.9,
+          "avgLitersPerKwh": 3.67,
+          "meanRhPct": 46.0,
+          "meanTempC": 32.3,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 21.6
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 145.4,
+          "avgLitersPerKwh": 4.07,
+          "meanRhPct": 52.7,
+          "meanTempC": 32.9,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 23.0
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 174.4,
+          "avgLitersPerKwh": 4.28,
+          "meanRhPct": 53.1,
+          "meanTempC": 34.9,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 23.3
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 160.7,
+          "avgLitersPerKwh": 4.14,
+          "meanRhPct": 47.1,
+          "meanTempC": 36.9,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 21.9
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 191.2,
+          "avgLitersPerKwh": 4.47,
+          "meanRhPct": 59.6,
+          "meanTempC": 34.1,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 23.8
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 151.1,
+          "avgLitersPerKwh": 4.25,
+          "meanRhPct": 61.5,
+          "meanTempC": 30.3,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 23.7
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 96.2,
+          "avgLitersPerKwh": 3.68,
+          "meanRhPct": 58.6,
+          "meanTempC": 25.9,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 23.8
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 70.2,
+          "avgLitersPerKwh": 3.44,
+          "meanRhPct": 61.8,
+          "meanTempC": 22.0,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 23.0
+        }
+      ]
+    },
+    {
+      "id": "barakah",
+      "nameEn": "Barakah",
+      "nameAr": "براكة",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 23.969,
+      "lon": 52.236,
+      "elevationM": 4.0,
+      "annualAvgDailyLiters": 105.9,
+      "annualTotalLitersGenM1": 38653,
+      "annualAvgLitersPerKwh": 3.83,
+      "annualMeanRhPct": 54.7,
+      "annualEligibleHoursPerDay": 22.3,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 49.5,
+          "avgLitersPerKwh": 3.28,
+          "meanRhPct": 66.7,
+          "meanTempC": 18.2,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 21.9
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 61.0,
+          "avgLitersPerKwh": 3.58,
+          "meanRhPct": 67.9,
+          "meanTempC": 19.4,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 21.5
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 58.1,
+          "avgLitersPerKwh": 3.21,
+          "meanRhPct": 55.4,
+          "meanTempC": 22.8,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 21.8
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 59.0,
+          "avgLitersPerKwh": 2.93,
+          "meanRhPct": 38.6,
+          "meanTempC": 29.2,
+          "peakNightRhPct": 72,
+          "eligibleHoursPerDay": 19.8
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 103.3,
+          "avgLitersPerKwh": 3.54,
+          "meanRhPct": 44.8,
+          "meanTempC": 32.1,
+          "peakNightRhPct": 78,
+          "eligibleHoursPerDay": 22.0
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 115.4,
+          "avgLitersPerKwh": 3.63,
+          "meanRhPct": 43.8,
+          "meanTempC": 33.7,
+          "peakNightRhPct": 76,
+          "eligibleHoursPerDay": 22.2
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 157.7,
+          "avgLitersPerKwh": 4.14,
+          "meanRhPct": 49.7,
+          "meanTempC": 34.9,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 22.6
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 168.4,
+          "avgLitersPerKwh": 4.23,
+          "meanRhPct": 49.4,
+          "meanTempC": 36.3,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 22.3
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 189.0,
+          "avgLitersPerKwh": 4.48,
+          "meanRhPct": 59.6,
+          "meanTempC": 33.7,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 23.6
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 145.4,
+          "avgLitersPerKwh": 4.21,
+          "meanRhPct": 61.6,
+          "meanTempC": 29.6,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 23.9
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 93.0,
+          "avgLitersPerKwh": 3.65,
+          "meanRhPct": 57.3,
+          "meanTempC": 25.6,
+          "peakNightRhPct": 77,
+          "eligibleHoursPerDay": 23.5
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 67.7,
+          "avgLitersPerKwh": 3.45,
+          "meanRhPct": 63.0,
+          "meanTempC": 21.5,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 22.3
+        }
+      ]
+    },
+    {
+      "id": "shuweihat",
+      "nameEn": "Shuweihat",
+      "nameAr": "الشويهات",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 24.162,
+      "lon": 52.573,
+      "elevationM": 5.0,
+      "annualAvgDailyLiters": 113.4,
+      "annualTotalLitersGenM1": 41392,
+      "annualAvgLitersPerKwh": 3.89,
+      "annualMeanRhPct": 55.6,
+      "annualEligibleHoursPerDay": 22.9,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 52.5,
+          "avgLitersPerKwh": 3.22,
+          "meanRhPct": 64.6,
+          "meanTempC": 18.9,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 23.0
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 64.1,
+          "avgLitersPerKwh": 3.55,
+          "meanRhPct": 67.1,
+          "meanTempC": 19.9,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 22.5
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 63.9,
+          "avgLitersPerKwh": 3.28,
+          "meanRhPct": 56.9,
+          "meanTempC": 23.0,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 22.6
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 67.4,
+          "avgLitersPerKwh": 3.14,
+          "meanRhPct": 41.6,
+          "meanTempC": 29.2,
+          "peakNightRhPct": 77,
+          "eligibleHoursPerDay": 20.1
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 106.0,
+          "avgLitersPerKwh": 3.58,
+          "meanRhPct": 45.4,
+          "meanTempC": 32.4,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 22.0
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 134.0,
+          "avgLitersPerKwh": 3.85,
+          "meanRhPct": 48.5,
+          "meanTempC": 33.6,
+          "peakNightRhPct": 83,
+          "eligibleHoursPerDay": 23.0
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 174.0,
+          "avgLitersPerKwh": 4.26,
+          "meanRhPct": 53.1,
+          "meanTempC": 35.0,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 23.4
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 183.0,
+          "avgLitersPerKwh": 4.38,
+          "meanRhPct": 52.7,
+          "meanTempC": 36.3,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 22.5
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 197.8,
+          "avgLitersPerKwh": 4.52,
+          "meanRhPct": 60.6,
+          "meanTempC": 34.0,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 148.1,
+          "avgLitersPerKwh": 4.2,
+          "meanRhPct": 60.7,
+          "meanTempC": 30.2,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 23.9
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 94.2,
+          "avgLitersPerKwh": 3.58,
+          "meanRhPct": 55.5,
+          "meanTempC": 26.4,
+          "peakNightRhPct": 75,
+          "eligibleHoursPerDay": 23.9
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 72.3,
+          "avgLitersPerKwh": 3.44,
+          "meanRhPct": 61.6,
+          "meanTempC": 22.2,
+          "peakNightRhPct": 85,
+          "eligibleHoursPerDay": 23.7
+        }
+      ]
+    },
+    {
+      "id": "bida-al-mutawaa",
+      "nameEn": "Bida Al Mutawaa",
+      "nameAr": "بدع المطاوعة",
+      "zone": "Inland",
+      "zoneAr": "داخلي",
+      "lat": 23.95,
+      "lon": 52.533,
+      "elevationM": 28.0,
+      "annualAvgDailyLiters": 88.6,
+      "annualTotalLitersGenM1": 32323,
+      "annualAvgLitersPerKwh": 3.68,
+      "annualMeanRhPct": 52.4,
+      "annualEligibleHoursPerDay": 20.3,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 37.5,
+          "avgLitersPerKwh": 3.13,
+          "meanRhPct": 67.4,
+          "meanTempC": 17.5,
+          "peakNightRhPct": 96,
+          "eligibleHoursPerDay": 18.0
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 51.0,
+          "avgLitersPerKwh": 3.4,
+          "meanRhPct": 66.8,
+          "meanTempC": 19.3,
+          "peakNightRhPct": 97,
+          "eligibleHoursPerDay": 19.0
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 47.7,
+          "avgLitersPerKwh": 3.01,
+          "meanRhPct": 53.2,
+          "meanTempC": 22.8,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 19.9
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 41.9,
+          "avgLitersPerKwh": 2.71,
+          "meanRhPct": 33.7,
+          "meanTempC": 29.8,
+          "peakNightRhPct": 72,
+          "eligibleHoursPerDay": 16.5
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 70.2,
+          "avgLitersPerKwh": 3.23,
+          "meanRhPct": 37.4,
+          "meanTempC": 32.9,
+          "peakNightRhPct": 76,
+          "eligibleHoursPerDay": 18.2
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 87.9,
+          "avgLitersPerKwh": 3.44,
+          "meanRhPct": 39.3,
+          "meanTempC": 33.9,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 19.2
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 129.9,
+          "avgLitersPerKwh": 3.9,
+          "meanRhPct": 44.3,
+          "meanTempC": 35.5,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 21.0
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 141.5,
+          "avgLitersPerKwh": 4.06,
+          "meanRhPct": 45.2,
+          "meanTempC": 36.8,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 20.5
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 170.3,
+          "avgLitersPerKwh": 4.34,
+          "meanRhPct": 57.8,
+          "meanTempC": 33.6,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 23.0
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 132.4,
+          "avgLitersPerKwh": 4.11,
+          "meanRhPct": 61.5,
+          "meanTempC": 29.2,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 23.4
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 87.0,
+          "avgLitersPerKwh": 3.63,
+          "meanRhPct": 58.9,
+          "meanTempC": 24.8,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 23.2
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 62.8,
+          "avgLitersPerKwh": 3.37,
+          "meanRhPct": 63.6,
+          "meanTempC": 20.9,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 22.2
+        }
+      ]
+    },
+    {
+      "id": "qasr-al-sarab",
+      "nameEn": "Qasr Al Sarab",
+      "nameAr": "قصر السراب",
+      "zone": "Deep Desert",
+      "zoneAr": "صحراء عميقة",
+      "lat": 22.905,
+      "lon": 54.324,
+      "elevationM": 101.0,
+      "annualAvgDailyLiters": 47.6,
+      "annualTotalLitersGenM1": 17389,
+      "annualAvgLitersPerKwh": 2.89,
+      "annualMeanRhPct": 38.1,
+      "annualEligibleHoursPerDay": 16.5,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 22.8,
+          "avgLitersPerKwh": 2.36,
+          "meanRhPct": 59.4,
+          "meanTempC": 18.0,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 15.8
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 38.8,
+          "avgLitersPerKwh": 2.69,
+          "meanRhPct": 52.8,
+          "meanTempC": 21.4,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 27.3,
+          "avgLitersPerKwh": 2.27,
+          "meanRhPct": 39.3,
+          "meanTempC": 24.7,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 17.1
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 13.2,
+          "avgLitersPerKwh": 1.92,
+          "meanRhPct": 21.2,
+          "meanTempC": 31.5,
+          "peakNightRhPct": 49,
+          "eligibleHoursPerDay": 9.1
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 25.1,
+          "avgLitersPerKwh": 2.25,
+          "meanRhPct": 22.1,
+          "meanTempC": 35.1,
+          "peakNightRhPct": 49,
+          "eligibleHoursPerDay": 11.5
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 43.6,
+          "avgLitersPerKwh": 2.91,
+          "meanRhPct": 26.2,
+          "meanTempC": 36.0,
+          "peakNightRhPct": 63,
+          "eligibleHoursPerDay": 12.7
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 52.8,
+          "avgLitersPerKwh": 3.0,
+          "meanRhPct": 25.0,
+          "meanTempC": 38.4,
+          "peakNightRhPct": 51,
+          "eligibleHoursPerDay": 13.4
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 70.2,
+          "avgLitersPerKwh": 2.97,
+          "meanRhPct": 26.9,
+          "meanTempC": 38.7,
+          "peakNightRhPct": 49,
+          "eligibleHoursPerDay": 16.9
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 95.8,
+          "avgLitersPerKwh": 3.5,
+          "meanRhPct": 37.4,
+          "meanTempC": 35.6,
+          "peakNightRhPct": 67,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 77.6,
+          "avgLitersPerKwh": 3.2,
+          "meanRhPct": 41.8,
+          "meanTempC": 31.0,
+          "peakNightRhPct": 83,
+          "eligibleHoursPerDay": 20.7
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 55.0,
+          "avgLitersPerKwh": 2.86,
+          "meanRhPct": 47.6,
+          "meanTempC": 25.1,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 22.1
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 49.0,
+          "avgLitersPerKwh": 2.97,
+          "meanRhPct": 58.4,
+          "meanTempC": 20.8,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 21.1
+        }
+      ]
+    },
+    {
+      "id": "bu-hasa",
+      "nameEn": "Bu Hasa",
+      "nameAr": "بو حصا",
+      "zone": "Inland",
+      "zoneAr": "داخلي",
+      "lat": 23.595,
+      "lon": 53.368,
+      "elevationM": 140.0,
+      "annualAvgDailyLiters": 70.1,
+      "annualTotalLitersGenM1": 25579,
+      "annualAvgLitersPerKwh": 3.45,
+      "annualMeanRhPct": 47.8,
+      "annualEligibleHoursPerDay": 18.4,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 27.1,
+          "avgLitersPerKwh": 2.9,
+          "meanRhPct": 67.2,
+          "meanTempC": 16.9,
+          "peakNightRhPct": 96,
+          "eligibleHoursPerDay": 14.2
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 44.2,
+          "avgLitersPerKwh": 3.13,
+          "meanRhPct": 63.6,
+          "meanTempC": 19.6,
+          "peakNightRhPct": 97,
+          "eligibleHoursPerDay": 18.2
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 38.3,
+          "avgLitersPerKwh": 2.73,
+          "meanRhPct": 48.3,
+          "meanTempC": 23.0,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 18.5
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 28.7,
+          "avgLitersPerKwh": 2.49,
+          "meanRhPct": 28.9,
+          "meanTempC": 30.1,
+          "peakNightRhPct": 67,
+          "eligibleHoursPerDay": 13.6
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 43.6,
+          "avgLitersPerKwh": 2.71,
+          "meanRhPct": 29.4,
+          "meanTempC": 33.4,
+          "peakNightRhPct": 62,
+          "eligibleHoursPerDay": 15.4
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 65.1,
+          "avgLitersPerKwh": 3.25,
+          "meanRhPct": 34.4,
+          "meanTempC": 34.0,
+          "peakNightRhPct": 77,
+          "eligibleHoursPerDay": 16.4
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 99.7,
+          "avgLitersPerKwh": 3.74,
+          "meanRhPct": 37.7,
+          "meanTempC": 36.2,
+          "peakNightRhPct": 81,
+          "eligibleHoursPerDay": 17.8
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 108.8,
+          "avgLitersPerKwh": 3.71,
+          "meanRhPct": 37.5,
+          "meanTempC": 37.4,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 18.7
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 140.3,
+          "avgLitersPerKwh": 4.17,
+          "meanRhPct": 51.6,
+          "meanTempC": 34.0,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 20.9
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 116.6,
+          "avgLitersPerKwh": 3.97,
+          "meanRhPct": 57.7,
+          "meanTempC": 29.3,
+          "peakNightRhPct": 96,
+          "eligibleHoursPerDay": 22.2
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 74.0,
+          "avgLitersPerKwh": 3.34,
+          "meanRhPct": 56.6,
+          "meanTempC": 24.4,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 23.4
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 52.9,
+          "avgLitersPerKwh": 3.15,
+          "meanRhPct": 61.6,
+          "meanTempC": 20.5,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 21.2
+        }
+      ]
+    },
+    {
+      "id": "shah",
+      "nameEn": "Shah",
+      "nameAr": "شاه",
+      "zone": "Deep Desert",
+      "zoneAr": "صحراء عميقة",
+      "lat": 22.86,
+      "lon": 53.92,
+      "elevationM": 138.0,
+      "annualAvgDailyLiters": 47.2,
+      "annualTotalLitersGenM1": 17233,
+      "annualAvgLitersPerKwh": 2.93,
+      "annualMeanRhPct": 38.7,
+      "annualEligibleHoursPerDay": 16.2,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 21.0,
+          "avgLitersPerKwh": 2.34,
+          "meanRhPct": 61.0,
+          "meanTempC": 17.5,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 14.7
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 39.3,
+          "avgLitersPerKwh": 2.75,
+          "meanRhPct": 54.9,
+          "meanTempC": 21.0,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 19.1
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 26.3,
+          "avgLitersPerKwh": 2.27,
+          "meanRhPct": 39.3,
+          "meanTempC": 24.5,
+          "peakNightRhPct": 84,
+          "eligibleHoursPerDay": 16.5
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 12.4,
+          "avgLitersPerKwh": 1.89,
+          "meanRhPct": 21.1,
+          "meanTempC": 31.4,
+          "peakNightRhPct": 50,
+          "eligibleHoursPerDay": 8.8
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 21.7,
+          "avgLitersPerKwh": 2.09,
+          "meanRhPct": 21.3,
+          "meanTempC": 34.9,
+          "peakNightRhPct": 46,
+          "eligibleHoursPerDay": 11.2
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 40.2,
+          "avgLitersPerKwh": 2.83,
+          "meanRhPct": 25.8,
+          "meanTempC": 35.7,
+          "peakNightRhPct": 63,
+          "eligibleHoursPerDay": 12.5
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 55.7,
+          "avgLitersPerKwh": 3.1,
+          "meanRhPct": 25.8,
+          "meanTempC": 38.1,
+          "peakNightRhPct": 55,
+          "eligibleHoursPerDay": 13.5
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 71.0,
+          "avgLitersPerKwh": 3.03,
+          "meanRhPct": 27.3,
+          "meanTempC": 38.7,
+          "peakNightRhPct": 49,
+          "eligibleHoursPerDay": 16.7
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 95.3,
+          "avgLitersPerKwh": 3.56,
+          "meanRhPct": 37.9,
+          "meanTempC": 35.4,
+          "peakNightRhPct": 75,
+          "eligibleHoursPerDay": 18.7
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 81.1,
+          "avgLitersPerKwh": 3.33,
+          "meanRhPct": 43.9,
+          "meanTempC": 30.7,
+          "peakNightRhPct": 87,
+          "eligibleHoursPerDay": 20.5
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 55.0,
+          "avgLitersPerKwh": 2.89,
+          "meanRhPct": 48.3,
+          "meanTempC": 24.9,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 22.0
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 47.3,
+          "avgLitersPerKwh": 2.94,
+          "meanRhPct": 58.6,
+          "meanTempC": 20.6,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 20.7
+        }
+      ]
+    },
+    {
+      "id": "al-humrah",
+      "nameEn": "Al Humrah",
+      "nameAr": "الحمرة",
+      "zone": "Coastal",
+      "zoneAr": "ساحلي",
+      "lat": 24.04,
+      "lon": 52.45,
+      "elevationM": 13.0,
+      "annualAvgDailyLiters": 114.3,
+      "annualTotalLitersGenM1": 41723,
+      "annualAvgLitersPerKwh": 3.9,
+      "annualMeanRhPct": 56.0,
+      "annualEligibleHoursPerDay": 23.0,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 52.7,
+          "avgLitersPerKwh": 3.27,
+          "meanRhPct": 65.7,
+          "meanTempC": 18.7,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 22.9
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 64.2,
+          "avgLitersPerKwh": 3.58,
+          "meanRhPct": 67.9,
+          "meanTempC": 19.7,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 22.4
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 63.0,
+          "avgLitersPerKwh": 3.32,
+          "meanRhPct": 57.2,
+          "meanTempC": 22.8,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 22.2
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 66.3,
+          "avgLitersPerKwh": 3.09,
+          "meanRhPct": 41.0,
+          "meanTempC": 29.1,
+          "peakNightRhPct": 73,
+          "eligibleHoursPerDay": 20.3
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 113.2,
+          "avgLitersPerKwh": 3.64,
+          "meanRhPct": 46.6,
+          "meanTempC": 32.2,
+          "peakNightRhPct": 78,
+          "eligibleHoursPerDay": 22.8
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 135.2,
+          "avgLitersPerKwh": 3.8,
+          "meanRhPct": 47.7,
+          "meanTempC": 33.6,
+          "peakNightRhPct": 79,
+          "eligibleHoursPerDay": 23.6
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 175.7,
+          "avgLitersPerKwh": 4.26,
+          "meanRhPct": 53.1,
+          "meanTempC": 34.9,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 23.6
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 178.2,
+          "avgLitersPerKwh": 4.3,
+          "meanRhPct": 51.3,
+          "meanTempC": 36.2,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 22.8
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 198.6,
+          "avgLitersPerKwh": 4.53,
+          "meanRhPct": 61.0,
+          "meanTempC": 33.8,
+          "peakNightRhPct": 90,
+          "eligibleHoursPerDay": 24.0
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 150.7,
+          "avgLitersPerKwh": 4.25,
+          "meanRhPct": 61.8,
+          "meanTempC": 30.0,
+          "peakNightRhPct": 88,
+          "eligibleHoursPerDay": 23.9
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 97.1,
+          "avgLitersPerKwh": 3.68,
+          "meanRhPct": 57.3,
+          "meanTempC": 26.1,
+          "peakNightRhPct": 77,
+          "eligibleHoursPerDay": 23.8
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 73.2,
+          "avgLitersPerKwh": 3.48,
+          "meanRhPct": 62.4,
+          "meanTempC": 22.1,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 23.8
+        }
+      ]
+    },
+    {
+      "id": "liwa-west",
+      "nameEn": "Umm Al Hosn (Liwa West)",
+      "nameAr": "أم الحصن (غرب ليوا)",
+      "zone": "Oasis",
+      "zoneAr": "واحة",
+      "lat": 23.08,
+      "lon": 53.48,
+      "elevationM": 130.0,
+      "annualAvgDailyLiters": 52.4,
+      "annualTotalLitersGenM1": 19128,
+      "annualAvgLitersPerKwh": 3.12,
+      "annualMeanRhPct": 41.4,
+      "annualEligibleHoursPerDay": 16.5,
+      "monthly": [
+        {
+          "month": 1,
+          "avgDailyLiters": 21.7,
+          "avgLitersPerKwh": 2.56,
+          "meanRhPct": 62.8,
+          "meanTempC": 17.2,
+          "peakNightRhPct": 95,
+          "eligibleHoursPerDay": 13.6
+        },
+        {
+          "month": 2,
+          "avgDailyLiters": 39.0,
+          "avgLitersPerKwh": 2.83,
+          "meanRhPct": 57.7,
+          "meanTempC": 20.3,
+          "peakNightRhPct": 93,
+          "eligibleHoursPerDay": 18.4
+        },
+        {
+          "month": 3,
+          "avgDailyLiters": 29.8,
+          "avgLitersPerKwh": 2.37,
+          "meanRhPct": 42.4,
+          "meanTempC": 23.7,
+          "peakNightRhPct": 86,
+          "eligibleHoursPerDay": 17.5
+        },
+        {
+          "month": 4,
+          "avgDailyLiters": 15.3,
+          "avgLitersPerKwh": 2.09,
+          "meanRhPct": 22.9,
+          "meanTempC": 30.9,
+          "peakNightRhPct": 55,
+          "eligibleHoursPerDay": 9.7
+        },
+        {
+          "month": 5,
+          "avgDailyLiters": 25.0,
+          "avgLitersPerKwh": 2.17,
+          "meanRhPct": 22.8,
+          "meanTempC": 34.4,
+          "peakNightRhPct": 48,
+          "eligibleHoursPerDay": 12.3
+        },
+        {
+          "month": 6,
+          "avgDailyLiters": 41.7,
+          "avgLitersPerKwh": 2.86,
+          "meanRhPct": 27.0,
+          "meanTempC": 35.1,
+          "peakNightRhPct": 65,
+          "eligibleHoursPerDay": 13.1
+        },
+        {
+          "month": 7,
+          "avgDailyLiters": 67.1,
+          "avgLitersPerKwh": 3.38,
+          "meanRhPct": 29.2,
+          "meanTempC": 37.5,
+          "peakNightRhPct": 62,
+          "eligibleHoursPerDay": 14.3
+        },
+        {
+          "month": 8,
+          "avgDailyLiters": 78.5,
+          "avgLitersPerKwh": 3.3,
+          "meanRhPct": 30.0,
+          "meanTempC": 38.4,
+          "peakNightRhPct": 66,
+          "eligibleHoursPerDay": 16.4
+        },
+        {
+          "month": 9,
+          "avgDailyLiters": 108.0,
+          "avgLitersPerKwh": 3.86,
+          "meanRhPct": 42.7,
+          "meanTempC": 34.9,
+          "peakNightRhPct": 84,
+          "eligibleHoursPerDay": 18.7
+        },
+        {
+          "month": 10,
+          "avgDailyLiters": 94.6,
+          "avgLitersPerKwh": 3.64,
+          "meanRhPct": 49.8,
+          "meanTempC": 30.1,
+          "peakNightRhPct": 92,
+          "eligibleHoursPerDay": 21.0
+        },
+        {
+          "month": 11,
+          "avgDailyLiters": 60.6,
+          "avgLitersPerKwh": 3.05,
+          "meanRhPct": 51.2,
+          "meanTempC": 24.6,
+          "peakNightRhPct": 89,
+          "eligibleHoursPerDay": 22.4
+        },
+        {
+          "month": 12,
+          "avgDailyLiters": 46.7,
+          "avgLitersPerKwh": 2.95,
+          "meanRhPct": 59.5,
+          "meanTempC": 20.4,
+          "peakNightRhPct": 91,
+          "eligibleHoursPerDay": 20.5
+        }
+      ]
+    }
+  ]
+}
