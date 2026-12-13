@@ -14,7 +14,7 @@ export async function GET(req: NextRequest) {
   try {
     const wxUrl =
       `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-      `&hourly=temperature_2m,relative_humidity_2m,dew_point_2m` +
+      `&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,shortwave_radiation` +
       `&forecast_days=2&timezone=Asia%2FDubai`;
     const aqUrl =
       `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}` +
@@ -45,6 +45,7 @@ export async function GET(req: NextRequest) {
     const temps: Array<number | null> = wxJson?.hourly?.temperature_2m ?? [];
     const rhs: Array<number | null> = wxJson?.hourly?.relative_humidity_2m ?? [];
     const dps: Array<number | null> = wxJson?.hourly?.dew_point_2m ?? [];
+    const solars: Array<number | null> = wxJson?.hourly?.shortwave_radiation ?? [];
     const pm10s: Array<number | null> = aqJson?.hourly?.pm10 ?? [];
     const pm25s: Array<number | null> = aqJson?.hourly?.pm2_5 ?? [];
     const dusts: Array<number | null> = aqJson?.hourly?.dust ?? [];
@@ -54,6 +55,7 @@ export async function GET(req: NextRequest) {
       tempC: Math.round((temps[i] ?? 25) * 10) / 10,
       rhPct: Math.round((rhs[i] ?? 50) * 10) / 10,
       dewPointC: Math.round((dps[i] ?? 12) * 10) / 10,
+      solarWm2: Math.round((solars[i] ?? 0) * 10) / 10,
       pm10: Math.round((pm10s[i] ?? 0) * 10) / 10,
       pm25: Math.round((pm25s[i] ?? 0) * 10) / 10,
       dust: Math.round((dusts[i] ?? 0) * 10) / 10,
@@ -70,7 +72,7 @@ export async function GET(req: NextRequest) {
       lon,
       elevationM,
       fetchedAt: new Date().toISOString(),
-      dataSource: "Live Open-Meteo Forecast + CAMS Air Quality API (Asia/Dubai)",
+      dataSource: "Live Open-Meteo Weather + Solar & CAMS Air Quality API (Asia/Dubai)",
       hours,
     });
   } catch {

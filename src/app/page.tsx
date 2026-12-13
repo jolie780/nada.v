@@ -5,18 +5,22 @@ import atlasJson from "@/data/alDhafraAtlas.json";
 import cachedForecastJson from "@/data/cachedForecast.json";
 import type { RawForecastHour } from "@/lib/scheduler";
 import type { AtlasDataset, AtlasSite } from "@/lib/types";
-import ForecastWorkspace from "@/components/ForecastWorkspace";
 import AlDhafraAtlasView from "@/components/AlDhafraAtlasView";
+import ForecastWorkspace from "@/components/ForecastWorkspace";
 import MethodologyView from "@/components/MethodologyView";
 
 const ATLAS = atlasJson as AtlasDataset;
 
-type ActiveTab = "forecast" | "atlas" | "methodology";
+type ActiveTab = "atlas" | "forecast" | "methodology";
 
 export default function NadaAppPage() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("forecast");
+  // Lead with Deployment Atlas & Siting as the primary executive planning tool
+  const [activeTab, setActiveTab] = useState<ActiveTab>("atlas");
   const [lang, setLang] = useState<"en" | "ar">("en");
   const [selectedSite, setSelectedSite] = useState<AtlasSite>(ATLAS.sites[0]);
+  const [plannerModelId, setPlannerModelId] = useState<string>("gen-m1");
+  const [plannerPvKwp, setPlannerPvKwp] = useState<number>(4.5);
+  const [plannerBatteryKwh, setPlannerBatteryKwh] = useState<number>(18);
 
   const [forecastHours, setForecastHours] = useState<RawForecastHour[]>(
     cachedForecastJson.hours as RawForecastHour[]
@@ -46,13 +50,12 @@ export default function NadaAppPage() {
         }
       }
     } catch {
-      // Keep cached Mezaira'a snapshot safely
+      // Retain offline snapshot safely
     } finally {
       setIsLoadingForecast(false);
     }
   }, []);
 
-  // Automatically load live forecast for Mezaira'a on initial mount
   useEffect(() => {
     fetchSiteForecast(ATLAS.sites[0]);
   }, [fetchSiteForecast]);
@@ -79,7 +82,7 @@ export default function NadaAppPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
-      {/* CLEAN ADAPTIVE EDITORIAL HEADER (ZERO OVERLAP) */}
+      {/* CLEAN ADAPTIVE HEADER */}
       <header className="sticky top-0 z-20 bg-white/95 backdrop-blur-sm border-b border-[#E5E3DC]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -97,8 +100,8 @@ export default function NadaAppPage() {
               </div>
               <p className="text-[11px] text-gray-500">
                 {isAr
-                  ? "متنبئ حصاد المياه الجوية الذكي وجدولة حماية الفلاتر من الغبار"
-                  : "Atmospheric Water Yield Forecaster & Dust-Safe Run Scheduler"}
+                  ? "تخطيط نشر وحدات ماء الهوا، توازن الطاقة الشمسية، والتحكم الآلي بالجدولة"
+                  : "AWG Deployment Atlas, Solar-Battery Sizer & Dust-Safe Automation"}
               </p>
             </div>
           </div>
@@ -107,9 +110,9 @@ export default function NadaAppPage() {
             <nav className="flex items-center bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg p-0.5 text-xs">
               {(
                 [
-                  ["forecast", isAr ? "التوقعات والجدولة" : "Forecast & Schedule"],
-                  ["atlas", isAr ? "أطلس الظفرة (٢٠ مدينة)" : "Al Dhafra Atlas"],
-                  ["methodology", isAr ? "المنهجية والمصادر" : "Methodology"],
+                  ["atlas", isAr ? "١. التخطيط والأطلس" : "1. Deployment Atlas"],
+                  ["forecast", isAr ? "٢. التوقعات والطاقة الشمسية" : "2. Forecast, Solar & Control"],
+                  ["methodology", isAr ? "٣. التحقق والمنهجية" : "3. Validation & Methods"],
                 ] as const
               ).map(([tabKey, label]) => (
                 <button
@@ -138,11 +141,29 @@ export default function NadaAppPage() {
 
       {/* ACTIVE VIEW */}
       <main className="flex-1">
+        {activeTab === "atlas" && (
+          <AlDhafraAtlasView
+            atlas={ATLAS}
+            selectedSiteId={selectedSite.id}
+            onLoadSiteInForecast={(site, modelId, pvKwp, batteryKwh) => {
+              setPlannerModelId(modelId);
+              setPlannerPvKwp(pvKwp);
+              setPlannerBatteryKwh(batteryKwh);
+              handleSelectSite(site);
+              setActiveTab("forecast");
+            }}
+            lang={lang}
+          />
+        )}
+
         {activeTab === "forecast" && (
           <ForecastWorkspace
             sites={ATLAS.sites}
             selectedSite={selectedSite}
             onSelectSite={handleSelectSite}
+            initialModelId={plannerModelId}
+            initialPvKwp={plannerPvKwp}
+            initialBatteryKwh={plannerBatteryKwh}
             forecastHours={forecastHours}
             forecastSource={forecastSource}
             fetchedAt={fetchedAt}
@@ -154,29 +175,17 @@ export default function NadaAppPage() {
           />
         )}
 
-        {activeTab === "atlas" && (
-          <AlDhafraAtlasView
-            atlas={ATLAS}
-            selectedSiteId={selectedSite.id}
-            onLoadSiteInForecast={(site) => {
-              handleSelectSite(site);
-              setActiveTab("forecast");
-            }}
-            lang={lang}
-          />
-        )}
-
-        {activeTab === "methodology" && <MethodologyView lang={lang} />}
+        {activeTab === "methodology" && <MethodologyView atlas={ATLAS} lang={lang} />}
       </main>
 
-      {/* TRANSPARENT ATTRIBUTION FOOTER */}
+      {/* FOOTER */}
       <footer className="border-t border-[#E5E3DC] bg-white px-4 sm:px-6 py-3 text-[11px] text-gray-500">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>
-            NADA (ندى) • Tatweer Hackathon 2026 (Mezaira&apos;a, Liwa) • Built with real Open-Meteo, ERA5 &amp; CAMS data (CC-BY 4.0)
+            NADA (ندى) • Tatweer Hackathon 2026 (Mezaira&apos;a, Liwa) • Open-Meteo Prototype (CC-BY 4.0; Commercial / NCM license for municipal rollout)
           </span>
           <span>
-            Compatible with Ma Hawa / Baynunah AWG specs (GENNY, GEN-M1, GEN-M PRO, GEN-L)
+            ±15% uncalibrated yield uncertainty band • Automation API: GET /api/schedule
           </span>
         </div>
       </footer>

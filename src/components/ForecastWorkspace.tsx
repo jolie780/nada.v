@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
+  BatteryCharging,
   Check,
   Copy,
+  Cpu,
   Download,
   FileText,
   MapPin,
@@ -11,16 +13,20 @@ import {
   Share2,
   ShieldAlert,
   Sparkles,
+  Sun,
   Wifi,
   WifiOff,
 } from "lucide-react";
+import { buildSmartRelayPayload } from "@/lib/automationExport";
 import { MA_HAWA_MODELS, getAwgModel } from "@/lib/awgModels";
 import { downloadScheduleCsv, exportSchedulePdf } from "@/lib/exportSchedule";
 import {
+  computeWaterEnergyTradeoffCurve,
   buildWhatsAppSummary,
   runOptimalAwgSchedule,
   type RawForecastHour,
 } from "@/lib/scheduler";
+import { simulateOffGridSolarVsNightShift } from "@/lib/solarSizing";
 import type { AtlasSite } from "@/lib/types";
 import ForecastChart from "./ForecastChart";
 
@@ -28,6 +34,9 @@ interface ForecastWorkspaceProps {
   sites: AtlasSite[];
   selectedSite: AtlasSite;
   onSelectSite: (site: AtlasSite) => void;
+  initialModelId: string;
+  initialPvKwp: number;
+  initialBatteryKwh: number;
   forecastHours: RawForecastHour[];
   forecastSource: "live" | "cached-offline";
   fetchedAt: string;
@@ -42,6 +51,9 @@ export default function ForecastWorkspace({
   sites,
   selectedSite,
   onSelectSite,
+  initialModelId,
+  initialPvKwp,
+  initialBatteryKwh,
   forecastHours,
   forecastSource,
   fetchedAt,
@@ -51,18 +63,35 @@ export default function ForecastWorkspace({
   onProbeCustomGps,
   lang,
 }: ForecastWorkspaceProps) {
-  const [modelId, setModelId] = useState<string>("gen-m1");
+  const [modelId, setModelId] = useState<string>(initialModelId);
   const model = useMemo(() => getAwgModel(modelId), [modelId]);
 
-  const [dailyEnergyBudgetKwh, setDailyEnergyBudgetKwh] = useState<number>(20);
+  const [dailyEnergyBudgetKwh, setDailyEnergyBudgetKwh] = useState<number>(
+    model.recommendedDailyEnergyKwh
+  );
   const [pm10Threshold, setPm10Threshold] = useState<number>(100);
-  const [includeBwroOffset, setIncludeBwroOffset] = useState<boolean>(false);
+  const [pvArrayKwp, setPvArrayKwp] = useState<number>(initialPvKwp || 4.5);
+  const [batteryCapacityKwh, setBatteryCapacityKwh] = useState<number>(
+    initialBatteryKwh || 18
+  );
+  const [showSolarOverlay, setShowSolarOverlay] = useState<boolean>(true);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState<boolean>(false);
+  const [copiedRelay, setCopiedRelay] = useState<boolean>(false);
   const [gpsStatus, setGpsStatus] = useState<string>("");
+
+  useEffect(() => {
+    setModelId(initialModelId);
+    const m = getAwgModel(initialModelId);
+    setDailyEnergyBudgetKwh(m.recommendedDailyEnergyKwh);
+  }, [initialModelId]);
+
+  useEffect(() => {
+    if (initialPvKwp > 0) setPvArrayKwp(initialPvKwp);
+    if (initialBatteryKwh > 0) setBatteryCapacityKwh(initialBatteryKwh);
+  }, [initialPvKwp, initialBatteryKwh]);
 
   const isAr = lang === "ar";
 
-  // Keep energy budget slider scaled sensibly when user switches machine size
   const budgetBounds = useMemo(() => {
     const maxKwh = Math.max(8, Math.round(model.ratedLitersPerDay * 0.25));
     const minKwh = Math.max(1, Math.round(maxKwh * 0.08));
@@ -74,6 +103,9 @@ export default function ForecastWorkspace({
     setModelId(newId);
     const nextModel = getAwgModel(newId);
     setDailyEnergyBudgetKwh(nextModel.recommendedDailyEnergyKwh);
+    const scale = nextModel.ratedLitersPerDay / 220.0;
+    setPvArrayKwp(Math.round(Math.max(1, 4.5 * scale) * 10) / 10);
+    setBatteryCapacityKwh(Math.round(Math.max(3, 18 * scale)));
   };
 
   const result = useMemo(
@@ -88,14 +120,29 @@ export default function ForecastWorkspace({
     [forecastHours, selectedSite.elevationM, model, dailyEnergyBudgetKwh, pm10Threshold]
   );
 
-  // If comparing to Abu Dhabi farm brackish RO (~55% recovery), avoiding 1 L of RO permeate
-  // avoids ~1.82 L raw groundwater extraction + ~0.82 L hyper-saline reject brine.
-  const aquiferSavedL = includeBwroOffset
-    ? Math.round(result.smart.totalLiters / 0.55)
-    : Math.round(result.smart.totalLiters);
-  const brineAvoidedL = includeBwroOffset
-    ? Math.max(0, aquiferSavedL - Math.round(result.smart.totalLiters))
-    : 0;
+  const tradeoffCurve = useMemo(
+    () =>
+      computeWaterEnergyTradeoffCurve(
+        forecastHours,
+        selectedSite.elevationM,
+        model,
+        pm10Threshold
+      ),
+    [forecastHours, selectedSite.elevationM, model, pm10Threshold]
+  );
+
+  const solarSim = useMemo(
+    () =>
+      simulateOffGridSolarVsNightShift(
+        forecastHours,
+        selectedSite.elevationM,
+        model,
+        pvArrayKwp,
+        batteryCapacityKwh,
+        pm10Threshold
+      ),
+    [forecastHours, selectedSite.elevationM, model, pvArrayKwp, batteryCapacityKwh, pm10Threshold]
+  );
 
   const siteDisplayName = isAr ? selectedSite.nameAr : selectedSite.nameEn;
 
@@ -104,13 +151,28 @@ export default function ForecastWorkspace({
     [siteDisplayName, model.name, result, lang]
   );
 
-  const handleCopyWhatsApp = async () => {
+  const relayJson = useMemo(
+    () =>
+      buildSmartRelayPayload(
+        selectedSite.nameEn,
+        selectedSite.lat,
+        selectedSite.lon,
+        model,
+        pm10Threshold,
+        result
+      ),
+    [selectedSite, model, pm10Threshold, result]
+  );
+
+  const apiScheduleEndpoint = `/api/schedule?lat=${selectedSite.lat}&lon=${selectedSite.lon}&model=${model.id}&budget=${dailyEnergyBudgetKwh}&pm10=${pm10Threshold}`;
+
+  const handleCopyText = async (txt: string, setter: (v: boolean) => void) => {
     try {
-      await navigator.clipboard.writeText(whatsappText);
-      setCopiedWhatsApp(true);
-      setTimeout(() => setCopiedWhatsApp(false), 2200);
+      await navigator.clipboard.writeText(txt);
+      setter(true);
+      setTimeout(() => setter(false), 2200);
     } catch {
-      // Fallback ignored if clipboard blocked
+      // Ignore if clipboard unavailable
     }
   };
 
@@ -119,7 +181,7 @@ export default function ForecastWorkspace({
       setGpsStatus(isAr ? "المتصفح لا يدعم GPS" : "Geolocation unavailable");
       return;
     }
-    setGpsStatus(isAr ? "جاري تحديد موقعك..." : "Locating...");
+    setGpsStatus(isAr ? "جاري التحديد..." : "Locating...");
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setGpsStatus("");
@@ -129,16 +191,40 @@ export default function ForecastWorkspace({
           isAr ? "موقعي الحالي (GPS)" : "My Current Location (GPS)"
         );
       },
-      () => {
-        setGpsStatus(isAr ? "تم رفض إذن الموقع" : "Location access denied");
-      },
+      () => setGpsStatus(isAr ? "تم رفض الإذن" : "Location denied"),
       { timeout: 6000 }
     );
   };
 
+  // Pareto SVG Chart Geometry
+  const pW = 420;
+  const pH = 175;
+  const pPadL = 42;
+  const pPadR = 14;
+  const pPadT = 16;
+  const pPadB = 26;
+  const maxTradeBudget = tradeoffCurve[tradeoffCurve.length - 1]?.budgetKwhPerDay || 40;
+  const maxTradeLiters = Math.max(
+    10,
+    ...tradeoffCurve.map((p) => Math.max(p.nadaLiters, p.naiveEqualEnergyLiters))
+  ) * 1.15;
+  const mapPX = (b: number) => pPadL + (b / maxTradeBudget) * (pW - pPadL - pPadR);
+  const mapPY = (l: number) =>
+    pPadT + (pH - pPadT - pPadB) * (1 - Math.min(maxTradeLiters, l) / maxTradeLiters);
+
+  const nadaCurvePts = tradeoffCurve
+    .map((p) => `${mapPX(p.budgetKwhPerDay).toFixed(1)},${mapPY(p.nadaLiters).toFixed(1)}`)
+    .join(" ");
+  const naiveCurvePts = tradeoffCurve
+    .map(
+      (p) =>
+        `${mapPX(p.budgetKwhPerDay).toFixed(1)},${mapPY(p.naiveEqualEnergyLiters).toFixed(1)}`
+    )
+    .join(" ");
+
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
-      {/* DATA PROVENANCE & FRESHNESS STRIP */}
+      {/* DATA PROVENANCE & FRESHNESS */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-[#E5E3DC] rounded-xl px-4 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-2.5">
           {forecastSource === "live" ? (
@@ -149,13 +235,12 @@ export default function ForecastWorkspace({
           ) : (
             <span className="inline-flex items-center gap-1.5 font-medium text-[#B45309] bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full">
               <WifiOff className="w-3.5 h-3.5" />
-              {isAr ? "نسخة مخزنة (وضع عدم الاتصال)" : "CACHED OFFLINE SNAPSHOT"}
+              {isAr ? "نسخة مخزنة (عدم الاتصال)" : "CACHED OFFLINE SNAPSHOT"}
             </span>
           )}
           <span className="text-gray-600">{dataSourceLabel}</span>
-          <span className="text-gray-400 hidden sm:inline">•</span>
           <span className="font-mono text-[11px] text-gray-500 tabular-nums">
-            {selectedSite.lat.toFixed(4)}°N, {selectedSite.lon.toFixed(4)}°E ({selectedSite.elevationM} m ASL)
+            {selectedSite.lat.toFixed(4)}°N, {selectedSite.lon.toFixed(4)}°E ({selectedSite.elevationM} m)
           </span>
         </div>
 
@@ -174,12 +259,11 @@ export default function ForecastWorkspace({
         </div>
       </div>
 
-      {/* CONTROL PANEL */}
+      {/* CONTROL BAR */}
       <div className="bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* 1. Location Selector */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            {isAr ? "١. الموقع في منطقة الظفرة" : "1. Al Dhafra Location"}
+            {isAr ? "١. الموقع في الظفرة" : "1. Al Dhafra Location"}
           </label>
           <div className="flex gap-1.5">
             <select
@@ -188,7 +272,7 @@ export default function ForecastWorkspace({
                 const found = sites.find((s) => s.id === e.target.value);
                 if (found) onSelectSite(found);
               }}
-              className="flex-1 min-w-0 bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg px-2.5 py-2 text-xs font-medium text-gray-900 focus:outline-none focus:border-[#0F766E]"
+              className="flex-1 min-w-0 bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg px-2.5 py-2 text-xs font-medium text-gray-900"
             >
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -201,41 +285,37 @@ export default function ForecastWorkspace({
             </select>
             <button
               onClick={handleUseMyGps}
-              title={isAr ? "استخدام موقعي الحالي GPS" : "Use My Current GPS"}
-              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#E5E3DC] bg-[#F8F7F4] hover:bg-[#EFECE6] text-xs font-medium text-gray-700 transition"
+              className="shrink-0 inline-flex items-center gap-1 px-2.5 py-2 rounded-lg border border-[#E5E3DC] bg-[#F8F7F4] hover:bg-[#EFECE6] text-xs font-medium text-gray-700"
             >
               <MapPin className="w-3.5 h-3.5 text-[#0F766E]" />
-              <span className="hidden xl:inline">{isAr ? "موقعي" : "GPS"}</span>
+              <span className="hidden xl:inline">GPS</span>
             </button>
           </div>
           {gpsStatus && <p className="text-[11px] text-amber-700 mt-1">{gpsStatus}</p>}
         </div>
 
-        {/* 2. Ma Hawa Unit Selector */}
         <div>
           <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-            {isAr ? "٢. طراز وحدة ماء الهوا" : "2. Ma Hawa AWG Unit"}
+            {isAr ? "٢. وحدة ماء الهوا" : "2. Ma Hawa Unit"}
           </label>
           <select
             value={modelId}
             onChange={(e) => handleModelChange(e.target.value)}
-            className="w-full bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg px-2.5 py-2 text-xs font-medium text-gray-900 focus:outline-none focus:border-[#0F766E]"
+            className="w-full bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg px-2.5 py-2 text-xs font-medium text-gray-900"
           >
             {MA_HAWA_MODELS.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} ({m.ratedLitersPerDay.toLocaleString()} L/d) —{" "}
-                {isAr ? m.tierAr : m.tierEn}
+                {m.name} ({m.ratedLitersPerDay.toLocaleString()} L/d)
               </option>
             ))}
           </select>
           <p className="text-[11px] text-gray-500 mt-1">
             {isAr
-              ? `الحد الأدنى للتشغيل: ${model.minTempC}°C و ${model.minRhPct}% رطوبة`
-              : `Operating cutoff: ≥ ${model.minTempC}°C, ≥ ${model.minRhPct}% RH`}
+              ? `الحد الأدنى: ≥ ${model.minTempC}°C، ≥ ${model.minRhPct}% رطوبة`
+              : `Cutoff: ≥ ${model.minTempC}°C, ≥ ${model.minRhPct}% RH (±15% band)`}
           </p>
         </div>
 
-        {/* 3. Daily Energy / Solar Budget Slider */}
         <div>
           <div className="flex justify-between items-baseline mb-1">
             <label className="text-xs font-semibold text-gray-700">
@@ -256,16 +336,15 @@ export default function ForecastWorkspace({
           />
           <p className="text-[11px] text-gray-500 mt-0.5">
             {isAr
-              ? "يختار المحرك الساعات الأعلى إنتاجاً لكل كيلوواط ساعة"
-              : "Optimizer selects top L/kWh hours within budget"}
+              ? "مقارنة مع نفس الميزانية بتشغيل نهاراً"
+              : "Compared against equal kWh spent from 08:00"}
           </p>
         </div>
 
-        {/* 4. PM10 Dust-Lockout Threshold Slider */}
         <div>
           <div className="flex justify-between items-baseline mb-1">
             <label className="text-xs font-semibold text-gray-700">
-              {isAr ? "٤. حد الإغلاق عند الغبار (PM₁₀)" : "4. Dust Lockout Threshold"}
+              {isAr ? "٤. حد حماية الفلاتر (PM₁₀)" : "4. Filter Dust Lockout (PM₁₀)"}
             </label>
             <span className="font-mono text-xs font-semibold text-[#B45309] tabular-nums">
               {pm10Threshold} µg/m³
@@ -282,321 +361,521 @@ export default function ForecastWorkspace({
           />
           <p className="text-[11px] text-gray-500 mt-0.5">
             {isAr
-              ? "يحمي الفلاتر وجودة المياه أثناء هبوب الغبار"
-              : "Pauses air intake when CAMS PM₁₀ exceeds limit"}
+              ? "يقلل تآكل الفلاتر المسبقة أثناء الغبار"
+              : "Avoids unnecessary pre-filter dust loading"}
           </p>
         </div>
       </div>
 
-      {/* 4-CARD KPI STRIP */}
+      {/* EQUAL-ENERGY HEADLINE KPI STRIP */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
         <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
           <span className="text-xs text-gray-500 block">
-            {isAr ? "حصاد المياه المتوقع (٤٨ ساعة)" : "48h Clean Water Harvest"}
+            {isAr ? "مياه أكثر بنفس الطاقة!" : "Equal-Energy Water Gain"}
           </span>
-          <div className="text-2xl font-bold text-[#111827] mt-1 font-mono">
-            {result.smart.totalLiters.toLocaleString()} L
+          <div className="text-2xl font-bold text-[#0F766E] mt-1 font-mono">
+            +{result.naiveEqualEnergy.extraWaterPct}%
           </div>
-          <span className="text-xs text-[#0F766E] font-medium block mt-1">
-            {isAr
-              ? `يعادل ${result.smart.bottlesAvoided500ml.toLocaleString()} عبوة بلاستيكية (٥٠٠ مل)`
-              : `Displaces ${result.smart.bottlesAvoided500ml.toLocaleString()} × 500 mL plastic bottles`}
+          <span className="text-xs text-gray-600 block mt-1">
+            {result.smart.totalLiters} L vs {result.naiveEqualEnergy.totalLiters} L @{" "}
+            {result.smart.totalKwh} kWh
           </span>
         </div>
 
         <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
           <span className="text-xs text-gray-500 block">
-            {isAr ? "كفاءة الطاقة الذكية" : "Smart Harvest Efficiency"}
+            {isAr ? "إنتاج ٤٨ ساعة (±١٥٪ نطاق ثقة)" : "48h Harvest (±15% Uncertainty)"}
           </span>
-          <div className="text-2xl font-bold text-[#0F766E] mt-1 font-mono">
+          <div className="text-2xl font-bold text-[#111827] mt-1 font-mono">
+            {result.smart.totalLiters} L
+          </div>
+          <span className="text-xs text-gray-600 block mt-1">
+            {isAr
+              ? `النطاق: ${result.smart.litersLow}–${result.smart.litersHigh} لتر`
+              : `Range: ${result.smart.litersLow}–${result.smart.litersHigh} L`}
+          </span>
+        </div>
+
+        <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
+          <span className="text-xs text-gray-500 block">
+            {isAr ? "كفاءة الطاقة المحققة" : "Realized Yield Efficiency"}
+          </span>
+          <div className="text-2xl font-bold text-[#0369A1] mt-1 font-mono">
             {result.smart.avgLitersPerKwh} L/kWh
           </div>
           <span className="text-xs text-gray-600 block mt-1">
             {isAr
-              ? `+${result.naive.efficiencyGainPct}% أفضل من التشغيل المستمر (${result.naive.avgLitersPerKwh} L/kWh)`
-              : `+${result.naive.efficiencyGainPct}% vs 24/7 run (${result.naive.avgLitersPerKwh} L/kWh)`}
+              ? `النهاري: ${result.naiveEqualEnergy.avgLitersPerKwh} L/kWh`
+              : `Daytime equal-kWh: ${result.naiveEqualEnergy.avgLitersPerKwh} L/kWh`}
           </span>
         </div>
 
         <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
           <span className="text-xs text-gray-500 block">
-            {isAr ? "حماية الفلاتر من الغبار" : "Dust Filter Protection"}
+            {isAr ? "توفير تآكل الفلاتر بالغبار" : "Avoidable Filter Wear Guard"}
           </span>
           <div className="text-2xl font-bold text-[#B45309] mt-1 font-mono">
             {result.smart.dustLockoutHours} {isAr ? "ساعة" : "hrs locked"}
           </div>
           <span className="text-xs text-gray-600 block mt-1">
             {isAr
-              ? `تم تجنب ${result.smart.dustLockoutHours} ساعة يتجاوز غبارها ${pm10Threshold} µg/m³`
-              : `Skipped ${result.smart.dustLockoutHours}h above ${pm10Threshold} µg/m³ PM₁₀`}
-          </span>
-        </div>
-
-        <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-gray-500">
-              {isAr ? "توفير المياه الجوفية والطاقة" : "Aquifer & Grid Savings"}
-            </span>
-            <label className="inline-flex items-center gap-1 text-[10.5px] text-gray-600 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={includeBwroOffset}
-                onChange={(e) => setIncludeBwroOffset(e.target.checked)}
-                className="rounded border-gray-300 text-[#0F766E]"
-              />
-              {isAr ? "مقارنة RO" : "vs Farm RO"}
-            </label>
-          </div>
-          <div className="text-2xl font-bold text-[#0369A1] mt-1 font-mono">
-            {aquiferSavedL.toLocaleString()} L
-          </div>
-          <span className="text-xs text-gray-600 block mt-1">
-            {includeBwroOffset
-              ? isAr
-                ? `يمنع ${brineAvoidedL.toLocaleString()} لتر رجيع مملح (٥٥٪ كفاءة RO)`
-                : `Avoids ${brineAvoidedL.toLocaleString()} L RO brine (55% recovery)`
-              : isAr
-              ? `وفر ${result.naive.kwhSaved} kWh (${result.naive.co2AvoidedKg} kg CO₂)`
-              : `Saves ${result.naive.kwhSaved} kWh (${result.naive.co2AvoidedKg} kg CO₂)`}
+              ? `مقابل ${result.naiveEqualEnergy.dustExposureHours} ساعة تعرّض بدون ندى`
+              : `${result.naiveEqualEnergy.dustExposureHours}h dusty exposure in naive run`}
           </span>
         </div>
       </div>
 
-      {/* 48-HOUR FORECAST & SCHEDULING CHART */}
+      {/* 48-HOUR FORECAST + SOLAR OVERLAY CHART */}
       <div className="bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h2 className="text-sm sm:text-base font-semibold text-[#111827]">
               {isAr
-                ? `التنبؤ الساعي وجدولة التشغيل الذكي (٤٨ ساعة) — ${siteDisplayName}`
-                : `48-Hour Psychrometric Forecast & Optimal Run Schedule — ${siteDisplayName}`}
+                ? `التنبؤ الساعي ومفارقة الشمس والرطوبة (٤٨ ساعة) — ${siteDisplayName}`
+                : `48-Hour Solar-Humidity Forecast & Optimal Schedule — ${siteDisplayName}`}
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
               {isAr
-                ? "خوارزمية التحسين تختار الساعات الأعلى رطوبة والأقل غباراً ضمن ميزانية الطاقة اليومية."
-                : "Fractional knapsack solver picks highest L/kWh clean-air windows inside your daily energy budget."}
+                ? "لاحظ كيف تهبط الرطوبة وقت ذروة الشمس (١٠–١٦) وترتفع ليلاً مما يبرر الجدولة وتخزين البطاريات."
+                : "Notice how humidity drops sharply during midday solar peak (10:00–16:00) and rebounds overnight."}
             </p>
           </div>
+          <label className="inline-flex items-center gap-1.5 text-xs text-gray-700 cursor-pointer bg-[#F8F7F4] border border-[#E5E3DC] px-2.5 py-1.5 rounded-lg">
+            <input
+              type="checkbox"
+              checked={showSolarOverlay}
+              onChange={(e) => setShowSolarOverlay(e.target.checked)}
+              className="rounded border-gray-300 text-[#0F766E]"
+            />
+            {isAr ? "إظهار منحنى الشمس W/m²" : "Show Solar W/m²"}
+          </label>
         </div>
 
         <ForecastChart
           hours={result.hours}
           model={model}
           pm10Threshold={pm10Threshold}
+          showSolarOverlay={showSolarOverlay}
           lang={lang}
         />
       </div>
 
-      {/* LOWER TWO-COLUMN SECTION: ACTIONABLE RUN WINDOWS + COMPARISON TABLE */}
+      {/* OFF-GRID SOLAR + BATTERY NIGHT-SHIFT SIMULATOR  &  WATER-VS-ENERGY PARETO CURVE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* LEFT: RUN WINDOWS & WHATSAPP SHARE */}
-        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
-          <div>
-            <div className="flex items-center justify-between mb-3">
+        {/* LEFT: OFF-GRID SOLAR + BATTERY SIMULATOR */}
+        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-start justify-between gap-2">
+            <div>
               <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-[#0F766E]" />
-                {isAr ? "أفضل نوافذ التشغيل الموصى بها" : "Recommended Operating Windows"}
+                <Sun className="w-4 h-4 text-amber-600" />
+                {isAr
+                  ? "محاكي التشغيل بالطاقة الشمسية المستقلة (نهاراً مقابل ليلاً)"
+                  : "Off-Grid Solar PV + Battery Night-Shift Simulator"}
               </h3>
-              <span className="text-xs font-mono text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded">
-                {result.smart.activeHours}h / 48h
+              <p className="text-xs text-gray-500 mt-0.5">
+                {isAr
+                  ? "نفس الألواح الشمسية: تشغيل مباشر ظهراً بدون بطارية مقابل شحن البطارية والتشغيل ليلاً."
+                  : "Identical PV panels: direct midday solar (0 kWh battery) vs. charging battery for night dew."}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div className="flex justify-between text-xs font-semibold mb-1">
+                <span className="text-gray-700">{isAr ? "قدرة الألواح (PV)" : "Solar Array (PV)"}</span>
+                <span className="font-mono text-amber-700">{pvArrayKwp} kWp</span>
+              </div>
+              <input
+                type="range"
+                min={1}
+                max={Math.max(15, Math.round(model.ratedLitersPerDay * 0.06))}
+                step={0.5}
+                value={pvArrayKwp}
+                onChange={(e) => setPvArrayKwp(parseFloat(e.target.value))}
+                className="w-full nada-slider"
+              />
+            </div>
+
+            <div>
+              <div className="flex justify-between text-xs font-semibold mb-1">
+                <span className="text-gray-700 flex items-center gap-1">
+                  <BatteryCharging className="w-3.5 h-3.5 text-[#0F766E]" />
+                  {isAr ? "سعة البطارية (LiFePO₄)" : "Battery Storage"}
+                </span>
+                <span className="font-mono text-[#0F766E]">{batteryCapacityKwh} kWh</span>
+              </div>
+              <input
+                type="range"
+                min={2}
+                max={Math.max(40, Math.round(model.ratedLitersPerDay * 0.25))}
+                step={1}
+                value={batteryCapacityKwh}
+                onChange={(e) => setBatteryCapacityKwh(parseInt(e.target.value, 10))}
+                className="w-full nada-slider"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
+            <div className="p-3.5 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
+              <span className="text-[11px] font-medium text-gray-500 block">
+                {isAr ? "تشغيل شمسي مباشر (٠ بطارية)" : "Direct Midday Solar (0 kWh Battery)"}
+              </span>
+              <span className="text-xl font-bold font-mono text-gray-800 block mt-1">
+                {solarSim.directMiddayLiters} L
+              </span>
+              <span className="text-[11px] text-gray-500 block mt-0.5">
+                {solarSim.directMiddayKwhUsed} kWh used • {solarSim.directCurtailedKwh} kWh curtailed
               </span>
             </div>
 
-            {result.windows.length === 0 ? (
-              <div className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
-                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>
-                  {isAr
-                    ? "لا توجد ساعات صالحة للتشغيل ضمن الحد الحالي للغبار أو الرطوبة. جرّب زيادة حد الغبار أو اختيار مدينة ساحلية من الأطلس."
-                    : "No operating windows meet both the Ma Hawa humidity cutoff and your current PM₁₀ dust limit during the next 48 hours. Try raising the dust threshold or exploring coastal Al Dhafra sites."}
+            <div className="p-3.5 rounded-lg bg-teal-50/70 border border-teal-200">
+              <span className="text-[11px] font-semibold text-[#0F766E] block">
+                {isAr ? "شحن + تشغيل ليلي بـ ندى" : "NADA Solar + Battery Night-Shift"}
+              </span>
+              <span className="text-xl font-bold font-mono text-[#0F766E] block mt-1">
+                {solarSim.nightShiftLiters} L{" "}
+                <span className="text-xs font-semibold">
+                  (+{solarSim.extraWaterPctFromBattery}%)
                 </span>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {result.windows.map((w, i) => {
-                  const startH = w.startTime.slice(11, 16);
-                  const endHNum = (parseInt(w.endTime.slice(11, 13), 10) + 1) % 24;
-                  const endH = `${String(endHNum).padStart(2, "0")}:00`;
-                  const dayLabel =
-                    w.dayIndex === 0
-                      ? isAr
-                        ? "اليوم"
-                        : "Day 1"
-                      : isAr
-                      ? "غداً"
-                      : "Day 2";
-                  return (
-                    <div
-                      key={`${w.startTime}-${i}`}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E3DC] bg-[#F8F7F4] px-3.5 py-2.5 text-xs tabular-nums"
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-[#0F766E]">{dayLabel}</span>
-                        <span className="font-mono font-bold text-[#111827]">
-                          {startH} – {endH}
-                        </span>
-                        <span className="text-gray-500">({w.hoursCount}h)</span>
-                      </div>
-                      <div className="font-mono text-gray-800">
-                        <span className="font-semibold text-[#0F766E]">{w.expectedLiters} L</span>
-                        <span className="text-gray-400 mx-1.5">|</span>
-                        <span>{w.expectedKwh} kWh</span>
-                        <span className="text-gray-400 mx-1.5">|</span>
-                        <span>{w.avgLitersPerKwh} L/kWh</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+              </span>
+              <span className="text-[11px] text-teal-900 block mt-0.5">
+                +{solarSim.extraLitersFromBattery} L extra from identical {pvArrayKwp} kWp PV
+              </span>
+            </div>
           </div>
 
-          {/* Community / Farmer WhatsApp Share & Export Bar */}
-          <div className="pt-3 border-t border-[#EFECE6] space-y-2.5">
-            <div className="flex flex-wrap gap-2">
-              <button
-                onClick={handleCopyWhatsApp}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-medium transition"
-              >
-                {copiedWhatsApp ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedWhatsApp
-                  ? isAr
-                    ? "تم نسخ خطة التشغيل!"
-                    : "Copied Schedule!"
-                  : isAr
-                  ? "نسخ للواتساب"
-                  : "Copy WhatsApp Plan"}
-              </button>
+          <p className="text-[11px] text-gray-500">
+            {isAr
+              ? `معامل أداء الألواح بالصحراء PR=0.78، عمق تفريغ DoD=85%، كفاءة بطارية RTE=90%. السعة المقترحة: ${solarSim.recommendedMinBatteryKwh} kWh.`
+              : `Assumptions: Desert PV PR=0.78, LiFePO₄ DoD=85%, Round-Trip Eff=90%. Minimum overnight buffer for ${model.name}: ${solarSim.recommendedMinBatteryKwh} kWh.`}
+          </p>
+        </div>
 
+        {/* RIGHT: WATER-VS-ENERGY PARETO TRADE-OFF CURVE */}
+        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <h3 className="text-sm font-semibold text-[#111827]">
+                {isAr
+                  ? "منحنى المفاضلة: المياه المنتجة مقابل ميزانية الطاقة"
+                  : "Water-vs-Energy Trade-Off Curve (Equal Energy Comparison)"}
+              </h3>
+              <div className="flex items-center gap-3 text-[11px] text-gray-600">
+                <span className="flex items-center gap-1">
+                  <span className="w-3 h-[2px] bg-[#0F766E] inline-block" /> NADA Optimal
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-3 h-0 border-t-2 border-dashed border-[#6B7280] inline-block" /> Daytime Equal-kWh
+                </span>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mb-3">
+              {isAr
+                ? "عند أي ميزانية طاقة، ينتج ندى مياهاً أكثر أو مساويةً للتشغيل غير المجدول بدون تعرّض للغبار."
+                : "Across every energy budget, NADA produces strictly more clean water than unscheduled daytime operation."}
+            </p>
+          </div>
+
+          <svg viewBox={`0 0 ${pW} ${pH}`} className="w-full h-[175px] bg-[#FAF9F6] border border-[#EFECE6] rounded-lg">
+            {[0, 0.5, 1].map((f) => {
+              const lVal = Math.round(maxTradeLiters * f);
+              const y = mapPY(lVal);
+              return (
+                <g key={f}>
+                  <line x1={pPadL} y1={y} x2={pW - pPadR} y2={y} stroke="#EAE7E0" strokeWidth="1" />
+                  <text x={pPadL - 6} y={y + 3} textAnchor="end" fill="#6B7280" fontSize="9.5" fontFamily="monospace">
+                    {lVal}L
+                  </text>
+                </g>
+              );
+            })}
+
+            <polyline
+              fill="none"
+              stroke="#6B7280"
+              strokeWidth="1.8"
+              strokeDasharray="4 3"
+              points={naiveCurvePts}
+            />
+            <polyline fill="none" stroke="#0F766E" strokeWidth="2.4" points={nadaCurvePts} />
+
+            {/* Current budget dot */}
+            <circle
+              cx={mapPX(Math.min(maxTradeBudget, dailyEnergyBudgetKwh))}
+              cy={mapPY(result.smart.totalLiters)}
+              r="4.5"
+              fill="#0F766E"
+              stroke="#FFFFFF"
+              strokeWidth="1.5"
+            />
+
+            <text x={pPadL} y={pH - 7} fill="#6B7280" fontSize="9" fontFamily="monospace">
+              0 kWh/d
+            </text>
+            <text x={pW - pPadR} y={pH - 7} textAnchor="end" fill="#6B7280" fontSize="9" fontFamily="monospace">
+              {maxTradeBudget} kWh/d
+            </text>
+          </svg>
+        </div>
+      </div>
+
+      {/* LOWER TWO COLUMNS: RUN WINDOWS + SMART-RELAY AUTOMATION / APPLES-TO-APPLES TABLE */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#0F766E]" />
+              {isAr ? "أوقات التشغيل والتحكم التلقائي" : "Operating Windows & Automated Relay Control"}
+            </h3>
+            <span
+              className={`font-mono text-[11px] font-bold px-2 py-0.5 rounded ${
+                relayJson.relayStateNow === "ON"
+                  ? "bg-teal-100 text-teal-900"
+                  : "bg-gray-100 text-gray-700"
+              }`}
+            >
+              RELAY NOW: {relayJson.relayStateNow}
+            </span>
+          </div>
+
+          {result.windows.length === 0 ? (
+            <div className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+              <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>
+                {isAr
+                  ? "لا توجد نوافذ تشغيل ضمن حدود الغبار والرطوبة الحالية."
+                  : "No operating windows meet both humidity cutoffs and dust threshold in the next 48h."}
+              </span>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {result.windows.map((w, i) => {
+                const startH = w.startTime.slice(11, 16);
+                const endHNum = (parseInt(w.endTime.slice(11, 13), 10) + 1) % 24;
+                const endH = `${String(endHNum).padStart(2, "0")}:00`;
+                const dayLabel = w.dayIndex === 0 ? (isAr ? "اليوم" : "Day 1") : isAr ? "غداً" : "Day 2";
+                return (
+                  <div
+                    key={`${w.startTime}-${i}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E3DC] bg-[#F8F7F4] px-3 py-2 text-xs tabular-nums"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-[#0F766E]">{dayLabel}</span>
+                      <span className="font-mono font-bold text-[#111827]">
+                        {startH} – {endH}
+                      </span>
+                      <span className="text-gray-500">({w.hoursCount}h)</span>
+                    </div>
+                    <div className="font-mono text-gray-800">
+                      <span className="font-semibold text-[#0F766E]">{w.expectedLiters} L</span>
+                      <span className="text-gray-400 mx-1.5">|</span>
+                      <span>{w.expectedKwh} kWh</span>
+                      <span className="text-gray-400 mx-1.5">|</span>
+                      <span>{w.avgLitersPerKwh} L/kWh</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* IoT / Smart-Plug REST API Endpoint Preview */}
+          <div className="rounded-lg bg-[#F8F7F4] border border-[#E5E3DC] p-3 text-xs space-y-1.5">
+            <div className="flex items-center justify-between font-semibold text-gray-700">
+              <span className="flex items-center gap-1.5">
+                <Cpu className="w-3.5 h-3.5 text-[#0F766E]" />
+                {isAr ? "واجهة الأتمتة للمفاتيح الذكية (JSON API)" : "Smart-Relay / PLC Polling Endpoint"}
+              </span>
               <a
-                href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
+                href={apiScheduleEndpoint}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium transition"
+                className="text-[11px] text-[#0F766E] hover:underline font-mono"
               >
-                <Share2 className="w-3.5 h-3.5 text-[#0F766E]" />
-                {isAr ? "مشاركة عبر واتساب" : "Send via WhatsApp"}
+                Open JSON ↗
               </a>
-
-              <button
-                onClick={() => downloadScheduleCsv(siteDisplayName, model.name, result)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium transition"
-              >
-                <Download className="w-3.5 h-3.5" />
-                CSV
-              </button>
-
-              <button
-                onClick={() =>
-                  exportSchedulePdf(
-                    selectedSite.nameEn,
-                    selectedSite.lat,
-                    selectedSite.lon,
-                    selectedSite.elevationM,
-                    model,
-                    result,
-                    dataSourceLabel
-                  )
-                }
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#111827] hover:bg-gray-800 text-white text-xs font-medium transition"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                {isAr ? "تصدير PDF" : "Export PDF"}
-              </button>
             </div>
+            <div className="font-mono text-[10.5px] text-gray-600 truncate bg-white border border-[#E5E3DC] rounded px-2 py-1">
+              GET {apiScheduleEndpoint}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              onClick={() => handleCopyText(JSON.stringify(relayJson, null, 2), setCopiedRelay)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#111827] hover:bg-gray-800 text-white text-xs font-medium transition"
+            >
+              {copiedRelay ? <Check className="w-3.5 h-3.5" /> : <Cpu className="w-3.5 h-3.5" />}
+              {copiedRelay
+                ? isAr
+                  ? "تم نسخ JSON"
+                  : "Copied Relay JSON"
+                : isAr
+                ? "نسخ JSON للتشغيل الآلي"
+                : "Copy Relay JSON"}
+            </button>
+
+            <button
+              onClick={() => handleCopyText(whatsappText, setCopiedWhatsApp)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-medium transition"
+            >
+              {copiedWhatsApp ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              {copiedWhatsApp
+                ? isAr
+                  ? "تم نسخ خطة الواتساب"
+                  : "Copied!"
+                : isAr
+                ? "نسخ للواتساب"
+                : "Copy WhatsApp"}
+            </button>
+
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(whatsappText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"
+            >
+              <Share2 className="w-3.5 h-3.5 text-[#0F766E]" />
+              WhatsApp
+            </a>
+
+            <button
+              onClick={() => downloadScheduleCsv(siteDisplayName, model.name, result)}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"
+            >
+              <Download className="w-3.5 h-3.5" />
+              CSV
+            </button>
+
+            <button
+              onClick={() =>
+                exportSchedulePdf(
+                  selectedSite.nameEn,
+                  selectedSite.lat,
+                  selectedSite.lon,
+                  selectedSite.elevationM,
+                  model,
+                  result,
+                  dataSourceLabel
+                )
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              PDF
+            </button>
           </div>
         </div>
 
-        {/* RIGHT: HONEST APPLES-TO-APPLES COMPARISON TABLE */}
+        {/* RIGHT: HONEST 3-COLUMN APPLES-TO-APPLES AUDIT TABLE */}
         <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
           <div className="px-4 sm:px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
             <h3 className="text-sm font-semibold text-[#111827]">
               {isAr
-                ? "مقارنة الأداء: جدولة ندى الذكية مقابل التشغيل المستمر"
-                : "Performance Audit: NADA Optimal Schedule vs. Naive 24/7 Run"}
+                ? "مقارنة عادلة بنفس الطاقة: جدولة ندى مقابل التشغيل النهاري"
+                : "Apples-to-Apples Audit: NADA vs. Equal-Energy Daytime Run"}
             </h3>
           </div>
-          <table className="w-full text-xs tabular-nums border-collapse">
-            <thead>
-              <tr className="border-b border-[#EFECE6] text-gray-500">
-                <th className="py-2.5 px-4 text-start font-medium">
-                  {isAr ? "المؤشر" : "Metric (48 Hours)"}
-                </th>
-                <th className="py-2.5 px-4 text-end font-medium text-[#0F766E]">
-                  {isAr ? "جدولة ندى" : "NADA Schedule"}
-                </th>
-                <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "تشغيل مستمر 24/7" : "Naive Continuous"}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#F2F0EA]">
-              <tr>
-                <td className="py-2.5 px-4 text-gray-800">
-                  {isAr ? "إجمالي المياه المنتجة" : "Water Harvested"}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
-                  {result.smart.totalLiters} L
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono text-gray-600">
-                  {result.naive.totalLiters} L
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 px-4 text-gray-800">
-                  {isAr ? "استهلاك الكهرباء" : "Electricity Consumed"}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
-                  {result.smart.totalKwh} kWh
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono text-gray-600">
-                  {result.naive.totalKwh} kWh
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 px-4 text-gray-800">
-                  {isAr ? "معدل الكفاءة (لتر / ك.و.س)" : "Water Yield Efficiency"}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
-                  {result.smart.avgLitersPerKwh} L/kWh
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono text-gray-600">
-                  {result.naive.avgLitersPerKwh} L/kWh
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 px-4 text-gray-800">
-                  {isAr ? "ساعات التعرض للغبار المرتفع" : "High-PM₁₀ Filter Exposure"}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
-                  0 hrs
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono text-[#B45309]">
-                  {result.naive.dustExposureHours} hrs
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 px-4 text-gray-800">
-                  {isAr ? "التكلفة الكهربائية (تعرفة أبوظبي)" : "Electricity Cost (AED 0.294/kWh)"}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
-                  AED {result.smart.electricityCostAed.toFixed(2)}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono text-gray-600">
-                  AED {result.naive.electricityCostAed.toFixed(2)}
-                </td>
-              </tr>
-              <tr>
-                <td className="py-2.5 px-4 text-gray-800">
-                  {isAr ? "توفير انبعاثات الشبكة (CO₂)" : "Grid Energy & CO₂ Saved"}
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
-                  -{result.naive.kwhSaved} kWh ({result.naive.co2AvoidedKg} kg)
-                </td>
-                <td className="py-2.5 px-4 text-end font-mono text-gray-500">—</td>
-              </tr>
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs tabular-nums border-collapse">
+              <thead>
+                <tr className="border-b border-[#EFECE6] text-gray-500">
+                  <th className="py-2.5 px-4 text-start font-medium">
+                    {isAr ? "المؤشر (٤٨ ساعة)" : "Metric (48 Hours)"}
+                  </th>
+                  <th className="py-2.5 px-3 text-end font-medium text-[#0F766E]">
+                    {isAr ? "جدولة ندى" : "NADA Optimal"}
+                  </th>
+                  <th className="py-2.5 px-3 text-end font-medium">
+                    {isAr ? "نهاري بنفس الطاقة" : "Naive Same-kWh"}
+                  </th>
+                  <th className="py-2.5 px-4 text-end font-medium text-gray-400">
+                    {isAr ? "مرجع ٢٤/٧" : "Max 24/7 Ref"}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2F0EA]">
+                <tr>
+                  <td className="py-2.5 px-4 text-gray-800">
+                    {isAr ? "المياه المنتجة" : "Water Harvested"}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#0F766E]">
+                    {result.smart.totalLiters} L
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                    {result.naiveEqualEnergy.totalLiters} L
+                  </td>
+                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                    {result.maxUnconstrained.totalLiters} L
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-4 text-gray-800">
+                    {isAr ? "الطاقة المستهلكة" : "Energy Consumed"}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#111827]">
+                    {result.smart.totalKwh} kWh
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                    {result.naiveEqualEnergy.totalKwh} kWh
+                  </td>
+                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                    {result.maxUnconstrained.totalKwh} kWh
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-4 text-gray-800">
+                    {isAr ? "كفاءة الإنتاج" : "Efficiency (L/kWh)"}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#0F766E]">
+                    {result.smart.avgLitersPerKwh}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                    {result.naiveEqualEnergy.avgLitersPerKwh}
+                  </td>
+                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                    {result.maxUnconstrained.avgLitersPerKwh}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-4 text-gray-800">
+                    {isAr ? "ساعات التعرض للغبار" : "Dust Filter Exposure"}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#0F766E]">
+                    0 hrs
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-[#B45309]">
+                    {result.naiveEqualEnergy.dustExposureHours} hrs
+                  </td>
+                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                    {result.maxUnconstrained.dustExposureHours} hrs
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 px-4 text-gray-800">
+                    {isAr ? "إجمالي عبوات ٥٠٠ مل" : "500mL Bottles Displaced"}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#111827]">
+                    {result.smart.bottlesAvoided500ml}
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                    {Math.round(result.naiveEqualEnergy.totalLiters / 0.5)}
+                  </td>
+                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                    {Math.round(result.maxUnconstrained.totalLiters / 0.5)}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="px-4 py-3 bg-[#FAF9F6] border-t border-[#EFECE6] text-[11px] text-gray-600">
+            {isAr
+              ? "ملاحظة: يعتمد ندى على حدود التشغيل المعتمدة مسبقاً داخل الجهاز ويضيف حماية استباقية ضد عواصف الغبار، مع توجيه جدول التشغيل لأعلى الساعات كفاءةً عند تقييد الطاقة."
+              : "Note: Units have built-in T/RH cutoffs; NADA adds proactive CAMS PM₁₀ pre-filter protection and optimal L/kWh dispatch whenever solar/battery energy is constrained."}
+          </div>
         </div>
       </div>
     </div>

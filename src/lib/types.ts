@@ -6,6 +6,16 @@ export interface MonthlyAtlasStat {
   meanTempC: number;
   peakNightRhPct: number;
   eligibleHoursPerDay: number;
+  meanPeakSunHours: number;
+}
+
+export interface SiteBacktestStats {
+  budgetKwhPerDay: number;
+  oracleAnnualLiters: number;
+  nadaForecastAnnualLiters: number;
+  naiveDaytimeAnnualLiters: number;
+  oracleCapturePct: number;
+  gainVsNaiveEqualEnergyPct: number;
 }
 
 export interface AtlasSite {
@@ -21,7 +31,11 @@ export interface AtlasSite {
   annualTotalLitersGenM1: number;
   annualAvgLitersPerKwh: number;
   annualMeanRhPct: number;
+  daytimeMeanRhPct: number;
+  nighttimeMeanRhPct: number;
+  meanPeakSunHours: number;
   annualEligibleHoursPerDay: number;
+  backtest: SiteBacktestStats;
   monthly: MonthlyAtlasStat[];
 }
 
@@ -29,6 +43,7 @@ export interface AtlasDataset {
   generatedAt: string;
   year: number;
   referenceModel: string;
+  backtestAssumptions: string;
   dataSource: string;
   sites: AtlasSite[];
 }

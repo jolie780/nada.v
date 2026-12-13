@@ -1,21 +1,22 @@
 import type { AwgModelSpec } from "./awgModels";
-import { estimateHourlyAwgPerformance } from "./psychrometrics";
+import { MODEL_UNCERTAINTY_PCT, estimateHourlyAwgPerformance } from "./psychrometrics";
 
 /**
  * Cited Public Impact Constants:
  * - ADDC Residential/General Tariff Reference: AED 0.294 / kWh (Abu Dhabi Distribution Co.)
  * - UAE Grid Emission Factor: 0.404 kg CO2e / kWh (MOCCAE / EWEC published factor)
- * - Bottled Water Displacement: 500 mL PET bottle = 0.5 L (12 g PET resin per bottle)
+ * - Bottled Water Displacement: 500 mL PET bottle = 0.5 L
  */
 export const UAE_GRID_CO2_KG_PER_KWH = 0.404;
 export const ADDC_TARIFF_AED_PER_KWH = 0.294;
 export const BOTTLE_VOLUME_L = 0.5;
 
 export interface RawForecastHour {
-  time: string; // ISO local "YYYY-MM-DDTHH:MM"
+  time: string;
   tempC: number;
   rhPct: number;
   dewPointC: number;
+  solarWm2?: number;
   pm10: number;
   pm25: number;
   dust: number;
@@ -30,6 +31,7 @@ export type HourDecisionStatus =
 export interface ScheduledHour extends RawForecastHour {
   hourIndex: number;
   dayIndex: 0 | 1;
+  solarWm2: number;
   eligible: boolean;
   reasonIfIneligible: string;
   absHumidityGm3: number;
@@ -38,7 +40,7 @@ export interface ScheduledHour extends RawForecastHour {
   litersPerKwh: number;
   secKwhPerLiter: number;
   status: HourDecisionStatus;
-  scheduledFraction: number; // 0..1
+  scheduledFraction: number;
   harvestedLiters: number;
   usedKwh: number;
 }
@@ -55,6 +57,8 @@ export interface RunWindowBlock {
 
 export interface ScheduleSummary {
   totalLiters: number;
+  litersLow: number;
+  litersHigh: number;
   totalKwh: number;
   avgLitersPerKwh: number;
   avgSecKwhPerL: number;
@@ -67,33 +71,42 @@ export interface ScheduleSummary {
   gridCo2Kg: number;
 }
 
-export interface NaiveComparisonSummary {
+export interface EqualEnergyNaiveSummary {
+  totalLiters: number;
+  totalKwh: number;
+  avgLitersPerKwh: number;
+  activeHours: number;
+  dustExposureHours: number;
+  extraLitersWithNada: number;
+  extraWaterPct: number;
+}
+
+export interface MaxUnconstrainedSummary {
   totalLiters: number;
   totalKwh: number;
   avgLitersPerKwh: number;
   activeHours: number;
   dustExposureHours: number;
   electricityCostAed: number;
-  efficiencyGainPct: number;
-  kwhSaved: number;
-  aedSaved: number;
-  co2AvoidedKg: number;
+}
+
+export interface TradeoffPoint {
+  budgetKwhPerDay: number;
+  nadaLiters: number;
+  naiveEqualEnergyLiters: number;
 }
 
 export interface SchedulerResult {
   hours: ScheduledHour[];
   windows: RunWindowBlock[];
   smart: ScheduleSummary;
-  naive: NaiveComparisonSummary;
+  naiveEqualEnergy: EqualEnergyNaiveSummary;
+  maxUnconstrained: MaxUnconstrainedSummary;
 }
 
 /**
- * Exact Unit/Fractional Knapsack Scheduler per 24-hour day:
- * Maximizes water harvested (L) subject to:
- *   1. PM10 < pm10Threshold (Dust Lockout protects HEPA/intake filters & condensate hygiene)
- *   2. T >= model.minTempC, RH >= model.minRhPct, DewPoint > CoilTemp (Psychrometric feasibility)
- *   3. Sum(kWh) <= dailyEnergyBudgetKwh (Greedy descending sort by L/kWh is globally optimal
- *      for linear fractional knapsack, choosing the cleanest, most humid hours first).
+ * Exact Fractional Knapsack Optimizer per 24-hour day, paired with an honest
+ * apples-to-apples Equal-Energy Daytime Baseline (same kWh budget spent starting at 08:00).
  */
 export function runOptimalAwgSchedule(
   rawHours: RawForecastHour[],
@@ -121,6 +134,7 @@ export function runOptimalAwgSchedule(
 
     return {
       ...raw,
+      solarWm2: raw.solarWm2 ?? 0,
       hourIndex: idx,
       dayIndex,
       eligible: perf.eligible,
@@ -137,7 +151,7 @@ export function runOptimalAwgSchedule(
     };
   });
 
-  // Optimize each 24-hour day independently so budget applies per day
+  // 1. NADA Optimal Dispatch per 24h day (descending L/kWh, dust-locked hours excluded)
   for (const day of [0, 1] as const) {
     const dayCandidates = hours
       .filter((h) => h.dayIndex === day && h.status === "STANDBY_ECON" && h.potentialKwh > 0)
@@ -163,7 +177,7 @@ export function runOptimalAwgSchedule(
     }
   }
 
-  // Group contiguous SCHEDULED_ON hours into actionable operator windows
+  // 2. Group contiguous SCHEDULED_ON windows
   const windows: RunWindowBlock[] = [];
   let curBlock: ScheduledHour[] = [];
   const flushBlock = () => {
@@ -194,13 +208,15 @@ export function runOptimalAwgSchedule(
   }
   flushBlock();
 
-  // Smart schedule totals
   const totalLiters = hours.reduce((s, h) => s + h.harvestedLiters, 0);
   const totalKwh = hours.reduce((s, h) => s + h.usedKwh, 0);
   const avgLitersPerKwh = totalKwh > 0 ? totalLiters / totalKwh : 0;
+  const uncertFrac = MODEL_UNCERTAINTY_PCT / 100;
 
   const smart: ScheduleSummary = {
     totalLiters: Math.round(totalLiters * 10) / 10,
+    litersLow: Math.round(totalLiters * (1 - uncertFrac) * 10) / 10,
+    litersHigh: Math.round(totalLiters * (1 + uncertFrac) * 10) / 10,
     totalKwh: Math.round(totalKwh * 10) / 10,
     avgLitersPerKwh: Math.round(avgLitersPerKwh * 100) / 100,
     avgSecKwhPerL: totalLiters > 0 ? Math.round((totalKwh / totalLiters) * 1000) / 1000 : 0,
@@ -213,33 +229,108 @@ export function runOptimalAwgSchedule(
     gridCo2Kg: Math.round(totalKwh * UAE_GRID_CO2_KG_PER_KWH * 10) / 10,
   };
 
-  // Naive 24/7 continuous run baseline (runs ALL psychrometrically eligible hours blindly, ignoring dust & energy efficiency)
-  const naiveEligible = hours.filter((h) => h.eligible);
-  const naiveLiters = naiveEligible.reduce((s, h) => s + h.potentialLiters, 0);
-  const naiveKwh = naiveEligible.reduce((s, h) => s + h.potentialKwh, 0);
-  const naiveAvgEff = naiveKwh > 0 ? naiveLiters / naiveKwh : 0;
-  const naiveDustHours = naiveEligible.filter((h) => h.pm10 >= pm10LockoutThreshold).length;
+  // 3. Apples-to-Apples Equal-Energy Baseline:
+  // Spends the EXACT SAME kWh as NADA per day, starting sequentially at 08:00 daytime solar onset
+  // (ignoring PM10 dust lockout and psychrometric ranking).
+  let naiveEqLiters = 0;
+  let naiveEqKwh = 0;
+  let naiveEqHours = 0;
+  let naiveEqDust = 0;
 
-  const efficiencyGainPct =
-    naiveAvgEff > 0
-      ? Math.round(((avgLitersPerKwh - naiveAvgEff) / naiveAvgEff) * 1000) / 10
-      : 0;
-  const kwhSaved = Math.max(0, Math.round((naiveKwh - totalKwh) * 10) / 10);
+  for (const day of [0, 1] as const) {
+    const dayActualKwhUsed = hours
+      .filter((h) => h.dayIndex === day)
+      .reduce((s, h) => s + h.usedKwh, 0);
 
-  const naive: NaiveComparisonSummary = {
-    totalLiters: Math.round(naiveLiters * 10) / 10,
-    totalKwh: Math.round(naiveKwh * 10) / 10,
-    avgLitersPerKwh: Math.round(naiveAvgEff * 100) / 100,
-    activeHours: naiveEligible.length,
-    dustExposureHours: naiveDustHours,
-    electricityCostAed: Math.round(naiveKwh * ADDC_TARIFF_AED_PER_KWH * 100) / 100,
-    efficiencyGainPct: Math.max(0, efficiencyGainPct),
-    kwhSaved,
-    aedSaved: Math.round(kwhSaved * ADDC_TARIFF_AED_PER_KWH * 100) / 100,
-    co2AvoidedKg: Math.round(kwhSaved * UAE_GRID_CO2_KG_PER_KWH * 10) / 10,
+    const dayHours = hours.filter((h) => h.dayIndex === day && h.eligible && h.potentialKwh > 0);
+    // Sort in daytime-first sequential order: 08:00..23:00, then 00:00..07:00
+    dayHours.sort((a, b) => {
+      const ha = parseInt(a.time.slice(11, 13), 10);
+      const hb = parseInt(b.time.slice(11, 13), 10);
+      const oa = (ha + 16) % 24;
+      const ob = (hb + 16) % 24;
+      return oa - ob;
+    });
+
+    let rem = dayActualKwhUsed;
+    for (const h of dayHours) {
+      if (rem <= 0.001) break;
+      naiveEqHours++;
+      if (h.pm10 >= pm10LockoutThreshold) naiveEqDust++;
+      if (h.potentialKwh <= rem) {
+        naiveEqLiters += h.potentialLiters;
+        naiveEqKwh += h.potentialKwh;
+        rem -= h.potentialKwh;
+      } else {
+        const frac = rem / h.potentialKwh;
+        naiveEqLiters += h.potentialLiters * frac;
+        naiveEqKwh += rem;
+        rem = 0;
+      }
+    }
+  }
+
+  const naiveEqEff = naiveEqKwh > 0 ? naiveEqLiters / naiveEqKwh : 0;
+  const extraLiters = Math.max(0, smart.totalLiters - naiveEqLiters);
+  const extraWaterPct =
+    naiveEqLiters > 0 ? Math.round((extraLiters / naiveEqLiters) * 1000) / 10 : 0;
+
+  const naiveEqualEnergy: EqualEnergyNaiveSummary = {
+    totalLiters: Math.round(naiveEqLiters * 10) / 10,
+    totalKwh: Math.round(naiveEqKwh * 10) / 10,
+    avgLitersPerKwh: Math.round(naiveEqEff * 100) / 100,
+    activeHours: naiveEqHours,
+    dustExposureHours: naiveEqDust,
+    extraLitersWithNada: Math.round(extraLiters * 10) / 10,
+    extraWaterPct,
   };
 
-  return { hours, windows, smart, naive };
+  // 4. Secondary Unconstrained Reference (running all eligible hours regardless of energy/dust)
+  const unconstEligible = hours.filter((h) => h.eligible);
+  const unconstL = unconstEligible.reduce((s, h) => s + h.potentialLiters, 0);
+  const unconstK = unconstEligible.reduce((s, h) => s + h.potentialKwh, 0);
+  const maxUnconstrained: MaxUnconstrainedSummary = {
+    totalLiters: Math.round(unconstL * 10) / 10,
+    totalKwh: Math.round(unconstK * 10) / 10,
+    avgLitersPerKwh: unconstK > 0 ? Math.round((unconstL / unconstK) * 100) / 100 : 0,
+    activeHours: unconstEligible.length,
+    dustExposureHours: unconstEligible.filter((h) => h.pm10 >= pm10LockoutThreshold).length,
+    electricityCostAed: Math.round(unconstK * ADDC_TARIFF_AED_PER_KWH * 100) / 100,
+  };
+
+  return { hours, windows, smart, naiveEqualEnergy, maxUnconstrained };
+}
+
+/**
+ * Computes Water-vs-Energy Pareto Trade-Off Curve sweeping daily budgets from 10% to 100%
+ * of available daily operating demand — proving NADA dominates Equal-Energy Naive across budgets.
+ */
+export function computeWaterEnergyTradeoffCurve(
+  rawHours: RawForecastHour[],
+  elevationM: number,
+  model: AwgModelSpec,
+  pm10LockoutThreshold: number
+): TradeoffPoint[] {
+  const maxDailyBudget = Math.max(8, Math.round(model.ratedLitersPerDay * 0.25));
+  const points: TradeoffPoint[] = [];
+  const steps = 8;
+
+  for (let i = 1; i <= steps; i++) {
+    const budget = Math.round(((maxDailyBudget * i) / steps) * 10) / 10;
+    const res = runOptimalAwgSchedule(
+      rawHours,
+      elevationM,
+      model,
+      budget,
+      pm10LockoutThreshold
+    );
+    points.push({
+      budgetKwhPerDay: budget,
+      nadaLiters: res.smart.totalLiters,
+      naiveEqualEnergyLiters: res.naiveEqualEnergy.totalLiters,
+    });
+  }
+  return points;
 }
 
 export function buildWhatsAppSummary(
@@ -272,23 +363,23 @@ export function buildWhatsAppSummary(
 
   if (lang === "ar") {
     return (
-      `💧 *تقرير ندى (NADA) لتشغيل مولدات المياه الجوية — ${siteName}*\n` +
+      `💧 *خطة تشغيل ندى (NADA) — ${siteName}*\n` +
       `الجهاز: ${modelName}\n` +
-      `الإنتاج المتوقع (٤٨ ساعة): *${result.smart.totalLiters} لتر*\n` +
-      `الكفاءة الذكية: *${result.smart.avgLitersPerKwh} لتر/كيلوواط ساعة* (+${result.naive.efficiencyGainPct}% مقارنة بالتشغيل المستمر)\n` +
-      `حماية الفلاتر: إغلاق تلقائي لـ *${result.smart.dustLockoutHours} ساعة* عوالق غبار PM₁₀\n\n` +
-      `🕒 *أفضل أوقات التشغيل:*\n• ${winText}\n\n` +
+      `الإنتاج المتوقع (٤٨ ساعة): *${result.smart.totalLiters} لتر* (±١٥٪)\n` +
+      `مقارنة بنفس الطاقة نهاراً: *+${result.naiveEqualEnergy.extraWaterPct}% مياه أكثر*\n` +
+      `حماية الفلاتر من التآكل: إغلاق *${result.smart.dustLockoutHours} ساعة* عوالق PM₁₀\n\n` +
+      `🕒 *أوقات التشغيل الموصى بها:*\n• ${winText}\n\n` +
       `البيانات: Open-Meteo & CAMS | هاكاثون تطوير الظفرة ٢٠٢٦`
     );
   }
 
   return (
-    `💧 *NADA (ندى) Atmospheric Water Run Plan — ${siteName}*\n` +
+    `💧 *NADA (ندى) Automated AWG Schedule — ${siteName}*\n` +
     `Unit: ${modelName}\n` +
-    `48h Harvest Forecast: *${result.smart.totalLiters} L* (${result.smart.bottlesAvoided500ml.toLocaleString()} × 500mL bottles displaced)\n` +
-    `Smart Yield Efficiency: *${result.smart.avgLitersPerKwh} L/kWh* (+${result.naive.efficiencyGainPct}% vs 24/7 run)\n` +
-    `Filter Protection: *${result.smart.dustLockoutHours} high-PM₁₀ hours* locked out\n\n` +
+    `48h Harvest Forecast: *${result.smart.totalLiters} L* (${result.smart.litersLow}–${result.smart.litersHigh} L range)\n` +
+    `Equal-Energy Advantage: *+${result.naiveEqualEnergy.extraWaterPct}% more water* vs daytime run at identical ${result.smart.totalKwh} kWh\n` +
+    `Filter Wear Guard: *${result.smart.dustLockoutHours} high-PM₁₀ hours* locked out\n\n` +
     `🕒 *Recommended Run Windows:*\n• ${winText}\n\n` +
-    `Source: Live Open-Meteo & CAMS | Tatweer Hackathon 2026`
+    `Source: Open-Meteo & CAMS | Tatweer Hackathon 2026`
   );
 }

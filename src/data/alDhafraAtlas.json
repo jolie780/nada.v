@@ -1,7 +1,8 @@
 {
-  "generatedAt": "2026-12-13T18:49:15+04:00",
+  "generatedAt": "2026-12-13T19:08:56+04:00",
   "year": 2025,
-  "referenceModel": "GEN-M1 (220 L/day rated @ 30C 80% RH, cutoff T>=15C RH>=20%)",
+  "referenceModel": "GEN-M1 (220 L/day rated @ 30C 80% RH, smooth ramp >=15C >=20% RH)",
+  "backtestAssumptions": "365-day 2025 ERA5 @ 20 kWh/day; 24-48h NWP forecast uncertainty modeled as sigma_T=1.5C, sigma_RH=7%",
   "dataSource": "Open-Meteo ERA5 Reanalysis (8,760h/site, 2025) & Copernicus GLO-30 DEM (CC-BY 4.0)",
   "sites": [
     {
@@ -13,119 +14,142 @@
       "lat": 23.1435,
       "lon": 53.7881,
       "elevationM": 135.0,
-      "annualAvgDailyLiters": 54.2,
-      "annualTotalLitersGenM1": 19784,
-      "annualAvgLitersPerKwh": 3.11,
+      "annualAvgDailyLiters": 52.7,
+      "annualTotalLitersGenM1": 19225,
+      "annualAvgLitersPerKwh": 3.13,
       "annualMeanRhPct": 41.2,
+      "daytimeMeanRhPct": 25.7,
+      "nighttimeMeanRhPct": 55.3,
+      "meanPeakSunHours": 6.1,
       "annualEligibleHoursPerDay": 16.9,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 17048,
+        "nadaForecastAnnualLiters": 16929,
+        "naiveDaytimeAnnualLiters": 15780,
+        "oracleCapturePct": 99.3,
+        "gainVsNaiveEqualEnergyPct": 7.3
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 23.5,
-          "avgLitersPerKwh": 2.56,
+          "avgDailyLiters": 20.7,
+          "avgLitersPerKwh": 2.43,
           "meanRhPct": 62.4,
           "meanTempC": 17.5,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 14.6
+          "eligibleHoursPerDay": 14.6,
+          "meanPeakSunHours": 4.64
         },
         {
           "month": 2,
-          "avgDailyLiters": 41.9,
-          "avgLitersPerKwh": 2.91,
+          "avgDailyLiters": 39.7,
+          "avgLitersPerKwh": 2.87,
           "meanRhPct": 57.9,
           "meanTempC": 20.5,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 5.25
         },
         {
           "month": 3,
-          "avgDailyLiters": 29.5,
-          "avgLitersPerKwh": 2.39,
+          "avgDailyLiters": 28.0,
+          "avgLitersPerKwh": 2.37,
           "meanRhPct": 41.5,
           "meanTempC": 24.1,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 17.3
+          "eligibleHoursPerDay": 17.3,
+          "meanPeakSunHours": 6.23
         },
         {
           "month": 4,
-          "avgDailyLiters": 16.6,
-          "avgLitersPerKwh": 2.16,
+          "avgDailyLiters": 16.3,
+          "avgLitersPerKwh": 2.19,
           "meanRhPct": 23.1,
           "meanTempC": 31.0,
           "peakNightRhPct": 60,
-          "eligibleHoursPerDay": 9.9
+          "eligibleHoursPerDay": 9.9,
+          "meanPeakSunHours": 7.15
         },
         {
           "month": 5,
-          "avgDailyLiters": 27.2,
-          "avgLitersPerKwh": 2.23,
+          "avgDailyLiters": 26.2,
+          "avgLitersPerKwh": 2.27,
           "meanRhPct": 23.1,
           "meanTempC": 34.5,
           "peakNightRhPct": 48,
-          "eligibleHoursPerDay": 12.6
+          "eligibleHoursPerDay": 12.6,
+          "meanPeakSunHours": 7.55
         },
         {
           "month": 6,
-          "avgDailyLiters": 47.7,
-          "avgLitersPerKwh": 2.98,
+          "avgDailyLiters": 46.7,
+          "avgLitersPerKwh": 3.02,
           "meanRhPct": 28.3,
           "meanTempC": 35.2,
           "peakNightRhPct": 65,
-          "eligibleHoursPerDay": 13.7
+          "eligibleHoursPerDay": 13.7,
+          "meanPeakSunHours": 7.46
         },
         {
           "month": 7,
-          "avgDailyLiters": 68.3,
-          "avgLitersPerKwh": 3.37,
+          "avgDailyLiters": 67.1,
+          "avgLitersPerKwh": 3.4,
           "meanRhPct": 29.2,
           "meanTempC": 37.6,
           "peakNightRhPct": 62,
-          "eligibleHoursPerDay": 14.5
+          "eligibleHoursPerDay": 14.5,
+          "meanPeakSunHours": 6.94
         },
         {
           "month": 8,
-          "avgDailyLiters": 79.9,
-          "avgLitersPerKwh": 3.24,
+          "avgDailyLiters": 77.3,
+          "avgLitersPerKwh": 3.27,
           "meanRhPct": 29.7,
           "meanTempC": 38.4,
           "peakNightRhPct": 65,
-          "eligibleHoursPerDay": 17.0
+          "eligibleHoursPerDay": 17.0,
+          "meanPeakSunHours": 6.51
         },
         {
           "month": 9,
-          "avgDailyLiters": 109.7,
-          "avgLitersPerKwh": 3.81,
+          "avgDailyLiters": 108.3,
+          "avgLitersPerKwh": 3.84,
           "meanRhPct": 42.5,
           "meanTempC": 34.9,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 19.2
+          "eligibleHoursPerDay": 19.2,
+          "meanPeakSunHours": 6.45
         },
         {
           "month": 10,
-          "avgDailyLiters": 94.9,
-          "avgLitersPerKwh": 3.58,
+          "avgDailyLiters": 93.6,
+          "avgLitersPerKwh": 3.63,
           "meanRhPct": 48.7,
           "meanTempC": 30.4,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 21.3
+          "eligibleHoursPerDay": 21.3,
+          "meanPeakSunHours": 5.75
         },
         {
           "month": 11,
-          "avgDailyLiters": 60.9,
-          "avgLitersPerKwh": 3.03,
+          "avgDailyLiters": 60.0,
+          "avgLitersPerKwh": 3.06,
           "meanRhPct": 50.6,
           "meanTempC": 24.8,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 22.5
+          "eligibleHoursPerDay": 22.5,
+          "meanPeakSunHours": 4.96
         },
         {
           "month": 12,
-          "avgDailyLiters": 49.7,
-          "avgLitersPerKwh": 3.0,
+          "avgDailyLiters": 47.3,
+          "avgLitersPerKwh": 2.97,
           "meanRhPct": 58.8,
           "meanTempC": 20.6,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 21.3
+          "eligibleHoursPerDay": 21.3,
+          "meanPeakSunHours": 4.26
         }
       ]
     },
@@ -138,119 +162,142 @@
       "lat": 23.6519,
       "lon": 53.7141,
       "elevationM": 123.0,
-      "annualAvgDailyLiters": 75.5,
-      "annualTotalLitersGenM1": 27542,
-      "annualAvgLitersPerKwh": 3.5,
+      "annualAvgDailyLiters": 73.8,
+      "annualTotalLitersGenM1": 26952,
+      "annualAvgLitersPerKwh": 3.51,
       "annualMeanRhPct": 48.3,
+      "daytimeMeanRhPct": 28.6,
+      "nighttimeMeanRhPct": 63.8,
+      "meanPeakSunHours": 6.03,
       "annualEligibleHoursPerDay": 19.1,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 21724,
+        "nadaForecastAnnualLiters": 21554,
+        "naiveDaytimeAnnualLiters": 19559,
+        "oracleCapturePct": 99.2,
+        "gainVsNaiveEqualEnergyPct": 10.2
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 32.9,
-          "avgLitersPerKwh": 3.01,
+          "avgDailyLiters": 28.6,
+          "avgLitersPerKwh": 2.88,
           "meanRhPct": 66.4,
           "meanTempC": 17.4,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 16.3
+          "eligibleHoursPerDay": 16.3,
+          "meanPeakSunHours": 4.53
         },
         {
           "month": 2,
-          "avgDailyLiters": 48.9,
-          "avgLitersPerKwh": 3.23,
+          "avgDailyLiters": 46.5,
+          "avgLitersPerKwh": 3.19,
           "meanRhPct": 63.8,
           "meanTempC": 20.0,
           "peakNightRhPct": 94,
-          "eligibleHoursPerDay": 19.2
+          "eligibleHoursPerDay": 19.2,
+          "meanPeakSunHours": 5.11
         },
         {
           "month": 3,
-          "avgDailyLiters": 42.8,
-          "avgLitersPerKwh": 2.82,
+          "avgDailyLiters": 41.0,
+          "avgLitersPerKwh": 2.8,
           "meanRhPct": 49.2,
           "meanTempC": 23.3,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 19.5
+          "eligibleHoursPerDay": 19.5,
+          "meanPeakSunHours": 6.1
         },
         {
           "month": 4,
-          "avgDailyLiters": 33.7,
-          "avgLitersPerKwh": 2.62,
+          "avgDailyLiters": 33.2,
+          "avgLitersPerKwh": 2.65,
           "meanRhPct": 30.4,
           "meanTempC": 30.2,
           "peakNightRhPct": 70,
-          "eligibleHoursPerDay": 14.4
+          "eligibleHoursPerDay": 14.4,
+          "meanPeakSunHours": 7.1
         },
         {
           "month": 5,
-          "avgDailyLiters": 50.8,
-          "avgLitersPerKwh": 2.82,
+          "avgDailyLiters": 49.8,
+          "avgLitersPerKwh": 2.84,
           "meanRhPct": 30.8,
           "meanTempC": 33.5,
           "peakNightRhPct": 62,
-          "eligibleHoursPerDay": 16.5
+          "eligibleHoursPerDay": 16.5,
+          "meanPeakSunHours": 7.54
         },
         {
           "month": 6,
-          "avgDailyLiters": 78.8,
-          "avgLitersPerKwh": 3.41,
+          "avgDailyLiters": 77.7,
+          "avgLitersPerKwh": 3.44,
           "meanRhPct": 37.5,
           "meanTempC": 33.9,
           "peakNightRhPct": 84,
-          "eligibleHoursPerDay": 17.9
+          "eligibleHoursPerDay": 17.9,
+          "meanPeakSunHours": 7.46
         },
         {
           "month": 7,
-          "avgDailyLiters": 107.1,
-          "avgLitersPerKwh": 3.81,
+          "avgDailyLiters": 105.5,
+          "avgLitersPerKwh": 3.84,
           "meanRhPct": 39.1,
           "meanTempC": 36.2,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 18.3
+          "eligibleHoursPerDay": 18.3,
+          "meanPeakSunHours": 6.92
         },
         {
           "month": 8,
-          "avgDailyLiters": 112.3,
-          "avgLitersPerKwh": 3.73,
+          "avgDailyLiters": 110.0,
+          "avgLitersPerKwh": 3.76,
           "meanRhPct": 37.9,
           "meanTempC": 37.5,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 19.0
+          "eligibleHoursPerDay": 19.0,
+          "meanPeakSunHours": 6.46
         },
         {
           "month": 9,
-          "avgDailyLiters": 144.8,
-          "avgLitersPerKwh": 4.18,
+          "avgDailyLiters": 143.7,
+          "avgLitersPerKwh": 4.2,
           "meanRhPct": 51.9,
           "meanTempC": 34.1,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 21.3
+          "eligibleHoursPerDay": 21.3,
+          "meanPeakSunHours": 6.44
         },
         {
           "month": 10,
-          "avgDailyLiters": 121.7,
-          "avgLitersPerKwh": 3.99,
+          "avgDailyLiters": 121.1,
+          "avgLitersPerKwh": 4.01,
           "meanRhPct": 57.4,
           "meanTempC": 29.7,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 22.6
+          "eligibleHoursPerDay": 22.6,
+          "meanPeakSunHours": 5.64
         },
         {
           "month": 11,
-          "avgDailyLiters": 74.5,
-          "avgLitersPerKwh": 3.36,
+          "avgDailyLiters": 74.2,
+          "avgLitersPerKwh": 3.38,
           "meanRhPct": 55.2,
           "meanTempC": 24.8,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 4.89
         },
         {
           "month": 12,
-          "avgDailyLiters": 55.5,
-          "avgLitersPerKwh": 3.16,
+          "avgDailyLiters": 53.3,
+          "avgLitersPerKwh": 3.13,
           "meanRhPct": 60.7,
           "meanTempC": 20.9,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 21.8
+          "eligibleHoursPerDay": 21.8,
+          "meanPeakSunHours": 4.14
         }
       ]
     },
@@ -263,119 +310,142 @@
       "lat": 24.1103,
       "lon": 52.7306,
       "elevationM": 12.0,
-      "annualAvgDailyLiters": 104.6,
-      "annualTotalLitersGenM1": 38185,
-      "annualAvgLitersPerKwh": 3.84,
+      "annualAvgDailyLiters": 103.4,
+      "annualTotalLitersGenM1": 37728,
+      "annualAvgLitersPerKwh": 3.86,
       "annualMeanRhPct": 55.1,
+      "daytimeMeanRhPct": 36.7,
+      "nighttimeMeanRhPct": 68.4,
+      "meanPeakSunHours": 5.99,
       "annualEligibleHoursPerDay": 22.0,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 26438,
+        "nadaForecastAnnualLiters": 26137,
+        "naiveDaytimeAnnualLiters": 23453,
+        "oracleCapturePct": 98.9,
+        "gainVsNaiveEqualEnergyPct": 11.4
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 48.8,
-          "avgLitersPerKwh": 3.24,
+          "avgDailyLiters": 44.5,
+          "avgLitersPerKwh": 3.17,
           "meanRhPct": 66.1,
           "meanTempC": 18.4,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 21.6
+          "eligibleHoursPerDay": 21.6,
+          "meanPeakSunHours": 4.47
         },
         {
           "month": 2,
-          "avgDailyLiters": 62.3,
-          "avgLitersPerKwh": 3.61,
+          "avgDailyLiters": 59.6,
+          "avgLitersPerKwh": 3.59,
           "meanRhPct": 69.2,
           "meanTempC": 19.5,
           "peakNightRhPct": 94,
-          "eligibleHoursPerDay": 21.4
+          "eligibleHoursPerDay": 21.4,
+          "meanPeakSunHours": 4.94
         },
         {
           "month": 3,
-          "avgDailyLiters": 59.3,
-          "avgLitersPerKwh": 3.24,
+          "avgDailyLiters": 57.5,
+          "avgLitersPerKwh": 3.22,
           "meanRhPct": 56.0,
           "meanTempC": 22.8,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 21.9
+          "eligibleHoursPerDay": 21.9,
+          "meanPeakSunHours": 6.07
         },
         {
           "month": 4,
-          "avgDailyLiters": 58.0,
-          "avgLitersPerKwh": 3.0,
+          "avgDailyLiters": 57.5,
+          "avgLitersPerKwh": 3.02,
           "meanRhPct": 38.8,
           "meanTempC": 29.3,
           "peakNightRhPct": 75,
-          "eligibleHoursPerDay": 18.9
+          "eligibleHoursPerDay": 18.9,
+          "meanPeakSunHours": 6.93
         },
         {
           "month": 5,
-          "avgDailyLiters": 89.9,
-          "avgLitersPerKwh": 3.44,
+          "avgDailyLiters": 88.8,
+          "avgLitersPerKwh": 3.46,
           "meanRhPct": 42.1,
           "meanTempC": 32.5,
           "peakNightRhPct": 80,
-          "eligibleHoursPerDay": 20.4
+          "eligibleHoursPerDay": 20.4,
+          "meanPeakSunHours": 7.44
         },
         {
           "month": 6,
-          "avgDailyLiters": 112.5,
-          "avgLitersPerKwh": 3.67,
+          "avgDailyLiters": 111.2,
+          "avgLitersPerKwh": 3.7,
           "meanRhPct": 44.6,
           "meanTempC": 33.6,
           "peakNightRhPct": 82,
-          "eligibleHoursPerDay": 21.5
+          "eligibleHoursPerDay": 21.5,
+          "meanPeakSunHours": 7.52
         },
         {
           "month": 7,
-          "avgDailyLiters": 155.4,
-          "avgLitersPerKwh": 4.12,
+          "avgDailyLiters": 154.7,
+          "avgLitersPerKwh": 4.14,
           "meanRhPct": 49.7,
           "meanTempC": 35.1,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 22.5
+          "eligibleHoursPerDay": 22.5,
+          "meanPeakSunHours": 7.03
         },
         {
           "month": 8,
-          "avgDailyLiters": 171.4,
-          "avgLitersPerKwh": 4.32,
+          "avgDailyLiters": 170.2,
+          "avgLitersPerKwh": 4.34,
           "meanRhPct": 51.2,
           "meanTempC": 36.3,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 21.9
+          "eligibleHoursPerDay": 21.9,
+          "meanPeakSunHours": 6.64
         },
         {
           "month": 9,
-          "avgDailyLiters": 188.4,
+          "avgDailyLiters": 188.2,
           "avgLitersPerKwh": 4.5,
           "meanRhPct": 60.3,
           "meanTempC": 33.7,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 23.4
+          "eligibleHoursPerDay": 23.4,
+          "meanPeakSunHours": 6.44
         },
         {
           "month": 10,
-          "avgDailyLiters": 144.1,
-          "avgLitersPerKwh": 4.19,
+          "avgDailyLiters": 143.8,
+          "avgLitersPerKwh": 4.2,
           "meanRhPct": 61.8,
           "meanTempC": 29.7,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 23.8
+          "eligibleHoursPerDay": 23.8,
+          "meanPeakSunHours": 5.64
         },
         {
           "month": 11,
-          "avgDailyLiters": 93.3,
-          "avgLitersPerKwh": 3.64,
+          "avgDailyLiters": 93.2,
+          "avgLitersPerKwh": 3.65,
           "meanRhPct": 57.7,
           "meanTempC": 25.7,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 23.7
+          "eligibleHoursPerDay": 23.7,
+          "meanPeakSunHours": 4.74
         },
         {
           "month": 12,
-          "avgDailyLiters": 69.2,
-          "avgLitersPerKwh": 3.49,
+          "avgDailyLiters": 68.1,
+          "avgLitersPerKwh": 3.48,
           "meanRhPct": 63.9,
           "meanTempC": 21.5,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 22.5
+          "eligibleHoursPerDay": 22.5,
+          "meanPeakSunHours": 4.02
         }
       ]
     },
@@ -388,38 +458,52 @@
       "lat": 24.495,
       "lon": 52.313,
       "elevationM": 27.0,
-      "annualAvgDailyLiters": 151.6,
-      "annualTotalLitersGenM1": 55336,
+      "annualAvgDailyLiters": 151.5,
+      "annualTotalLitersGenM1": 55285,
       "annualAvgLitersPerKwh": 4.47,
       "annualMeanRhPct": 68.3,
+      "daytimeMeanRhPct": 67.4,
+      "nighttimeMeanRhPct": 69.1,
+      "meanPeakSunHours": 5.7,
       "annualEligibleHoursPerDay": 24.0,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 31513,
+        "nadaForecastAnnualLiters": 31170,
+        "naiveDaytimeAnnualLiters": 30589,
+        "oracleCapturePct": 98.9,
+        "gainVsNaiveEqualEnergyPct": 1.9
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 63.9,
+          "avgDailyLiters": 63.7,
           "avgLitersPerKwh": 3.51,
           "meanRhPct": 67.9,
           "meanTempC": 19.2,
           "peakNightRhPct": 84,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 4.27
         },
         {
           "month": 2,
-          "avgDailyLiters": 78.5,
+          "avgDailyLiters": 77.4,
           "avgLitersPerKwh": 3.96,
           "meanRhPct": 76.4,
           "meanTempC": 19.1,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 4.58
         },
         {
           "month": 3,
-          "avgDailyLiters": 91.6,
+          "avgDailyLiters": 91.5,
           "avgLitersPerKwh": 4.05,
           "meanRhPct": 74.6,
           "meanTempC": 20.9,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 5.66
         },
         {
           "month": 4,
@@ -428,7 +512,8 @@
           "meanRhPct": 70.8,
           "meanTempC": 25.6,
           "peakNightRhPct": 83,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 6.55
         },
         {
           "month": 5,
@@ -437,7 +522,8 @@
           "meanRhPct": 68.3,
           "meanTempC": 29.6,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 7.09
         },
         {
           "month": 6,
@@ -446,7 +532,8 @@
           "meanRhPct": 66.7,
           "meanTempC": 31.8,
           "peakNightRhPct": 78,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 7.2
         },
         {
           "month": 7,
@@ -455,7 +542,8 @@
           "meanRhPct": 71.7,
           "meanTempC": 33.1,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 6.69
         },
         {
           "month": 8,
@@ -464,7 +552,8 @@
           "meanRhPct": 70.4,
           "meanTempC": 34.6,
           "peakNightRhPct": 84,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 6.37
         },
         {
           "month": 9,
@@ -473,7 +562,8 @@
           "meanRhPct": 67.3,
           "meanTempC": 33.4,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 6.17
         },
         {
           "month": 10,
@@ -482,7 +572,8 @@
           "meanRhPct": 63.9,
           "meanTempC": 30.3,
           "peakNightRhPct": 76,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 5.45
         },
         {
           "month": 11,
@@ -491,16 +582,18 @@
           "meanRhPct": 57.0,
           "meanTempC": 27.0,
           "peakNightRhPct": 72,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 4.47
         },
         {
           "month": 12,
-          "avgDailyLiters": 90.5,
+          "avgDailyLiters": 90.3,
           "avgLitersPerKwh": 3.8,
           "meanRhPct": 64.8,
           "meanTempC": 23.1,
           "peakNightRhPct": 74,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 3.83
         }
       ]
     },
@@ -513,92 +606,112 @@
       "lat": 24.0981,
       "lon": 53.4906,
       "elevationM": 15.0,
-      "annualAvgDailyLiters": 122.2,
-      "annualTotalLitersGenM1": 44590,
-      "annualAvgLitersPerKwh": 4.04,
+      "annualAvgDailyLiters": 121.5,
+      "annualTotalLitersGenM1": 44360,
+      "annualAvgLitersPerKwh": 4.05,
       "annualMeanRhPct": 58.4,
+      "daytimeMeanRhPct": 43.0,
+      "nighttimeMeanRhPct": 68.9,
+      "meanPeakSunHours": 5.95,
       "annualEligibleHoursPerDay": 23.1,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 28825,
+        "nadaForecastAnnualLiters": 28470,
+        "naiveDaytimeAnnualLiters": 25757,
+        "oracleCapturePct": 98.8,
+        "gainVsNaiveEqualEnergyPct": 10.5
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 56.2,
-          "avgLitersPerKwh": 3.36,
+          "avgDailyLiters": 54.5,
+          "avgLitersPerKwh": 3.34,
           "meanRhPct": 66.4,
           "meanTempC": 19.1,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 22.8
+          "eligibleHoursPerDay": 22.8,
+          "meanPeakSunHours": 4.44
         },
         {
           "month": 2,
-          "avgDailyLiters": 71.3,
-          "avgLitersPerKwh": 3.66,
+          "avgDailyLiters": 69.6,
+          "avgLitersPerKwh": 3.65,
           "meanRhPct": 68.5,
           "meanTempC": 20.4,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 23.2
+          "eligibleHoursPerDay": 23.2,
+          "meanPeakSunHours": 4.86
         },
         {
           "month": 3,
-          "avgDailyLiters": 71.2,
+          "avgDailyLiters": 70.6,
           "avgLitersPerKwh": 3.56,
           "meanRhPct": 59.9,
           "meanTempC": 23.0,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 22.3
+          "eligibleHoursPerDay": 22.3,
+          "meanPeakSunHours": 6.01
         },
         {
           "month": 4,
-          "avgDailyLiters": 80.9,
-          "avgLitersPerKwh": 3.47,
+          "avgDailyLiters": 80.5,
+          "avgLitersPerKwh": 3.5,
           "meanRhPct": 46.7,
           "meanTempC": 28.8,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 20.6
+          "eligibleHoursPerDay": 20.6,
+          "meanPeakSunHours": 6.92
         },
         {
           "month": 5,
-          "avgDailyLiters": 121.6,
-          "avgLitersPerKwh": 3.81,
+          "avgDailyLiters": 121.2,
+          "avgLitersPerKwh": 3.82,
           "meanRhPct": 49.8,
           "meanTempC": 31.8,
           "peakNightRhPct": 80,
-          "eligibleHoursPerDay": 22.7
+          "eligibleHoursPerDay": 22.7,
+          "meanPeakSunHours": 7.41
         },
         {
           "month": 6,
-          "avgDailyLiters": 152.5,
-          "avgLitersPerKwh": 4.08,
+          "avgDailyLiters": 152.0,
+          "avgLitersPerKwh": 4.09,
           "meanRhPct": 54.0,
           "meanTempC": 32.7,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 23.8
+          "eligibleHoursPerDay": 23.8,
+          "meanPeakSunHours": 7.41
         },
         {
           "month": 7,
-          "avgDailyLiters": 187.1,
+          "avgDailyLiters": 186.8,
           "avgLitersPerKwh": 4.43,
           "meanRhPct": 57.0,
           "meanTempC": 34.4,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 23.6
+          "eligibleHoursPerDay": 23.6,
+          "meanPeakSunHours": 6.91
         },
         {
           "month": 8,
-          "avgDailyLiters": 191.4,
-          "avgLitersPerKwh": 4.43,
+          "avgDailyLiters": 190.2,
+          "avgLitersPerKwh": 4.45,
           "meanRhPct": 54.5,
           "meanTempC": 36.0,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 23.1
+          "eligibleHoursPerDay": 23.1,
+          "meanPeakSunHours": 6.57
         },
         {
           "month": 9,
-          "avgDailyLiters": 203.9,
+          "avgDailyLiters": 203.7,
           "avgLitersPerKwh": 4.61,
           "meanRhPct": 62.8,
           "meanTempC": 33.7,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 23.9
+          "eligibleHoursPerDay": 23.9,
+          "meanPeakSunHours": 6.36
         },
         {
           "month": 10,
@@ -607,7 +720,8 @@
           "meanRhPct": 62.6,
           "meanTempC": 30.2,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 5.61
         },
         {
           "month": 11,
@@ -616,16 +730,18 @@
           "meanRhPct": 56.9,
           "meanTempC": 26.2,
           "peakNightRhPct": 77,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 4.77
         },
         {
           "month": 12,
-          "avgDailyLiters": 73.4,
-          "avgLitersPerKwh": 3.52,
+          "avgDailyLiters": 72.9,
+          "avgLitersPerKwh": 3.51,
           "meanRhPct": 62.5,
           "meanTempC": 22.1,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 4.03
         }
       ]
     },
@@ -638,119 +754,142 @@
       "lat": 24.06,
       "lon": 51.77,
       "elevationM": 27.0,
-      "annualAvgDailyLiters": 98.1,
-      "annualTotalLitersGenM1": 35815,
-      "annualAvgLitersPerKwh": 3.79,
+      "annualAvgDailyLiters": 97.1,
+      "annualTotalLitersGenM1": 35431,
+      "annualAvgLitersPerKwh": 3.8,
       "annualMeanRhPct": 52.6,
+      "daytimeMeanRhPct": 36.8,
+      "nighttimeMeanRhPct": 63.9,
+      "meanPeakSunHours": 5.88,
       "annualEligibleHoursPerDay": 21.1,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 25043,
+        "nadaForecastAnnualLiters": 24759,
+        "naiveDaytimeAnnualLiters": 22680,
+        "oracleCapturePct": 98.9,
+        "gainVsNaiveEqualEnergyPct": 9.2
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 38.5,
-          "avgLitersPerKwh": 3.25,
+          "avgDailyLiters": 35.0,
+          "avgLitersPerKwh": 3.19,
           "meanRhPct": 63.8,
           "meanTempC": 17.6,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 17.6
+          "eligibleHoursPerDay": 17.6,
+          "meanPeakSunHours": 4.38
         },
         {
           "month": 2,
-          "avgDailyLiters": 53.3,
-          "avgLitersPerKwh": 3.48,
+          "avgDailyLiters": 51.3,
+          "avgLitersPerKwh": 3.47,
           "meanRhPct": 65.8,
           "meanTempC": 19.0,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 20.2
+          "eligibleHoursPerDay": 20.2,
+          "meanPeakSunHours": 4.84
         },
         {
           "month": 3,
-          "avgDailyLiters": 56.8,
+          "avgDailyLiters": 55.8,
           "avgLitersPerKwh": 3.17,
           "meanRhPct": 54.4,
           "meanTempC": 22.6,
           "peakNightRhPct": 84,
-          "eligibleHoursPerDay": 21.7
+          "eligibleHoursPerDay": 21.7,
+          "meanPeakSunHours": 5.85
         },
         {
           "month": 4,
-          "avgDailyLiters": 67.6,
-          "avgLitersPerKwh": 3.12,
+          "avgDailyLiters": 67.2,
+          "avgLitersPerKwh": 3.14,
           "meanRhPct": 41.9,
           "meanTempC": 29.0,
           "peakNightRhPct": 72,
-          "eligibleHoursPerDay": 20.5
+          "eligibleHoursPerDay": 20.5,
+          "meanPeakSunHours": 6.68
         },
         {
           "month": 5,
-          "avgDailyLiters": 83.7,
-          "avgLitersPerKwh": 3.29,
+          "avgDailyLiters": 82.8,
+          "avgLitersPerKwh": 3.31,
           "meanRhPct": 38.8,
           "meanTempC": 32.7,
           "peakNightRhPct": 76,
-          "eligibleHoursPerDay": 20.2
+          "eligibleHoursPerDay": 20.2,
+          "meanPeakSunHours": 7.23
         },
         {
           "month": 6,
-          "avgDailyLiters": 81.2,
-          "avgLitersPerKwh": 3.38,
+          "avgDailyLiters": 80.2,
+          "avgLitersPerKwh": 3.42,
           "meanRhPct": 35.0,
           "meanTempC": 34.8,
           "peakNightRhPct": 76,
-          "eligibleHoursPerDay": 17.8
+          "eligibleHoursPerDay": 17.8,
+          "meanPeakSunHours": 7.37
         },
         {
           "month": 7,
-          "avgDailyLiters": 136.1,
-          "avgLitersPerKwh": 4.0,
+          "avgDailyLiters": 135.1,
+          "avgLitersPerKwh": 4.02,
           "meanRhPct": 44.1,
           "meanTempC": 35.7,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 20.7
+          "eligibleHoursPerDay": 20.7,
+          "meanPeakSunHours": 6.94
         },
         {
           "month": 8,
-          "avgDailyLiters": 190.3,
-          "avgLitersPerKwh": 4.48,
+          "avgDailyLiters": 189.4,
+          "avgLitersPerKwh": 4.49,
           "meanRhPct": 53.8,
           "meanTempC": 36.4,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 22.3
+          "eligibleHoursPerDay": 22.3,
+          "meanPeakSunHours": 6.55
         },
         {
           "month": 9,
-          "avgDailyLiters": 172.2,
-          "avgLitersPerKwh": 4.36,
+          "avgDailyLiters": 171.7,
+          "avgLitersPerKwh": 4.37,
           "meanRhPct": 54.9,
           "meanTempC": 34.2,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 22.7
+          "eligibleHoursPerDay": 22.7,
+          "meanPeakSunHours": 6.36
         },
         {
           "month": 10,
-          "avgDailyLiters": 135.5,
+          "avgDailyLiters": 135.4,
           "avgLitersPerKwh": 4.1,
           "meanRhPct": 59.0,
           "meanTempC": 29.6,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 23.6
+          "eligibleHoursPerDay": 23.6,
+          "meanPeakSunHours": 5.61
         },
         {
           "month": 11,
-          "avgDailyLiters": 84.7,
+          "avgDailyLiters": 84.6,
           "avgLitersPerKwh": 3.49,
           "meanRhPct": 55.6,
           "meanTempC": 25.2,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 23.7
+          "eligibleHoursPerDay": 23.7,
+          "meanPeakSunHours": 4.68
         },
         {
           "month": 12,
-          "avgDailyLiters": 73.6,
+          "avgDailyLiters": 72.5,
           "avgLitersPerKwh": 3.63,
           "meanRhPct": 65.1,
           "meanTempC": 21.5,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 22.2
+          "eligibleHoursPerDay": 22.2,
+          "meanPeakSunHours": 3.99
         }
       ]
     },
@@ -763,119 +902,142 @@
       "lat": 23.8425,
       "lon": 52.81,
       "elevationM": 69.0,
-      "annualAvgDailyLiters": 77.7,
-      "annualTotalLitersGenM1": 28351,
-      "annualAvgLitersPerKwh": 3.54,
+      "annualAvgDailyLiters": 76.2,
+      "annualTotalLitersGenM1": 27802,
+      "annualAvgLitersPerKwh": 3.56,
       "annualMeanRhPct": 49.3,
+      "daytimeMeanRhPct": 29.6,
+      "nighttimeMeanRhPct": 65.0,
+      "meanPeakSunHours": 6.01,
       "annualEligibleHoursPerDay": 19.2,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 21827,
+        "nadaForecastAnnualLiters": 21661,
+        "naiveDaytimeAnnualLiters": 19469,
+        "oracleCapturePct": 99.2,
+        "gainVsNaiveEqualEnergyPct": 11.3
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 31.1,
-          "avgLitersPerKwh": 3.05,
+          "avgDailyLiters": 27.4,
+          "avgLitersPerKwh": 2.95,
           "meanRhPct": 67.6,
           "meanTempC": 17.1,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 15.3
+          "eligibleHoursPerDay": 15.3,
+          "meanPeakSunHours": 4.48
         },
         {
           "month": 2,
-          "avgDailyLiters": 47.9,
-          "avgLitersPerKwh": 3.27,
+          "avgDailyLiters": 45.3,
+          "avgLitersPerKwh": 3.24,
           "meanRhPct": 65.1,
           "meanTempC": 19.5,
           "peakNightRhPct": 96,
-          "eligibleHoursPerDay": 18.8
+          "eligibleHoursPerDay": 18.8,
+          "meanPeakSunHours": 4.97
         },
         {
           "month": 3,
-          "avgDailyLiters": 41.5,
-          "avgLitersPerKwh": 2.82,
+          "avgDailyLiters": 39.8,
+          "avgLitersPerKwh": 2.8,
           "meanRhPct": 49.7,
           "meanTempC": 23.1,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 19.0
+          "eligibleHoursPerDay": 19.0,
+          "meanPeakSunHours": 6.09
         },
         {
           "month": 4,
-          "avgDailyLiters": 33.4,
-          "avgLitersPerKwh": 2.48,
+          "avgDailyLiters": 32.9,
+          "avgLitersPerKwh": 2.51,
           "meanRhPct": 30.1,
           "meanTempC": 30.3,
           "peakNightRhPct": 66,
-          "eligibleHoursPerDay": 15.2
+          "eligibleHoursPerDay": 15.2,
+          "meanPeakSunHours": 7.0
         },
         {
           "month": 5,
-          "avgDailyLiters": 54.0,
-          "avgLitersPerKwh": 2.93,
+          "avgDailyLiters": 53.0,
+          "avgLitersPerKwh": 2.97,
           "meanRhPct": 32.3,
           "meanTempC": 33.3,
           "peakNightRhPct": 69,
-          "eligibleHoursPerDay": 16.6
+          "eligibleHoursPerDay": 16.6,
+          "meanPeakSunHours": 7.48
         },
         {
           "month": 6,
-          "avgDailyLiters": 70.1,
-          "avgLitersPerKwh": 3.29,
+          "avgDailyLiters": 69.0,
+          "avgLitersPerKwh": 3.33,
           "meanRhPct": 35.2,
           "meanTempC": 34.1,
           "peakNightRhPct": 73,
-          "eligibleHoursPerDay": 17.0
+          "eligibleHoursPerDay": 17.0,
+          "meanPeakSunHours": 7.53
         },
         {
           "month": 7,
-          "avgDailyLiters": 112.6,
-          "avgLitersPerKwh": 3.8,
+          "avgDailyLiters": 110.9,
+          "avgLitersPerKwh": 3.83,
           "meanRhPct": 40.5,
           "meanTempC": 35.9,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 19.2
+          "eligibleHoursPerDay": 19.2,
+          "meanPeakSunHours": 7.04
         },
         {
           "month": 8,
-          "avgDailyLiters": 125.3,
-          "avgLitersPerKwh": 3.88,
+          "avgDailyLiters": 123.6,
+          "avgLitersPerKwh": 3.91,
           "meanRhPct": 41.2,
           "meanTempC": 37.2,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 19.7
+          "eligibleHoursPerDay": 19.7,
+          "meanPeakSunHours": 6.59
         },
         {
           "month": 9,
-          "avgDailyLiters": 154.4,
-          "avgLitersPerKwh": 4.25,
+          "avgDailyLiters": 153.3,
+          "avgLitersPerKwh": 4.27,
           "meanRhPct": 54.4,
           "meanTempC": 33.9,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 6.44
         },
         {
           "month": 10,
-          "avgDailyLiters": 121.3,
-          "avgLitersPerKwh": 3.99,
+          "avgDailyLiters": 120.7,
+          "avgLitersPerKwh": 4.02,
           "meanRhPct": 58.2,
           "meanTempC": 29.5,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 22.6
+          "eligibleHoursPerDay": 22.6,
+          "meanPeakSunHours": 5.6
         },
         {
           "month": 11,
-          "avgDailyLiters": 80.1,
-          "avgLitersPerKwh": 3.46,
+          "avgDailyLiters": 79.8,
+          "avgLitersPerKwh": 3.48,
           "meanRhPct": 56.8,
           "meanTempC": 24.9,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 23.3
+          "eligibleHoursPerDay": 23.3,
+          "meanPeakSunHours": 4.75
         },
         {
           "month": 12,
-          "avgDailyLiters": 58.3,
-          "avgLitersPerKwh": 3.24,
+          "avgDailyLiters": 56.2,
+          "avgLitersPerKwh": 3.21,
           "meanRhPct": 61.4,
           "meanTempC": 21.0,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 4.06
         }
       ]
     },
@@ -888,119 +1050,142 @@
       "lat": 22.9805,
       "lon": 53.7866,
       "elevationM": 207.0,
-      "annualAvgDailyLiters": 50.9,
-      "annualTotalLitersGenM1": 18563,
-      "annualAvgLitersPerKwh": 3.05,
+      "annualAvgDailyLiters": 49.4,
+      "annualTotalLitersGenM1": 18020,
+      "annualAvgLitersPerKwh": 3.07,
       "annualMeanRhPct": 40.1,
+      "daytimeMeanRhPct": 25.6,
+      "nighttimeMeanRhPct": 53.7,
+      "meanPeakSunHours": 6.12,
       "annualEligibleHoursPerDay": 16.4,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 16194,
+        "nadaForecastAnnualLiters": 16090,
+        "naiveDaytimeAnnualLiters": 15077,
+        "oracleCapturePct": 99.4,
+        "gainVsNaiveEqualEnergyPct": 6.7
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 21.8,
-          "avgLitersPerKwh": 2.44,
+          "avgDailyLiters": 19.3,
+          "avgLitersPerKwh": 2.33,
           "meanRhPct": 62.0,
           "meanTempC": 17.4,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 14.4
+          "eligibleHoursPerDay": 14.4,
+          "meanPeakSunHours": 4.68
         },
         {
           "month": 2,
-          "avgDailyLiters": 40.0,
-          "avgLitersPerKwh": 2.83,
+          "avgDailyLiters": 37.9,
+          "avgLitersPerKwh": 2.79,
           "meanRhPct": 56.5,
           "meanTempC": 20.7,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 18.8
+          "eligibleHoursPerDay": 18.8,
+          "meanPeakSunHours": 5.27
         },
         {
           "month": 3,
-          "avgDailyLiters": 27.7,
-          "avgLitersPerKwh": 2.36,
+          "avgDailyLiters": 26.4,
+          "avgLitersPerKwh": 2.35,
           "meanRhPct": 40.4,
           "meanTempC": 24.2,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 16.5
+          "eligibleHoursPerDay": 16.5,
+          "meanPeakSunHours": 6.28
         },
         {
           "month": 4,
-          "avgDailyLiters": 14.6,
-          "avgLitersPerKwh": 2.07,
+          "avgDailyLiters": 14.4,
+          "avgLitersPerKwh": 2.1,
           "meanRhPct": 22.4,
           "meanTempC": 31.1,
           "peakNightRhPct": 55,
-          "eligibleHoursPerDay": 9.2
+          "eligibleHoursPerDay": 9.2,
+          "meanPeakSunHours": 7.16
         },
         {
           "month": 5,
-          "avgDailyLiters": 23.9,
-          "avgLitersPerKwh": 2.17,
+          "avgDailyLiters": 23.1,
+          "avgLitersPerKwh": 2.21,
           "meanRhPct": 22.3,
           "meanTempC": 34.6,
           "peakNightRhPct": 48,
-          "eligibleHoursPerDay": 11.7
+          "eligibleHoursPerDay": 11.7,
+          "meanPeakSunHours": 7.55
         },
         {
           "month": 6,
-          "avgDailyLiters": 43.0,
-          "avgLitersPerKwh": 2.91,
+          "avgDailyLiters": 42.1,
+          "avgLitersPerKwh": 2.95,
           "meanRhPct": 27.0,
           "meanTempC": 35.3,
           "peakNightRhPct": 63,
-          "eligibleHoursPerDay": 13.0
+          "eligibleHoursPerDay": 13.0,
+          "meanPeakSunHours": 7.45
         },
         {
           "month": 7,
-          "avgDailyLiters": 63.0,
-          "avgLitersPerKwh": 3.28,
+          "avgDailyLiters": 61.6,
+          "avgLitersPerKwh": 3.31,
           "meanRhPct": 27.8,
           "meanTempC": 37.8,
           "peakNightRhPct": 59,
-          "eligibleHoursPerDay": 14.1
+          "eligibleHoursPerDay": 14.1,
+          "meanPeakSunHours": 6.92
         },
         {
           "month": 8,
-          "avgDailyLiters": 75.7,
-          "avgLitersPerKwh": 3.19,
+          "avgDailyLiters": 73.1,
+          "avgLitersPerKwh": 3.22,
           "meanRhPct": 28.6,
           "meanTempC": 38.6,
           "peakNightRhPct": 60,
-          "eligibleHoursPerDay": 16.5
+          "eligibleHoursPerDay": 16.5,
+          "meanPeakSunHours": 6.53
         },
         {
           "month": 9,
-          "avgDailyLiters": 104.0,
-          "avgLitersPerKwh": 3.71,
+          "avgDailyLiters": 102.6,
+          "avgLitersPerKwh": 3.74,
           "meanRhPct": 40.4,
           "meanTempC": 35.1,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 6.45
         },
         {
           "month": 10,
-          "avgDailyLiters": 89.9,
-          "avgLitersPerKwh": 3.52,
+          "avgDailyLiters": 88.7,
+          "avgLitersPerKwh": 3.57,
           "meanRhPct": 47.0,
           "meanTempC": 30.5,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 20.8
+          "eligibleHoursPerDay": 20.8,
+          "meanPeakSunHours": 5.77
         },
         {
           "month": 11,
-          "avgDailyLiters": 58.1,
-          "avgLitersPerKwh": 2.99,
+          "avgDailyLiters": 57.1,
+          "avgLitersPerKwh": 3.02,
           "meanRhPct": 49.6,
           "meanTempC": 24.8,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 5.0
         },
         {
           "month": 12,
-          "avgDailyLiters": 48.0,
-          "avgLitersPerKwh": 2.96,
+          "avgDailyLiters": 45.6,
+          "avgLitersPerKwh": 2.92,
           "meanRhPct": 58.4,
           "meanTempC": 20.6,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 20.9
+          "eligibleHoursPerDay": 20.9,
+          "meanPeakSunHours": 4.3
         }
       ]
     },
@@ -1013,119 +1198,142 @@
       "lat": 22.976,
       "lon": 54.303,
       "elevationM": 122.0,
-      "annualAvgDailyLiters": 49.4,
-      "annualTotalLitersGenM1": 18014,
-      "annualAvgLitersPerKwh": 2.93,
+      "annualAvgDailyLiters": 47.8,
+      "annualTotalLitersGenM1": 17446,
+      "annualAvgLitersPerKwh": 2.95,
       "annualMeanRhPct": 38.3,
+      "daytimeMeanRhPct": 25.8,
+      "nighttimeMeanRhPct": 50.1,
+      "meanPeakSunHours": 6.1,
       "annualEligibleHoursPerDay": 16.7,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 15836,
+        "nadaForecastAnnualLiters": 15714,
+        "naiveDaytimeAnnualLiters": 14854,
+        "oracleCapturePct": 99.2,
+        "gainVsNaiveEqualEnergyPct": 5.8
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 24.6,
-          "avgLitersPerKwh": 2.45,
+          "avgDailyLiters": 21.8,
+          "avgLitersPerKwh": 2.33,
           "meanRhPct": 59.8,
           "meanTempC": 18.0,
           "peakNightRhPct": 94,
-          "eligibleHoursPerDay": 16.3
+          "eligibleHoursPerDay": 16.3,
+          "meanPeakSunHours": 4.7
         },
         {
           "month": 2,
-          "avgDailyLiters": 40.2,
-          "avgLitersPerKwh": 2.75,
+          "avgDailyLiters": 38.7,
+          "avgLitersPerKwh": 2.73,
           "meanRhPct": 53.4,
           "meanTempC": 21.4,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 19.4
+          "eligibleHoursPerDay": 19.4,
+          "meanPeakSunHours": 5.28
         },
         {
           "month": 3,
-          "avgDailyLiters": 27.9,
+          "avgDailyLiters": 26.9,
           "avgLitersPerKwh": 2.32,
           "meanRhPct": 39.2,
           "meanTempC": 24.7,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 16.7
+          "eligibleHoursPerDay": 16.7,
+          "meanPeakSunHours": 6.3
         },
         {
           "month": 4,
-          "avgDailyLiters": 14.0,
-          "avgLitersPerKwh": 1.98,
+          "avgDailyLiters": 13.6,
+          "avgLitersPerKwh": 2.02,
           "meanRhPct": 21.4,
           "meanTempC": 31.6,
           "peakNightRhPct": 50,
-          "eligibleHoursPerDay": 9.1
+          "eligibleHoursPerDay": 9.1,
+          "meanPeakSunHours": 7.17
         },
         {
           "month": 5,
-          "avgDailyLiters": 26.3,
-          "avgLitersPerKwh": 2.29,
+          "avgDailyLiters": 25.3,
+          "avgLitersPerKwh": 2.34,
           "meanRhPct": 22.3,
           "meanTempC": 35.1,
           "peakNightRhPct": 50,
-          "eligibleHoursPerDay": 11.6
+          "eligibleHoursPerDay": 11.6,
+          "meanPeakSunHours": 7.54
         },
         {
           "month": 6,
-          "avgDailyLiters": 46.0,
-          "avgLitersPerKwh": 2.93,
+          "avgDailyLiters": 44.6,
+          "avgLitersPerKwh": 2.98,
           "meanRhPct": 26.6,
           "meanTempC": 36.0,
           "peakNightRhPct": 64,
-          "eligibleHoursPerDay": 13.1
+          "eligibleHoursPerDay": 13.1,
+          "meanPeakSunHours": 7.35
         },
         {
           "month": 7,
-          "avgDailyLiters": 56.0,
-          "avgLitersPerKwh": 3.06,
+          "avgDailyLiters": 54.7,
+          "avgLitersPerKwh": 3.09,
           "meanRhPct": 25.5,
           "meanTempC": 38.4,
           "peakNightRhPct": 51,
-          "eligibleHoursPerDay": 13.6
+          "eligibleHoursPerDay": 13.6,
+          "meanPeakSunHours": 6.9
         },
         {
           "month": 8,
-          "avgDailyLiters": 71.8,
-          "avgLitersPerKwh": 2.97,
+          "avgDailyLiters": 68.3,
+          "avgLitersPerKwh": 3.0,
           "meanRhPct": 26.9,
           "meanTempC": 38.8,
           "peakNightRhPct": 50,
-          "eligibleHoursPerDay": 17.2
+          "eligibleHoursPerDay": 17.2,
+          "meanPeakSunHours": 6.49
         },
         {
           "month": 9,
-          "avgDailyLiters": 98.0,
-          "avgLitersPerKwh": 3.54,
+          "avgDailyLiters": 96.5,
+          "avgLitersPerKwh": 3.57,
           "meanRhPct": 37.7,
           "meanTempC": 35.6,
           "peakNightRhPct": 68,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 6.45
         },
         {
           "month": 10,
-          "avgDailyLiters": 80.6,
-          "avgLitersPerKwh": 3.27,
+          "avgDailyLiters": 79.1,
+          "avgLitersPerKwh": 3.32,
           "meanRhPct": 42.5,
           "meanTempC": 31.0,
           "peakNightRhPct": 83,
-          "eligibleHoursPerDay": 20.7
+          "eligibleHoursPerDay": 20.7,
+          "meanPeakSunHours": 5.77
         },
         {
           "month": 11,
-          "avgDailyLiters": 56.7,
-          "avgLitersPerKwh": 2.88,
+          "avgDailyLiters": 55.9,
+          "avgLitersPerKwh": 2.91,
           "meanRhPct": 47.5,
           "meanTempC": 25.2,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 22.3
+          "eligibleHoursPerDay": 22.3,
+          "meanPeakSunHours": 4.97
         },
         {
           "month": 12,
-          "avgDailyLiters": 50.0,
-          "avgLitersPerKwh": 2.98,
+          "avgDailyLiters": 48.0,
+          "avgLitersPerKwh": 2.95,
           "meanRhPct": 57.9,
           "meanTempC": 20.9,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 21.4
+          "eligibleHoursPerDay": 21.4,
+          "meanPeakSunHours": 4.29
         }
       ]
     },
@@ -1138,119 +1346,142 @@
       "lat": 22.975,
       "lon": 53.41,
       "elevationM": 98.0,
-      "annualAvgDailyLiters": 50.2,
-      "annualTotalLitersGenM1": 18329,
-      "annualAvgLitersPerKwh": 3.07,
+      "annualAvgDailyLiters": 48.8,
+      "annualTotalLitersGenM1": 17806,
+      "annualAvgLitersPerKwh": 3.09,
       "annualMeanRhPct": 40.5,
+      "daytimeMeanRhPct": 25.6,
+      "nighttimeMeanRhPct": 54.4,
+      "meanPeakSunHours": 6.1,
       "annualEligibleHoursPerDay": 16.2,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 15999,
+        "nadaForecastAnnualLiters": 15906,
+        "naiveDaytimeAnnualLiters": 14929,
+        "oracleCapturePct": 99.4,
+        "gainVsNaiveEqualEnergyPct": 6.5
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 21.0,
-          "avgLitersPerKwh": 2.5,
+          "avgDailyLiters": 18.6,
+          "avgLitersPerKwh": 2.38,
           "meanRhPct": 61.7,
           "meanTempC": 17.3,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 13.5
+          "eligibleHoursPerDay": 13.5,
+          "meanPeakSunHours": 4.65
         },
         {
           "month": 2,
-          "avgDailyLiters": 38.8,
-          "avgLitersPerKwh": 2.81,
+          "avgDailyLiters": 36.6,
+          "avgLitersPerKwh": 2.78,
           "meanRhPct": 57.3,
           "meanTempC": 20.4,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 18.2
+          "eligibleHoursPerDay": 18.2,
+          "meanPeakSunHours": 5.24
         },
         {
           "month": 3,
-          "avgDailyLiters": 28.9,
-          "avgLitersPerKwh": 2.35,
+          "avgDailyLiters": 27.4,
+          "avgLitersPerKwh": 2.33,
           "meanRhPct": 41.5,
           "meanTempC": 23.9,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 17.2
+          "eligibleHoursPerDay": 17.2,
+          "meanPeakSunHours": 6.19
         },
         {
           "month": 4,
-          "avgDailyLiters": 14.2,
-          "avgLitersPerKwh": 2.03,
+          "avgDailyLiters": 13.9,
+          "avgLitersPerKwh": 2.06,
           "meanRhPct": 22.2,
           "meanTempC": 31.1,
           "peakNightRhPct": 54,
-          "eligibleHoursPerDay": 9.3
+          "eligibleHoursPerDay": 9.3,
+          "meanPeakSunHours": 7.11
         },
         {
           "month": 5,
-          "avgDailyLiters": 22.6,
-          "avgLitersPerKwh": 2.07,
+          "avgDailyLiters": 21.7,
+          "avgLitersPerKwh": 2.11,
           "meanRhPct": 21.9,
           "meanTempC": 34.6,
           "peakNightRhPct": 47,
-          "eligibleHoursPerDay": 11.8
+          "eligibleHoursPerDay": 11.8,
+          "meanPeakSunHours": 7.53
         },
         {
           "month": 6,
-          "avgDailyLiters": 38.1,
-          "avgLitersPerKwh": 2.77,
+          "avgDailyLiters": 37.3,
+          "avgLitersPerKwh": 2.8,
           "meanRhPct": 25.8,
           "meanTempC": 35.3,
           "peakNightRhPct": 60,
-          "eligibleHoursPerDay": 12.6
+          "eligibleHoursPerDay": 12.6,
+          "meanPeakSunHours": 7.45
         },
         {
           "month": 7,
-          "avgDailyLiters": 63.5,
-          "avgLitersPerKwh": 3.32,
+          "avgDailyLiters": 62.1,
+          "avgLitersPerKwh": 3.35,
           "meanRhPct": 28.1,
           "meanTempC": 37.7,
           "peakNightRhPct": 61,
-          "eligibleHoursPerDay": 14.0
+          "eligibleHoursPerDay": 14.0,
+          "meanPeakSunHours": 6.94
         },
         {
           "month": 8,
-          "avgDailyLiters": 75.2,
-          "avgLitersPerKwh": 3.26,
+          "avgDailyLiters": 73.0,
+          "avgLitersPerKwh": 3.29,
           "meanRhPct": 29.2,
           "meanTempC": 38.5,
           "peakNightRhPct": 64,
-          "eligibleHoursPerDay": 16.0
+          "eligibleHoursPerDay": 16.0,
+          "meanPeakSunHours": 6.49
         },
         {
           "month": 9,
-          "avgDailyLiters": 104.2,
-          "avgLitersPerKwh": 3.79,
+          "avgDailyLiters": 102.9,
+          "avgLitersPerKwh": 3.82,
           "meanRhPct": 41.5,
           "meanTempC": 35.0,
           "peakNightRhPct": 83,
-          "eligibleHoursPerDay": 18.6
+          "eligibleHoursPerDay": 18.6,
+          "meanPeakSunHours": 6.47
         },
         {
           "month": 10,
-          "avgDailyLiters": 90.4,
-          "avgLitersPerKwh": 3.62,
+          "avgDailyLiters": 89.3,
+          "avgLitersPerKwh": 3.66,
           "meanRhPct": 48.5,
           "meanTempC": 30.3,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 20.3
+          "eligibleHoursPerDay": 20.3,
+          "meanPeakSunHours": 5.77
         },
         {
           "month": 11,
-          "avgDailyLiters": 58.9,
-          "avgLitersPerKwh": 3.03,
+          "avgDailyLiters": 58.0,
+          "avgLitersPerKwh": 3.06,
           "meanRhPct": 50.2,
           "meanTempC": 24.7,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 4.98
         },
         {
           "month": 12,
-          "avgDailyLiters": 46.1,
-          "avgLitersPerKwh": 2.9,
+          "avgDailyLiters": 43.8,
+          "avgLitersPerKwh": 2.86,
           "meanRhPct": 58.5,
           "meanTempC": 20.5,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 20.7
+          "eligibleHoursPerDay": 20.7,
+          "meanPeakSunHours": 4.29
         }
       ]
     },
@@ -1263,119 +1494,142 @@
       "lat": 23.8167,
       "lon": 53.6167,
       "elevationM": 74.0,
-      "annualAvgDailyLiters": 84.7,
-      "annualTotalLitersGenM1": 30898,
-      "annualAvgLitersPerKwh": 3.64,
+      "annualAvgDailyLiters": 83.1,
+      "annualTotalLitersGenM1": 30330,
+      "annualAvgLitersPerKwh": 3.66,
       "annualMeanRhPct": 51.7,
+      "daytimeMeanRhPct": 30.6,
+      "nighttimeMeanRhPct": 67.8,
+      "meanPeakSunHours": 6.03,
       "annualEligibleHoursPerDay": 19.8,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 23331,
+        "nadaForecastAnnualLiters": 23122,
+        "naiveDaytimeAnnualLiters": 20732,
+        "oracleCapturePct": 99.1,
+        "gainVsNaiveEqualEnergyPct": 11.5
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 33.8,
-          "avgLitersPerKwh": 3.13,
+          "avgDailyLiters": 30.1,
+          "avgLitersPerKwh": 3.03,
           "meanRhPct": 69.1,
           "meanTempC": 17.2,
           "peakNightRhPct": 97,
-          "eligibleHoursPerDay": 15.6
+          "eligibleHoursPerDay": 15.6,
+          "meanPeakSunHours": 4.51
         },
         {
           "month": 2,
-          "avgDailyLiters": 51.0,
-          "avgLitersPerKwh": 3.34,
+          "avgDailyLiters": 48.6,
+          "avgLitersPerKwh": 3.31,
           "meanRhPct": 66.3,
           "meanTempC": 19.7,
           "peakNightRhPct": 97,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 5.04
         },
         {
           "month": 3,
-          "avgDailyLiters": 46.6,
-          "avgLitersPerKwh": 3.03,
+          "avgDailyLiters": 44.6,
+          "avgLitersPerKwh": 3.02,
           "meanRhPct": 52.3,
           "meanTempC": 23.0,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 19.2
+          "eligibleHoursPerDay": 19.2,
+          "meanPeakSunHours": 6.09
         },
         {
           "month": 4,
-          "avgDailyLiters": 41.4,
-          "avgLitersPerKwh": 2.82,
+          "avgDailyLiters": 40.9,
+          "avgLitersPerKwh": 2.85,
           "meanRhPct": 34.0,
           "meanTempC": 29.7,
           "peakNightRhPct": 76,
-          "eligibleHoursPerDay": 15.7
+          "eligibleHoursPerDay": 15.7,
+          "meanPeakSunHours": 7.09
         },
         {
           "month": 5,
-          "avgDailyLiters": 63.7,
-          "avgLitersPerKwh": 3.08,
+          "avgDailyLiters": 62.6,
+          "avgLitersPerKwh": 3.1,
           "meanRhPct": 35.5,
           "meanTempC": 32.9,
           "peakNightRhPct": 70,
-          "eligibleHoursPerDay": 18.0
+          "eligibleHoursPerDay": 18.0,
+          "meanPeakSunHours": 7.54
         },
         {
           "month": 6,
-          "avgDailyLiters": 93.0,
-          "avgLitersPerKwh": 3.53,
+          "avgDailyLiters": 91.6,
+          "avgLitersPerKwh": 3.57,
           "meanRhPct": 41.5,
           "meanTempC": 33.4,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 19.7
+          "eligibleHoursPerDay": 19.7,
+          "meanPeakSunHours": 7.5
         },
         {
           "month": 7,
-          "avgDailyLiters": 126.5,
-          "avgLitersPerKwh": 3.92,
+          "avgDailyLiters": 124.8,
+          "avgLitersPerKwh": 3.95,
           "meanRhPct": 43.8,
           "meanTempC": 35.6,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 20.4
+          "eligibleHoursPerDay": 20.4,
+          "meanPeakSunHours": 6.95
         },
         {
           "month": 8,
-          "avgDailyLiters": 128.5,
-          "avgLitersPerKwh": 3.92,
+          "avgDailyLiters": 126.5,
+          "avgLitersPerKwh": 3.95,
           "meanRhPct": 42.1,
           "meanTempC": 37.1,
           "peakNightRhPct": 94,
-          "eligibleHoursPerDay": 19.8
+          "eligibleHoursPerDay": 19.8,
+          "meanPeakSunHours": 6.52
         },
         {
           "month": 9,
-          "avgDailyLiters": 159.1,
-          "avgLitersPerKwh": 4.3,
+          "avgDailyLiters": 158.0,
+          "avgLitersPerKwh": 4.32,
           "meanRhPct": 55.7,
           "meanTempC": 33.8,
           "peakNightRhPct": 96,
-          "eligibleHoursPerDay": 22.1
+          "eligibleHoursPerDay": 22.1,
+          "meanPeakSunHours": 6.44
         },
         {
           "month": 10,
-          "avgDailyLiters": 130.5,
-          "avgLitersPerKwh": 4.11,
+          "avgDailyLiters": 130.1,
+          "avgLitersPerKwh": 4.12,
           "meanRhPct": 61.0,
           "meanTempC": 29.4,
           "peakNightRhPct": 96,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 5.62
         },
         {
           "month": 11,
-          "avgDailyLiters": 80.6,
-          "avgLitersPerKwh": 3.48,
+          "avgDailyLiters": 80.3,
+          "avgLitersPerKwh": 3.5,
           "meanRhPct": 57.9,
           "meanTempC": 24.7,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 23.4
+          "eligibleHoursPerDay": 23.4,
+          "meanPeakSunHours": 4.86
         },
         {
           "month": 12,
-          "avgDailyLiters": 59.1,
-          "avgLitersPerKwh": 3.26,
+          "avgDailyLiters": 56.9,
+          "avgLitersPerKwh": 3.24,
           "meanRhPct": 62.0,
           "meanTempC": 20.9,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 4.11
         }
       ]
     },
@@ -1388,119 +1642,142 @@
       "lat": 24.05,
       "lon": 53.7667,
       "elevationM": 5.0,
-      "annualAvgDailyLiters": 112.8,
-      "annualTotalLitersGenM1": 41170,
-      "annualAvgLitersPerKwh": 3.93,
+      "annualAvgDailyLiters": 111.9,
+      "annualTotalLitersGenM1": 40862,
+      "annualAvgLitersPerKwh": 3.94,
       "annualMeanRhPct": 55.8,
+      "daytimeMeanRhPct": 38.6,
+      "nighttimeMeanRhPct": 68.2,
+      "meanPeakSunHours": 6.0,
       "annualEligibleHoursPerDay": 22.4,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 27753,
+        "nadaForecastAnnualLiters": 27446,
+        "naiveDaytimeAnnualLiters": 24548,
+        "oracleCapturePct": 98.9,
+        "gainVsNaiveEqualEnergyPct": 11.8
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 55.6,
-          "avgLitersPerKwh": 3.4,
+          "avgDailyLiters": 52.9,
+          "avgLitersPerKwh": 3.37,
           "meanRhPct": 66.4,
           "meanTempC": 19.0,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 22.2
+          "eligibleHoursPerDay": 22.2,
+          "meanPeakSunHours": 4.48
         },
         {
           "month": 2,
-          "avgDailyLiters": 67.5,
-          "avgLitersPerKwh": 3.55,
+          "avgDailyLiters": 65.6,
+          "avgLitersPerKwh": 3.54,
           "meanRhPct": 66.1,
           "meanTempC": 20.7,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 22.9
+          "eligibleHoursPerDay": 22.9,
+          "meanPeakSunHours": 4.92
         },
         {
           "month": 3,
-          "avgDailyLiters": 65.0,
+          "avgDailyLiters": 64.3,
           "avgLitersPerKwh": 3.39,
           "meanRhPct": 56.4,
           "meanTempC": 23.4,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 21.6
+          "eligibleHoursPerDay": 21.6,
+          "meanPeakSunHours": 6.06
         },
         {
           "month": 4,
-          "avgDailyLiters": 65.6,
-          "avgLitersPerKwh": 3.3,
+          "avgDailyLiters": 65.3,
+          "avgLitersPerKwh": 3.32,
           "meanRhPct": 41.0,
           "meanTempC": 29.5,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 18.3
+          "eligibleHoursPerDay": 18.3,
+          "meanPeakSunHours": 7.02
         },
         {
           "month": 5,
-          "avgDailyLiters": 107.9,
-          "avgLitersPerKwh": 3.67,
+          "avgDailyLiters": 107.2,
+          "avgLitersPerKwh": 3.69,
           "meanRhPct": 46.0,
           "meanTempC": 32.3,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 21.6
+          "eligibleHoursPerDay": 21.6,
+          "meanPeakSunHours": 7.5
         },
         {
           "month": 6,
-          "avgDailyLiters": 145.4,
-          "avgLitersPerKwh": 4.07,
+          "avgDailyLiters": 144.9,
+          "avgLitersPerKwh": 4.08,
           "meanRhPct": 52.7,
           "meanTempC": 32.9,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 7.48
         },
         {
           "month": 7,
-          "avgDailyLiters": 174.4,
-          "avgLitersPerKwh": 4.28,
+          "avgDailyLiters": 173.9,
+          "avgLitersPerKwh": 4.29,
           "meanRhPct": 53.1,
           "meanTempC": 34.9,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 23.3
+          "eligibleHoursPerDay": 23.3,
+          "meanPeakSunHours": 6.95
         },
         {
           "month": 8,
-          "avgDailyLiters": 160.7,
-          "avgLitersPerKwh": 4.14,
+          "avgDailyLiters": 159.1,
+          "avgLitersPerKwh": 4.16,
           "meanRhPct": 47.1,
           "meanTempC": 36.9,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 21.9
+          "eligibleHoursPerDay": 21.9,
+          "meanPeakSunHours": 6.6
         },
         {
           "month": 9,
-          "avgDailyLiters": 191.2,
-          "avgLitersPerKwh": 4.47,
+          "avgDailyLiters": 190.7,
+          "avgLitersPerKwh": 4.48,
           "meanRhPct": 59.6,
           "meanTempC": 34.1,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 23.8
+          "eligibleHoursPerDay": 23.8,
+          "meanPeakSunHours": 6.41
         },
         {
           "month": 10,
-          "avgDailyLiters": 151.1,
-          "avgLitersPerKwh": 4.25,
+          "avgDailyLiters": 150.9,
+          "avgLitersPerKwh": 4.26,
           "meanRhPct": 61.5,
           "meanTempC": 30.3,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 23.7
+          "eligibleHoursPerDay": 23.7,
+          "meanPeakSunHours": 5.62
         },
         {
           "month": 11,
-          "avgDailyLiters": 96.2,
-          "avgLitersPerKwh": 3.68,
+          "avgDailyLiters": 96.1,
+          "avgLitersPerKwh": 3.69,
           "meanRhPct": 58.6,
           "meanTempC": 25.9,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 23.8
+          "eligibleHoursPerDay": 23.8,
+          "meanPeakSunHours": 4.8
         },
         {
           "month": 12,
-          "avgDailyLiters": 70.2,
-          "avgLitersPerKwh": 3.44,
+          "avgDailyLiters": 69.5,
+          "avgLitersPerKwh": 3.43,
           "meanRhPct": 61.8,
           "meanTempC": 22.0,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 4.08
         }
       ]
     },
@@ -1513,92 +1790,112 @@
       "lat": 23.969,
       "lon": 52.236,
       "elevationM": 4.0,
-      "annualAvgDailyLiters": 105.9,
-      "annualTotalLitersGenM1": 38653,
-      "annualAvgLitersPerKwh": 3.83,
+      "annualAvgDailyLiters": 104.9,
+      "annualTotalLitersGenM1": 38277,
+      "annualAvgLitersPerKwh": 3.84,
       "annualMeanRhPct": 54.7,
+      "daytimeMeanRhPct": 40.9,
+      "nighttimeMeanRhPct": 64.6,
+      "meanPeakSunHours": 5.9,
       "annualEligibleHoursPerDay": 22.3,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 26032,
+        "nadaForecastAnnualLiters": 25707,
+        "naiveDaytimeAnnualLiters": 23562,
+        "oracleCapturePct": 98.8,
+        "gainVsNaiveEqualEnergyPct": 9.1
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 49.5,
-          "avgLitersPerKwh": 3.28,
+          "avgDailyLiters": 45.8,
+          "avgLitersPerKwh": 3.23,
           "meanRhPct": 66.7,
           "meanTempC": 18.2,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 21.9
+          "eligibleHoursPerDay": 21.9,
+          "meanPeakSunHours": 4.37
         },
         {
           "month": 2,
-          "avgDailyLiters": 61.0,
-          "avgLitersPerKwh": 3.58,
+          "avgDailyLiters": 58.8,
+          "avgLitersPerKwh": 3.57,
           "meanRhPct": 67.9,
           "meanTempC": 19.4,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 21.5
+          "eligibleHoursPerDay": 21.5,
+          "meanPeakSunHours": 4.87
         },
         {
           "month": 3,
-          "avgDailyLiters": 58.1,
-          "avgLitersPerKwh": 3.21,
+          "avgDailyLiters": 56.8,
+          "avgLitersPerKwh": 3.2,
           "meanRhPct": 55.4,
           "meanTempC": 22.8,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 21.8
+          "eligibleHoursPerDay": 21.8,
+          "meanPeakSunHours": 5.92
         },
         {
           "month": 4,
-          "avgDailyLiters": 59.0,
-          "avgLitersPerKwh": 2.93,
+          "avgDailyLiters": 58.4,
+          "avgLitersPerKwh": 2.96,
           "meanRhPct": 38.6,
           "meanTempC": 29.2,
           "peakNightRhPct": 72,
-          "eligibleHoursPerDay": 19.8
+          "eligibleHoursPerDay": 19.8,
+          "meanPeakSunHours": 6.83
         },
         {
           "month": 5,
-          "avgDailyLiters": 103.3,
-          "avgLitersPerKwh": 3.54,
+          "avgDailyLiters": 102.5,
+          "avgLitersPerKwh": 3.57,
           "meanRhPct": 44.8,
           "meanTempC": 32.1,
           "peakNightRhPct": 78,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 7.31
         },
         {
           "month": 6,
-          "avgDailyLiters": 115.4,
-          "avgLitersPerKwh": 3.63,
+          "avgDailyLiters": 114.6,
+          "avgLitersPerKwh": 3.65,
           "meanRhPct": 43.8,
           "meanTempC": 33.7,
           "peakNightRhPct": 76,
-          "eligibleHoursPerDay": 22.2
+          "eligibleHoursPerDay": 22.2,
+          "meanPeakSunHours": 7.41
         },
         {
           "month": 7,
-          "avgDailyLiters": 157.7,
-          "avgLitersPerKwh": 4.14,
+          "avgDailyLiters": 157.1,
+          "avgLitersPerKwh": 4.15,
           "meanRhPct": 49.7,
           "meanTempC": 34.9,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 22.6
+          "eligibleHoursPerDay": 22.6,
+          "meanPeakSunHours": 6.96
         },
         {
           "month": 8,
-          "avgDailyLiters": 168.4,
-          "avgLitersPerKwh": 4.23,
+          "avgDailyLiters": 167.3,
+          "avgLitersPerKwh": 4.25,
           "meanRhPct": 49.4,
           "meanTempC": 36.3,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 22.3
+          "eligibleHoursPerDay": 22.3,
+          "meanPeakSunHours": 6.49
         },
         {
           "month": 9,
-          "avgDailyLiters": 189.0,
+          "avgDailyLiters": 188.8,
           "avgLitersPerKwh": 4.48,
           "meanRhPct": 59.6,
           "meanTempC": 33.7,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 23.6
+          "eligibleHoursPerDay": 23.6,
+          "meanPeakSunHours": 6.37
         },
         {
           "month": 10,
@@ -1607,25 +1904,28 @@
           "meanRhPct": 61.6,
           "meanTempC": 29.6,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 23.9
+          "eligibleHoursPerDay": 23.9,
+          "meanPeakSunHours": 5.57
         },
         {
           "month": 11,
-          "avgDailyLiters": 93.0,
-          "avgLitersPerKwh": 3.65,
+          "avgDailyLiters": 92.9,
+          "avgLitersPerKwh": 3.66,
           "meanRhPct": 57.3,
           "meanTempC": 25.6,
           "peakNightRhPct": 77,
-          "eligibleHoursPerDay": 23.5
+          "eligibleHoursPerDay": 23.5,
+          "meanPeakSunHours": 4.67
         },
         {
           "month": 12,
-          "avgDailyLiters": 67.7,
-          "avgLitersPerKwh": 3.45,
+          "avgDailyLiters": 66.8,
+          "avgLitersPerKwh": 3.44,
           "meanRhPct": 63.0,
           "meanTempC": 21.5,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 22.3
+          "eligibleHoursPerDay": 22.3,
+          "meanPeakSunHours": 4.0
         }
       ]
     },
@@ -1638,119 +1938,142 @@
       "lat": 24.162,
       "lon": 52.573,
       "elevationM": 5.0,
-      "annualAvgDailyLiters": 113.4,
-      "annualTotalLitersGenM1": 41392,
-      "annualAvgLitersPerKwh": 3.89,
+      "annualAvgDailyLiters": 112.5,
+      "annualTotalLitersGenM1": 41075,
+      "annualAvgLitersPerKwh": 3.9,
       "annualMeanRhPct": 55.6,
+      "daytimeMeanRhPct": 39.9,
+      "nighttimeMeanRhPct": 67.4,
+      "meanPeakSunHours": 5.91,
       "annualEligibleHoursPerDay": 22.9,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 27489,
+        "nadaForecastAnnualLiters": 27156,
+        "naiveDaytimeAnnualLiters": 24259,
+        "oracleCapturePct": 98.8,
+        "gainVsNaiveEqualEnergyPct": 11.9
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 52.5,
-          "avgLitersPerKwh": 3.22,
+          "avgDailyLiters": 50.2,
+          "avgLitersPerKwh": 3.19,
           "meanRhPct": 64.6,
           "meanTempC": 18.9,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 4.41
         },
         {
           "month": 2,
-          "avgDailyLiters": 64.1,
-          "avgLitersPerKwh": 3.55,
+          "avgDailyLiters": 62.1,
+          "avgLitersPerKwh": 3.54,
           "meanRhPct": 67.1,
           "meanTempC": 19.9,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 22.5
+          "eligibleHoursPerDay": 22.5,
+          "meanPeakSunHours": 4.88
         },
         {
           "month": 3,
-          "avgDailyLiters": 63.9,
+          "avgDailyLiters": 62.8,
           "avgLitersPerKwh": 3.28,
           "meanRhPct": 56.9,
           "meanTempC": 23.0,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 22.6
+          "eligibleHoursPerDay": 22.6,
+          "meanPeakSunHours": 5.97
         },
         {
           "month": 4,
-          "avgDailyLiters": 67.4,
-          "avgLitersPerKwh": 3.14,
+          "avgDailyLiters": 67.0,
+          "avgLitersPerKwh": 3.17,
           "meanRhPct": 41.6,
           "meanTempC": 29.2,
           "peakNightRhPct": 77,
-          "eligibleHoursPerDay": 20.1
+          "eligibleHoursPerDay": 20.1,
+          "meanPeakSunHours": 6.81
         },
         {
           "month": 5,
-          "avgDailyLiters": 106.0,
-          "avgLitersPerKwh": 3.58,
+          "avgDailyLiters": 105.1,
+          "avgLitersPerKwh": 3.6,
           "meanRhPct": 45.4,
           "meanTempC": 32.4,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 7.32
         },
         {
           "month": 6,
-          "avgDailyLiters": 134.0,
-          "avgLitersPerKwh": 3.85,
+          "avgDailyLiters": 133.3,
+          "avgLitersPerKwh": 3.87,
           "meanRhPct": 48.5,
           "meanTempC": 33.6,
           "peakNightRhPct": 83,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 7.41
         },
         {
           "month": 7,
-          "avgDailyLiters": 174.0,
-          "avgLitersPerKwh": 4.26,
+          "avgDailyLiters": 173.4,
+          "avgLitersPerKwh": 4.27,
           "meanRhPct": 53.1,
           "meanTempC": 35.0,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 23.4
+          "eligibleHoursPerDay": 23.4,
+          "meanPeakSunHours": 6.92
         },
         {
           "month": 8,
-          "avgDailyLiters": 183.0,
-          "avgLitersPerKwh": 4.38,
+          "avgDailyLiters": 182.1,
+          "avgLitersPerKwh": 4.39,
           "meanRhPct": 52.7,
           "meanTempC": 36.3,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 22.5
+          "eligibleHoursPerDay": 22.5,
+          "meanPeakSunHours": 6.56
         },
         {
           "month": 9,
-          "avgDailyLiters": 197.8,
+          "avgDailyLiters": 197.7,
           "avgLitersPerKwh": 4.52,
           "meanRhPct": 60.6,
           "meanTempC": 34.0,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 6.37
         },
         {
           "month": 10,
-          "avgDailyLiters": 148.1,
+          "avgDailyLiters": 148.0,
           "avgLitersPerKwh": 4.2,
           "meanRhPct": 60.7,
           "meanTempC": 30.2,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 23.9
+          "eligibleHoursPerDay": 23.9,
+          "meanPeakSunHours": 5.6
         },
         {
           "month": 11,
-          "avgDailyLiters": 94.2,
-          "avgLitersPerKwh": 3.58,
+          "avgDailyLiters": 94.1,
+          "avgLitersPerKwh": 3.59,
           "meanRhPct": 55.5,
           "meanTempC": 26.4,
           "peakNightRhPct": 75,
-          "eligibleHoursPerDay": 23.9
+          "eligibleHoursPerDay": 23.9,
+          "meanPeakSunHours": 4.66
         },
         {
           "month": 12,
-          "avgDailyLiters": 72.3,
+          "avgDailyLiters": 71.2,
           "avgLitersPerKwh": 3.44,
           "meanRhPct": 61.6,
           "meanTempC": 22.2,
           "peakNightRhPct": 85,
-          "eligibleHoursPerDay": 23.7
+          "eligibleHoursPerDay": 23.7,
+          "meanPeakSunHours": 3.98
         }
       ]
     },
@@ -1763,119 +2086,142 @@
       "lat": 23.95,
       "lon": 52.533,
       "elevationM": 28.0,
-      "annualAvgDailyLiters": 88.6,
-      "annualTotalLitersGenM1": 32323,
-      "annualAvgLitersPerKwh": 3.68,
+      "annualAvgDailyLiters": 87.1,
+      "annualTotalLitersGenM1": 31795,
+      "annualAvgLitersPerKwh": 3.7,
       "annualMeanRhPct": 52.4,
+      "daytimeMeanRhPct": 33.2,
+      "nighttimeMeanRhPct": 67.4,
+      "meanPeakSunHours": 5.99,
       "annualEligibleHoursPerDay": 20.3,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 23652,
+        "nadaForecastAnnualLiters": 23422,
+        "naiveDaytimeAnnualLiters": 20970,
+        "oracleCapturePct": 99.0,
+        "gainVsNaiveEqualEnergyPct": 11.7
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 37.5,
-          "avgLitersPerKwh": 3.13,
+          "avgDailyLiters": 33.1,
+          "avgLitersPerKwh": 3.04,
           "meanRhPct": 67.4,
           "meanTempC": 17.5,
           "peakNightRhPct": 96,
-          "eligibleHoursPerDay": 18.0
+          "eligibleHoursPerDay": 18.0,
+          "meanPeakSunHours": 4.44
         },
         {
           "month": 2,
-          "avgDailyLiters": 51.0,
-          "avgLitersPerKwh": 3.4,
+          "avgDailyLiters": 48.5,
+          "avgLitersPerKwh": 3.37,
           "meanRhPct": 66.8,
           "meanTempC": 19.3,
           "peakNightRhPct": 97,
-          "eligibleHoursPerDay": 19.0
+          "eligibleHoursPerDay": 19.0,
+          "meanPeakSunHours": 4.94
         },
         {
           "month": 3,
-          "avgDailyLiters": 47.7,
-          "avgLitersPerKwh": 3.01,
+          "avgDailyLiters": 46.2,
+          "avgLitersPerKwh": 2.99,
           "meanRhPct": 53.2,
           "meanTempC": 22.8,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 19.9
+          "eligibleHoursPerDay": 19.9,
+          "meanPeakSunHours": 6.05
         },
         {
           "month": 4,
-          "avgDailyLiters": 41.9,
-          "avgLitersPerKwh": 2.71,
+          "avgDailyLiters": 41.4,
+          "avgLitersPerKwh": 2.75,
           "meanRhPct": 33.7,
           "meanTempC": 29.8,
           "peakNightRhPct": 72,
-          "eligibleHoursPerDay": 16.5
+          "eligibleHoursPerDay": 16.5,
+          "meanPeakSunHours": 6.98
         },
         {
           "month": 5,
-          "avgDailyLiters": 70.2,
-          "avgLitersPerKwh": 3.23,
+          "avgDailyLiters": 69.1,
+          "avgLitersPerKwh": 3.26,
           "meanRhPct": 37.4,
           "meanTempC": 32.9,
           "peakNightRhPct": 76,
-          "eligibleHoursPerDay": 18.2
+          "eligibleHoursPerDay": 18.2,
+          "meanPeakSunHours": 7.46
         },
         {
           "month": 6,
-          "avgDailyLiters": 87.9,
-          "avgLitersPerKwh": 3.44,
+          "avgDailyLiters": 86.6,
+          "avgLitersPerKwh": 3.47,
           "meanRhPct": 39.3,
           "meanTempC": 33.9,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 19.2
+          "eligibleHoursPerDay": 19.2,
+          "meanPeakSunHours": 7.55
         },
         {
           "month": 7,
-          "avgDailyLiters": 129.9,
-          "avgLitersPerKwh": 3.9,
+          "avgDailyLiters": 128.6,
+          "avgLitersPerKwh": 3.92,
           "meanRhPct": 44.3,
           "meanTempC": 35.5,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 21.0
+          "eligibleHoursPerDay": 21.0,
+          "meanPeakSunHours": 7.06
         },
         {
           "month": 8,
-          "avgDailyLiters": 141.5,
-          "avgLitersPerKwh": 4.06,
+          "avgDailyLiters": 139.9,
+          "avgLitersPerKwh": 4.08,
           "meanRhPct": 45.2,
           "meanTempC": 36.8,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 20.5
+          "eligibleHoursPerDay": 20.5,
+          "meanPeakSunHours": 6.61
         },
         {
           "month": 9,
-          "avgDailyLiters": 170.3,
-          "avgLitersPerKwh": 4.34,
+          "avgDailyLiters": 169.5,
+          "avgLitersPerKwh": 4.36,
           "meanRhPct": 57.8,
           "meanTempC": 33.6,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 23.0
+          "eligibleHoursPerDay": 23.0,
+          "meanPeakSunHours": 6.43
         },
         {
           "month": 10,
-          "avgDailyLiters": 132.4,
-          "avgLitersPerKwh": 4.11,
+          "avgDailyLiters": 132.0,
+          "avgLitersPerKwh": 4.12,
           "meanRhPct": 61.5,
           "meanTempC": 29.2,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 23.4
+          "eligibleHoursPerDay": 23.4,
+          "meanPeakSunHours": 5.6
         },
         {
           "month": 11,
-          "avgDailyLiters": 87.0,
-          "avgLitersPerKwh": 3.63,
+          "avgDailyLiters": 86.8,
+          "avgLitersPerKwh": 3.64,
           "meanRhPct": 58.9,
           "meanTempC": 24.8,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 23.2
+          "eligibleHoursPerDay": 23.2,
+          "meanPeakSunHours": 4.72
         },
         {
           "month": 12,
-          "avgDailyLiters": 62.8,
-          "avgLitersPerKwh": 3.37,
+          "avgDailyLiters": 60.9,
+          "avgLitersPerKwh": 3.35,
           "meanRhPct": 63.6,
           "meanTempC": 20.9,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 22.2
+          "eligibleHoursPerDay": 22.2,
+          "meanPeakSunHours": 4.01
         }
       ]
     },
@@ -1888,119 +2234,142 @@
       "lat": 22.905,
       "lon": 54.324,
       "elevationM": 101.0,
-      "annualAvgDailyLiters": 47.6,
-      "annualTotalLitersGenM1": 17389,
-      "annualAvgLitersPerKwh": 2.89,
+      "annualAvgDailyLiters": 46.1,
+      "annualTotalLitersGenM1": 16824,
+      "annualAvgLitersPerKwh": 2.91,
       "annualMeanRhPct": 38.1,
+      "daytimeMeanRhPct": 25.7,
+      "nighttimeMeanRhPct": 49.9,
+      "meanPeakSunHours": 6.11,
       "annualEligibleHoursPerDay": 16.5,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 15350,
+        "nadaForecastAnnualLiters": 15222,
+        "naiveDaytimeAnnualLiters": 14442,
+        "oracleCapturePct": 99.2,
+        "gainVsNaiveEqualEnergyPct": 5.4
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 22.8,
-          "avgLitersPerKwh": 2.36,
+          "avgDailyLiters": 20.4,
+          "avgLitersPerKwh": 2.25,
           "meanRhPct": 59.4,
           "meanTempC": 18.0,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 15.8
+          "eligibleHoursPerDay": 15.8,
+          "meanPeakSunHours": 4.72
         },
         {
           "month": 2,
-          "avgDailyLiters": 38.8,
-          "avgLitersPerKwh": 2.69,
+          "avgDailyLiters": 37.3,
+          "avgLitersPerKwh": 2.67,
           "meanRhPct": 52.8,
           "meanTempC": 21.4,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 5.31
         },
         {
           "month": 3,
-          "avgDailyLiters": 27.3,
+          "avgDailyLiters": 26.2,
           "avgLitersPerKwh": 2.27,
           "meanRhPct": 39.3,
           "meanTempC": 24.7,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 17.1
+          "eligibleHoursPerDay": 17.1,
+          "meanPeakSunHours": 6.32
         },
         {
           "month": 4,
-          "avgDailyLiters": 13.2,
-          "avgLitersPerKwh": 1.92,
+          "avgDailyLiters": 12.8,
+          "avgLitersPerKwh": 1.95,
           "meanRhPct": 21.2,
           "meanTempC": 31.5,
           "peakNightRhPct": 49,
-          "eligibleHoursPerDay": 9.1
+          "eligibleHoursPerDay": 9.1,
+          "meanPeakSunHours": 7.17
         },
         {
           "month": 5,
-          "avgDailyLiters": 25.1,
-          "avgLitersPerKwh": 2.25,
+          "avgDailyLiters": 24.1,
+          "avgLitersPerKwh": 2.3,
           "meanRhPct": 22.1,
           "meanTempC": 35.1,
           "peakNightRhPct": 49,
-          "eligibleHoursPerDay": 11.5
+          "eligibleHoursPerDay": 11.5,
+          "meanPeakSunHours": 7.54
         },
         {
           "month": 6,
-          "avgDailyLiters": 43.6,
-          "avgLitersPerKwh": 2.91,
+          "avgDailyLiters": 42.5,
+          "avgLitersPerKwh": 2.94,
           "meanRhPct": 26.2,
           "meanTempC": 36.0,
           "peakNightRhPct": 63,
-          "eligibleHoursPerDay": 12.7
+          "eligibleHoursPerDay": 12.7,
+          "meanPeakSunHours": 7.34
         },
         {
           "month": 7,
-          "avgDailyLiters": 52.8,
-          "avgLitersPerKwh": 3.0,
+          "avgDailyLiters": 51.4,
+          "avgLitersPerKwh": 3.03,
           "meanRhPct": 25.0,
           "meanTempC": 38.4,
           "peakNightRhPct": 51,
-          "eligibleHoursPerDay": 13.4
+          "eligibleHoursPerDay": 13.4,
+          "meanPeakSunHours": 6.88
         },
         {
           "month": 8,
-          "avgDailyLiters": 70.2,
-          "avgLitersPerKwh": 2.97,
+          "avgDailyLiters": 67.0,
+          "avgLitersPerKwh": 2.99,
           "meanRhPct": 26.9,
           "meanTempC": 38.7,
           "peakNightRhPct": 49,
-          "eligibleHoursPerDay": 16.9
+          "eligibleHoursPerDay": 16.9,
+          "meanPeakSunHours": 6.48
         },
         {
           "month": 9,
-          "avgDailyLiters": 95.8,
-          "avgLitersPerKwh": 3.5,
+          "avgDailyLiters": 94.2,
+          "avgLitersPerKwh": 3.54,
           "meanRhPct": 37.4,
           "meanTempC": 35.6,
           "peakNightRhPct": 67,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 6.45
         },
         {
           "month": 10,
-          "avgDailyLiters": 77.6,
-          "avgLitersPerKwh": 3.2,
+          "avgDailyLiters": 76.1,
+          "avgLitersPerKwh": 3.25,
           "meanRhPct": 41.8,
           "meanTempC": 31.0,
           "peakNightRhPct": 83,
-          "eligibleHoursPerDay": 20.7
+          "eligibleHoursPerDay": 20.7,
+          "meanPeakSunHours": 5.79
         },
         {
           "month": 11,
-          "avgDailyLiters": 55.0,
-          "avgLitersPerKwh": 2.86,
+          "avgDailyLiters": 54.2,
+          "avgLitersPerKwh": 2.89,
           "meanRhPct": 47.6,
           "meanTempC": 25.1,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 22.1
+          "eligibleHoursPerDay": 22.1,
+          "meanPeakSunHours": 4.99
         },
         {
           "month": 12,
-          "avgDailyLiters": 49.0,
-          "avgLitersPerKwh": 2.97,
+          "avgDailyLiters": 46.8,
+          "avgLitersPerKwh": 2.93,
           "meanRhPct": 58.4,
           "meanTempC": 20.8,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 21.1
+          "eligibleHoursPerDay": 21.1,
+          "meanPeakSunHours": 4.3
         }
       ]
     },
@@ -2013,119 +2382,142 @@
       "lat": 23.595,
       "lon": 53.368,
       "elevationM": 140.0,
-      "annualAvgDailyLiters": 70.1,
-      "annualTotalLitersGenM1": 25579,
-      "annualAvgLitersPerKwh": 3.45,
+      "annualAvgDailyLiters": 68.5,
+      "annualTotalLitersGenM1": 25012,
+      "annualAvgLitersPerKwh": 3.47,
       "annualMeanRhPct": 47.8,
+      "daytimeMeanRhPct": 28.1,
+      "nighttimeMeanRhPct": 64.1,
+      "meanPeakSunHours": 6.06,
       "annualEligibleHoursPerDay": 18.4,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 20534,
+        "nadaForecastAnnualLiters": 20391,
+        "naiveDaytimeAnnualLiters": 18554,
+        "oracleCapturePct": 99.3,
+        "gainVsNaiveEqualEnergyPct": 9.9
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 27.1,
-          "avgLitersPerKwh": 2.9,
+          "avgDailyLiters": 23.9,
+          "avgLitersPerKwh": 2.78,
           "meanRhPct": 67.2,
           "meanTempC": 16.9,
           "peakNightRhPct": 96,
-          "eligibleHoursPerDay": 14.2
+          "eligibleHoursPerDay": 14.2,
+          "meanPeakSunHours": 4.56
         },
         {
           "month": 2,
-          "avgDailyLiters": 44.2,
-          "avgLitersPerKwh": 3.13,
+          "avgDailyLiters": 41.8,
+          "avgLitersPerKwh": 3.1,
           "meanRhPct": 63.6,
           "meanTempC": 19.6,
           "peakNightRhPct": 97,
-          "eligibleHoursPerDay": 18.2
+          "eligibleHoursPerDay": 18.2,
+          "meanPeakSunHours": 5.12
         },
         {
           "month": 3,
-          "avgDailyLiters": 38.3,
-          "avgLitersPerKwh": 2.73,
+          "avgDailyLiters": 36.5,
+          "avgLitersPerKwh": 2.71,
           "meanRhPct": 48.3,
           "meanTempC": 23.0,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 18.5
+          "eligibleHoursPerDay": 18.5,
+          "meanPeakSunHours": 6.14
         },
         {
           "month": 4,
-          "avgDailyLiters": 28.7,
-          "avgLitersPerKwh": 2.49,
+          "avgDailyLiters": 28.3,
+          "avgLitersPerKwh": 2.51,
           "meanRhPct": 28.9,
           "meanTempC": 30.1,
           "peakNightRhPct": 67,
-          "eligibleHoursPerDay": 13.6
+          "eligibleHoursPerDay": 13.6,
+          "meanPeakSunHours": 7.1
         },
         {
           "month": 5,
-          "avgDailyLiters": 43.6,
-          "avgLitersPerKwh": 2.71,
+          "avgDailyLiters": 42.8,
+          "avgLitersPerKwh": 2.73,
           "meanRhPct": 29.4,
           "meanTempC": 33.4,
           "peakNightRhPct": 62,
-          "eligibleHoursPerDay": 15.4
+          "eligibleHoursPerDay": 15.4,
+          "meanPeakSunHours": 7.55
         },
         {
           "month": 6,
-          "avgDailyLiters": 65.1,
-          "avgLitersPerKwh": 3.25,
+          "avgDailyLiters": 64.1,
+          "avgLitersPerKwh": 3.28,
           "meanRhPct": 34.4,
           "meanTempC": 34.0,
           "peakNightRhPct": 77,
-          "eligibleHoursPerDay": 16.4
+          "eligibleHoursPerDay": 16.4,
+          "meanPeakSunHours": 7.5
         },
         {
           "month": 7,
-          "avgDailyLiters": 99.7,
-          "avgLitersPerKwh": 3.74,
+          "avgDailyLiters": 98.2,
+          "avgLitersPerKwh": 3.77,
           "meanRhPct": 37.7,
           "meanTempC": 36.2,
           "peakNightRhPct": 81,
-          "eligibleHoursPerDay": 17.8
+          "eligibleHoursPerDay": 17.8,
+          "meanPeakSunHours": 6.97
         },
         {
           "month": 8,
-          "avgDailyLiters": 108.8,
-          "avgLitersPerKwh": 3.71,
+          "avgDailyLiters": 106.5,
+          "avgLitersPerKwh": 3.75,
           "meanRhPct": 37.5,
           "meanTempC": 37.4,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 18.7
+          "eligibleHoursPerDay": 18.7,
+          "meanPeakSunHours": 6.55
         },
         {
           "month": 9,
-          "avgDailyLiters": 140.3,
-          "avgLitersPerKwh": 4.17,
+          "avgDailyLiters": 139.1,
+          "avgLitersPerKwh": 4.2,
           "meanRhPct": 51.6,
           "meanTempC": 34.0,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 20.9
+          "eligibleHoursPerDay": 20.9,
+          "meanPeakSunHours": 6.46
         },
         {
           "month": 10,
-          "avgDailyLiters": 116.6,
-          "avgLitersPerKwh": 3.97,
+          "avgDailyLiters": 115.8,
+          "avgLitersPerKwh": 4.0,
           "meanRhPct": 57.7,
           "meanTempC": 29.3,
           "peakNightRhPct": 96,
-          "eligibleHoursPerDay": 22.2
+          "eligibleHoursPerDay": 22.2,
+          "meanPeakSunHours": 5.68
         },
         {
           "month": 11,
-          "avgDailyLiters": 74.0,
-          "avgLitersPerKwh": 3.34,
+          "avgDailyLiters": 73.4,
+          "avgLitersPerKwh": 3.37,
           "meanRhPct": 56.6,
           "meanTempC": 24.4,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 23.4
+          "eligibleHoursPerDay": 23.4,
+          "meanPeakSunHours": 4.89
         },
         {
           "month": 12,
-          "avgDailyLiters": 52.9,
-          "avgLitersPerKwh": 3.15,
+          "avgDailyLiters": 50.4,
+          "avgLitersPerKwh": 3.11,
           "meanRhPct": 61.6,
           "meanTempC": 20.5,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 21.2
+          "eligibleHoursPerDay": 21.2,
+          "meanPeakSunHours": 4.19
         }
       ]
     },
@@ -2138,119 +2530,142 @@
       "lat": 22.86,
       "lon": 53.92,
       "elevationM": 138.0,
-      "annualAvgDailyLiters": 47.2,
-      "annualTotalLitersGenM1": 17233,
-      "annualAvgLitersPerKwh": 2.93,
+      "annualAvgDailyLiters": 45.7,
+      "annualTotalLitersGenM1": 16677,
+      "annualAvgLitersPerKwh": 2.95,
       "annualMeanRhPct": 38.7,
+      "daytimeMeanRhPct": 25.7,
+      "nighttimeMeanRhPct": 51.0,
+      "meanPeakSunHours": 6.12,
       "annualEligibleHoursPerDay": 16.2,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 15237,
+        "nadaForecastAnnualLiters": 15144,
+        "naiveDaytimeAnnualLiters": 14314,
+        "oracleCapturePct": 99.4,
+        "gainVsNaiveEqualEnergyPct": 5.8
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 21.0,
-          "avgLitersPerKwh": 2.34,
+          "avgDailyLiters": 18.6,
+          "avgLitersPerKwh": 2.23,
           "meanRhPct": 61.0,
           "meanTempC": 17.5,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 14.7
+          "eligibleHoursPerDay": 14.7,
+          "meanPeakSunHours": 4.7
         },
         {
           "month": 2,
-          "avgDailyLiters": 39.3,
-          "avgLitersPerKwh": 2.75,
+          "avgDailyLiters": 37.6,
+          "avgLitersPerKwh": 2.73,
           "meanRhPct": 54.9,
           "meanTempC": 21.0,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 19.1
+          "eligibleHoursPerDay": 19.1,
+          "meanPeakSunHours": 5.3
         },
         {
           "month": 3,
-          "avgDailyLiters": 26.3,
+          "avgDailyLiters": 25.2,
           "avgLitersPerKwh": 2.27,
           "meanRhPct": 39.3,
           "meanTempC": 24.5,
           "peakNightRhPct": 84,
-          "eligibleHoursPerDay": 16.5
+          "eligibleHoursPerDay": 16.5,
+          "meanPeakSunHours": 6.29
         },
         {
           "month": 4,
-          "avgDailyLiters": 12.4,
-          "avgLitersPerKwh": 1.89,
+          "avgDailyLiters": 12.1,
+          "avgLitersPerKwh": 1.91,
           "meanRhPct": 21.1,
           "meanTempC": 31.4,
           "peakNightRhPct": 50,
-          "eligibleHoursPerDay": 8.8
+          "eligibleHoursPerDay": 8.8,
+          "meanPeakSunHours": 7.17
         },
         {
           "month": 5,
-          "avgDailyLiters": 21.7,
-          "avgLitersPerKwh": 2.09,
+          "avgDailyLiters": 20.7,
+          "avgLitersPerKwh": 2.14,
           "meanRhPct": 21.3,
           "meanTempC": 34.9,
           "peakNightRhPct": 46,
-          "eligibleHoursPerDay": 11.2
+          "eligibleHoursPerDay": 11.2,
+          "meanPeakSunHours": 7.55
         },
         {
           "month": 6,
-          "avgDailyLiters": 40.2,
-          "avgLitersPerKwh": 2.83,
+          "avgDailyLiters": 39.2,
+          "avgLitersPerKwh": 2.87,
           "meanRhPct": 25.8,
           "meanTempC": 35.7,
           "peakNightRhPct": 63,
-          "eligibleHoursPerDay": 12.5
+          "eligibleHoursPerDay": 12.5,
+          "meanPeakSunHours": 7.4
         },
         {
           "month": 7,
-          "avgDailyLiters": 55.7,
-          "avgLitersPerKwh": 3.1,
+          "avgDailyLiters": 54.4,
+          "avgLitersPerKwh": 3.13,
           "meanRhPct": 25.8,
           "meanTempC": 38.1,
           "peakNightRhPct": 55,
-          "eligibleHoursPerDay": 13.5
+          "eligibleHoursPerDay": 13.5,
+          "meanPeakSunHours": 6.91
         },
         {
           "month": 8,
-          "avgDailyLiters": 71.0,
-          "avgLitersPerKwh": 3.03,
+          "avgDailyLiters": 67.9,
+          "avgLitersPerKwh": 3.05,
           "meanRhPct": 27.3,
           "meanTempC": 38.7,
           "peakNightRhPct": 49,
-          "eligibleHoursPerDay": 16.7
+          "eligibleHoursPerDay": 16.7,
+          "meanPeakSunHours": 6.48
         },
         {
           "month": 9,
-          "avgDailyLiters": 95.3,
-          "avgLitersPerKwh": 3.56,
+          "avgDailyLiters": 93.7,
+          "avgLitersPerKwh": 3.6,
           "meanRhPct": 37.9,
           "meanTempC": 35.4,
           "peakNightRhPct": 75,
-          "eligibleHoursPerDay": 18.7
+          "eligibleHoursPerDay": 18.7,
+          "meanPeakSunHours": 6.45
         },
         {
           "month": 10,
-          "avgDailyLiters": 81.1,
-          "avgLitersPerKwh": 3.33,
+          "avgDailyLiters": 79.6,
+          "avgLitersPerKwh": 3.39,
           "meanRhPct": 43.9,
           "meanTempC": 30.7,
           "peakNightRhPct": 87,
-          "eligibleHoursPerDay": 20.5
+          "eligibleHoursPerDay": 20.5,
+          "meanPeakSunHours": 5.8
         },
         {
           "month": 11,
-          "avgDailyLiters": 55.0,
-          "avgLitersPerKwh": 2.89,
+          "avgDailyLiters": 54.0,
+          "avgLitersPerKwh": 2.92,
           "meanRhPct": 48.3,
           "meanTempC": 24.9,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 22.0
+          "eligibleHoursPerDay": 22.0,
+          "meanPeakSunHours": 5.01
         },
         {
           "month": 12,
-          "avgDailyLiters": 47.3,
-          "avgLitersPerKwh": 2.94,
+          "avgDailyLiters": 45.1,
+          "avgLitersPerKwh": 2.9,
           "meanRhPct": 58.6,
           "meanTempC": 20.6,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 20.7
+          "eligibleHoursPerDay": 20.7,
+          "meanPeakSunHours": 4.31
         }
       ]
     },
@@ -2263,101 +2678,122 @@
       "lat": 24.04,
       "lon": 52.45,
       "elevationM": 13.0,
-      "annualAvgDailyLiters": 114.3,
-      "annualTotalLitersGenM1": 41723,
-      "annualAvgLitersPerKwh": 3.9,
+      "annualAvgDailyLiters": 113.5,
+      "annualTotalLitersGenM1": 41420,
+      "annualAvgLitersPerKwh": 3.91,
       "annualMeanRhPct": 56.0,
+      "daytimeMeanRhPct": 43.2,
+      "nighttimeMeanRhPct": 65.9,
+      "meanPeakSunHours": 5.83,
       "annualEligibleHoursPerDay": 23.0,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 27196,
+        "nadaForecastAnnualLiters": 26830,
+        "naiveDaytimeAnnualLiters": 24478,
+        "oracleCapturePct": 98.7,
+        "gainVsNaiveEqualEnergyPct": 9.6
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 52.7,
-          "avgLitersPerKwh": 3.27,
+          "avgDailyLiters": 49.9,
+          "avgLitersPerKwh": 3.23,
           "meanRhPct": 65.7,
           "meanTempC": 18.7,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 22.9
+          "eligibleHoursPerDay": 22.9,
+          "meanPeakSunHours": 4.32
         },
         {
           "month": 2,
-          "avgDailyLiters": 64.2,
-          "avgLitersPerKwh": 3.58,
+          "avgDailyLiters": 62.2,
+          "avgLitersPerKwh": 3.57,
           "meanRhPct": 67.9,
           "meanTempC": 19.7,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 22.4
+          "eligibleHoursPerDay": 22.4,
+          "meanPeakSunHours": 4.78
         },
         {
           "month": 3,
-          "avgDailyLiters": 63.0,
-          "avgLitersPerKwh": 3.32,
+          "avgDailyLiters": 61.9,
+          "avgLitersPerKwh": 3.31,
           "meanRhPct": 57.2,
           "meanTempC": 22.8,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 22.2
+          "eligibleHoursPerDay": 22.2,
+          "meanPeakSunHours": 5.86
         },
         {
           "month": 4,
-          "avgDailyLiters": 66.3,
-          "avgLitersPerKwh": 3.09,
+          "avgDailyLiters": 65.9,
+          "avgLitersPerKwh": 3.11,
           "meanRhPct": 41.0,
           "meanTempC": 29.1,
           "peakNightRhPct": 73,
-          "eligibleHoursPerDay": 20.3
+          "eligibleHoursPerDay": 20.3,
+          "meanPeakSunHours": 6.73
         },
         {
           "month": 5,
-          "avgDailyLiters": 113.2,
-          "avgLitersPerKwh": 3.64,
+          "avgDailyLiters": 112.7,
+          "avgLitersPerKwh": 3.65,
           "meanRhPct": 46.6,
           "meanTempC": 32.2,
           "peakNightRhPct": 78,
-          "eligibleHoursPerDay": 22.8
+          "eligibleHoursPerDay": 22.8,
+          "meanPeakSunHours": 7.22
         },
         {
           "month": 6,
-          "avgDailyLiters": 135.2,
-          "avgLitersPerKwh": 3.8,
+          "avgDailyLiters": 134.6,
+          "avgLitersPerKwh": 3.81,
           "meanRhPct": 47.7,
           "meanTempC": 33.6,
           "peakNightRhPct": 79,
-          "eligibleHoursPerDay": 23.6
+          "eligibleHoursPerDay": 23.6,
+          "meanPeakSunHours": 7.32
         },
         {
           "month": 7,
-          "avgDailyLiters": 175.7,
-          "avgLitersPerKwh": 4.26,
+          "avgDailyLiters": 175.2,
+          "avgLitersPerKwh": 4.27,
           "meanRhPct": 53.1,
           "meanTempC": 34.9,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 23.6
+          "eligibleHoursPerDay": 23.6,
+          "meanPeakSunHours": 6.85
         },
         {
           "month": 8,
-          "avgDailyLiters": 178.2,
-          "avgLitersPerKwh": 4.3,
+          "avgDailyLiters": 177.5,
+          "avgLitersPerKwh": 4.31,
           "meanRhPct": 51.3,
           "meanTempC": 36.2,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 22.8
+          "eligibleHoursPerDay": 22.8,
+          "meanPeakSunHours": 6.45
         },
         {
           "month": 9,
-          "avgDailyLiters": 198.6,
+          "avgDailyLiters": 198.5,
           "avgLitersPerKwh": 4.53,
           "meanRhPct": 61.0,
           "meanTempC": 33.8,
           "peakNightRhPct": 90,
-          "eligibleHoursPerDay": 24.0
+          "eligibleHoursPerDay": 24.0,
+          "meanPeakSunHours": 6.29
         },
         {
           "month": 10,
-          "avgDailyLiters": 150.7,
+          "avgDailyLiters": 150.6,
           "avgLitersPerKwh": 4.25,
           "meanRhPct": 61.8,
           "meanTempC": 30.0,
           "peakNightRhPct": 88,
-          "eligibleHoursPerDay": 23.9
+          "eligibleHoursPerDay": 23.9,
+          "meanPeakSunHours": 5.52
         },
         {
           "month": 11,
@@ -2366,16 +2802,18 @@
           "meanRhPct": 57.3,
           "meanTempC": 26.1,
           "peakNightRhPct": 77,
-          "eligibleHoursPerDay": 23.8
+          "eligibleHoursPerDay": 23.8,
+          "meanPeakSunHours": 4.59
         },
         {
           "month": 12,
-          "avgDailyLiters": 73.2,
+          "avgDailyLiters": 72.1,
           "avgLitersPerKwh": 3.48,
           "meanRhPct": 62.4,
           "meanTempC": 22.1,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 23.8
+          "eligibleHoursPerDay": 23.8,
+          "meanPeakSunHours": 3.92
         }
       ]
     },
@@ -2388,119 +2826,142 @@
       "lat": 23.08,
       "lon": 53.48,
       "elevationM": 130.0,
-      "annualAvgDailyLiters": 52.4,
-      "annualTotalLitersGenM1": 19128,
-      "annualAvgLitersPerKwh": 3.12,
+      "annualAvgDailyLiters": 50.9,
+      "annualTotalLitersGenM1": 18585,
+      "annualAvgLitersPerKwh": 3.14,
       "annualMeanRhPct": 41.4,
+      "daytimeMeanRhPct": 26.1,
+      "nighttimeMeanRhPct": 55.7,
+      "meanPeakSunHours": 6.11,
       "annualEligibleHoursPerDay": 16.5,
+      "backtest": {
+        "budgetKwhPerDay": 20.0,
+        "oracleAnnualLiters": 16561,
+        "nadaForecastAnnualLiters": 16457,
+        "naiveDaytimeAnnualLiters": 15373,
+        "oracleCapturePct": 99.4,
+        "gainVsNaiveEqualEnergyPct": 7.0
+      },
       "monthly": [
         {
           "month": 1,
-          "avgDailyLiters": 21.7,
-          "avgLitersPerKwh": 2.56,
+          "avgDailyLiters": 19.2,
+          "avgLitersPerKwh": 2.45,
           "meanRhPct": 62.8,
           "meanTempC": 17.2,
           "peakNightRhPct": 95,
-          "eligibleHoursPerDay": 13.6
+          "eligibleHoursPerDay": 13.6,
+          "meanPeakSunHours": 4.66
         },
         {
           "month": 2,
-          "avgDailyLiters": 39.0,
-          "avgLitersPerKwh": 2.83,
+          "avgDailyLiters": 36.7,
+          "avgLitersPerKwh": 2.8,
           "meanRhPct": 57.7,
           "meanTempC": 20.3,
           "peakNightRhPct": 93,
-          "eligibleHoursPerDay": 18.4
+          "eligibleHoursPerDay": 18.4,
+          "meanPeakSunHours": 5.25
         },
         {
           "month": 3,
-          "avgDailyLiters": 29.8,
-          "avgLitersPerKwh": 2.37,
+          "avgDailyLiters": 28.2,
+          "avgLitersPerKwh": 2.36,
           "meanRhPct": 42.4,
           "meanTempC": 23.7,
           "peakNightRhPct": 86,
-          "eligibleHoursPerDay": 17.5
+          "eligibleHoursPerDay": 17.5,
+          "meanPeakSunHours": 6.19
         },
         {
           "month": 4,
-          "avgDailyLiters": 15.3,
-          "avgLitersPerKwh": 2.09,
+          "avgDailyLiters": 15.1,
+          "avgLitersPerKwh": 2.12,
           "meanRhPct": 22.9,
           "meanTempC": 30.9,
           "peakNightRhPct": 55,
-          "eligibleHoursPerDay": 9.7
+          "eligibleHoursPerDay": 9.7,
+          "meanPeakSunHours": 7.13
         },
         {
           "month": 5,
-          "avgDailyLiters": 25.0,
-          "avgLitersPerKwh": 2.17,
+          "avgDailyLiters": 24.2,
+          "avgLitersPerKwh": 2.2,
           "meanRhPct": 22.8,
           "meanTempC": 34.4,
           "peakNightRhPct": 48,
-          "eligibleHoursPerDay": 12.3
+          "eligibleHoursPerDay": 12.3,
+          "meanPeakSunHours": 7.55
         },
         {
           "month": 6,
-          "avgDailyLiters": 41.7,
-          "avgLitersPerKwh": 2.86,
+          "avgDailyLiters": 40.8,
+          "avgLitersPerKwh": 2.89,
           "meanRhPct": 27.0,
           "meanTempC": 35.1,
           "peakNightRhPct": 65,
-          "eligibleHoursPerDay": 13.1
+          "eligibleHoursPerDay": 13.1,
+          "meanPeakSunHours": 7.48
         },
         {
           "month": 7,
-          "avgDailyLiters": 67.1,
-          "avgLitersPerKwh": 3.38,
+          "avgDailyLiters": 65.9,
+          "avgLitersPerKwh": 3.41,
           "meanRhPct": 29.2,
           "meanTempC": 37.5,
           "peakNightRhPct": 62,
-          "eligibleHoursPerDay": 14.3
+          "eligibleHoursPerDay": 14.3,
+          "meanPeakSunHours": 6.96
         },
         {
           "month": 8,
-          "avgDailyLiters": 78.5,
-          "avgLitersPerKwh": 3.3,
+          "avgDailyLiters": 76.2,
+          "avgLitersPerKwh": 3.33,
           "meanRhPct": 30.0,
           "meanTempC": 38.4,
           "peakNightRhPct": 66,
-          "eligibleHoursPerDay": 16.4
+          "eligibleHoursPerDay": 16.4,
+          "meanPeakSunHours": 6.5
         },
         {
           "month": 9,
-          "avgDailyLiters": 108.0,
-          "avgLitersPerKwh": 3.86,
+          "avgDailyLiters": 106.8,
+          "avgLitersPerKwh": 3.88,
           "meanRhPct": 42.7,
           "meanTempC": 34.9,
           "peakNightRhPct": 84,
-          "eligibleHoursPerDay": 18.7
+          "eligibleHoursPerDay": 18.7,
+          "meanPeakSunHours": 6.48
         },
         {
           "month": 10,
-          "avgDailyLiters": 94.6,
-          "avgLitersPerKwh": 3.64,
+          "avgDailyLiters": 93.3,
+          "avgLitersPerKwh": 3.69,
           "meanRhPct": 49.8,
           "meanTempC": 30.1,
           "peakNightRhPct": 92,
-          "eligibleHoursPerDay": 21.0
+          "eligibleHoursPerDay": 21.0,
+          "meanPeakSunHours": 5.77
         },
         {
           "month": 11,
-          "avgDailyLiters": 60.6,
-          "avgLitersPerKwh": 3.05,
+          "avgDailyLiters": 59.5,
+          "avgLitersPerKwh": 3.08,
           "meanRhPct": 51.2,
           "meanTempC": 24.6,
           "peakNightRhPct": 89,
-          "eligibleHoursPerDay": 22.4
+          "eligibleHoursPerDay": 22.4,
+          "meanPeakSunHours": 4.98
         },
         {
           "month": 12,
-          "avgDailyLiters": 46.7,
-          "avgLitersPerKwh": 2.95,
+          "avgDailyLiters": 44.2,
+          "avgLitersPerKwh": 2.9,
           "meanRhPct": 59.5,
           "meanTempC": 20.4,
           "peakNightRhPct": 91,
-          "eligibleHoursPerDay": 20.5
+          "eligibleHoursPerDay": 20.5,
+          "meanPeakSunHours": 4.29
         }
       ]
     }
