@@ -524,8 +524,8 @@ export default function ForecastWorkspace({
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 {isAr
-                  ? `نفس الميزانية (AED ${solarSim.totalCapexAed.toLocaleString()}): هل نشتري ألواحاً أكبر نهاراً أم بطارية للتشغيل الليلي؟`
-                  : `Identical AED ${solarSim.totalCapexAed.toLocaleString()} budget: spend battery AED on extra midday PV vs. store energy for night dew.`}
+                  ? `نفس الميزانية لوحدة واحدة (${model.name}) — AED ${solarSim.totalCapexAed.toLocaleString()}: هل نشتري ألواحاً أكبر نهاراً أم بطارية للتشغيل الليلي؟`
+                  : `Single-unit (1× ${model.name}) equal AED ${solarSim.totalCapexAed.toLocaleString()} budget: spend battery AED on extra PV vs. night storage.`}
               </p>
             </div>
           </div>
@@ -539,7 +539,7 @@ export default function ForecastWorkspace({
               <input
                 type="range"
                 min={1}
-                max={Math.max(15, Math.round(model.ratedLitersPerDay * 0.06))}
+                max={Math.max(15, Math.round(model.ratedLitersPerDay * 0.06), Math.ceil(pvArrayKwp))}
                 step={0.5}
                 value={pvArrayKwp}
                 onChange={(e) => setPvArrayKwp(parseFloat(e.target.value))}
@@ -558,7 +558,7 @@ export default function ForecastWorkspace({
               <input
                 type="range"
                 min={2}
-                max={Math.max(40, Math.round(model.ratedLitersPerDay * 0.25))}
+                max={Math.max(40, Math.round(model.ratedLitersPerDay * 0.25), Math.ceil(batteryCapacityKwh))}
                 step={1}
                 value={batteryCapacityKwh}
                 onChange={(e) => setBatteryCapacityKwh(parseInt(e.target.value, 10))}
@@ -934,7 +934,8 @@ export default function ForecastWorkspace({
                   selectedSite.elevationM,
                   model,
                   result,
-                  dataSourceLabel
+                  dataSourceLabel,
+                  solarSim
                 )
               }
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"

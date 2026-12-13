@@ -73,6 +73,43 @@ function zoneBadgeStyle(zone: string): string {
   return "bg-stone-100 text-stone-800 border-stone-200";
 }
 
+interface LabelPlacement {
+  dxSign: -1 | 0 | 1;
+  dy: number;
+  anchor: "start" | "end" | "middle";
+}
+
+const LABEL_LAYOUT: Record<string, LabelPlacement> = {
+  "al-sila": { dxSign: 1, dy: 3.5, anchor: "start" },
+  dalma: { dxSign: 1, dy: 3.5, anchor: "start" },
+  barakah: { dxSign: -1, dy: 4, anchor: "end" },
+  "al-humrah": { dxSign: -1, dy: -5, anchor: "end" },
+  shuweihat: { dxSign: 0, dy: -12, anchor: "middle" },
+  "bida-al-mutawaa": { dxSign: 0, dy: 16, anchor: "middle" },
+  ruwais: { dxSign: 1, dy: 3.5, anchor: "start" },
+  ghayathi: { dxSign: 1, dy: 4, anchor: "start" },
+  "bu-hasa": { dxSign: -1, dy: 3.5, anchor: "end" },
+  "al-mirfa": { dxSign: 0, dy: -13, anchor: "middle" },
+  habshan: { dxSign: -1, dy: 3.5, anchor: "end" },
+  "madinat-zayed": { dxSign: 1, dy: 3.5, anchor: "start" },
+  tarif: { dxSign: 1, dy: 3.5, anchor: "start" },
+  "liwa-west": { dxSign: -1, dy: -4, anchor: "end" },
+  arada: { dxSign: -1, dy: 5, anchor: "end" },
+  mezairaa: { dxSign: 0, dy: -13, anchor: "middle" },
+  "tal-moreeb": { dxSign: 1, dy: 3.5, anchor: "start" },
+  shah: { dxSign: 1, dy: 6, anchor: "start" },
+  hameem: { dxSign: -1, dy: 1, anchor: "end" },
+  "qasr-al-sarab": { dxSign: -1, dy: 11, anchor: "end" },
+};
+
+function toPerUnitSizing(unitsNeeded: number, totalPvKwp: number, totalBatKwh: number) {
+  const units = Math.max(1, unitsNeeded);
+  return {
+    pvKwp: Math.max(1, Math.round((totalPvKwp / units) * 10) / 10),
+    batteryKwh: Math.max(2, Math.round(totalBatKwh / units)),
+  };
+}
+
 type ZoneFilter = "all" | "coastal" | "inland" | "desert";
 
 export default function AlDhafraAtlasView({
@@ -443,9 +480,6 @@ export default function AlDhafraAtlasView({
             <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-rose-800">
               Bottled Water (AED 1.00–2.00/L)
             </span>
-            <span className="hidden sm:inline absolute left-[8%] top-1/2 -translate-y-1/2 text-[10px] text-gray-500">
-              RO 0.02–0.05 • Trucked 0.05–0.12
-            </span>
 
             {/* Grid Pin */}
             <div
@@ -470,8 +504,18 @@ export default function AlDhafraAtlasView({
             </div>
           </div>
 
-          <div className="flex justify-between text-[10px] font-mono text-gray-400 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-gray-500 pt-1">
             <span>AED 0.00</span>
+            <span className="inline-flex items-center gap-2 font-sans text-gray-600">
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-sky-200 border border-sky-400 inline-block" />
+                Farm RO 0.02–0.05
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-amber-200 border border-amber-400 inline-block" />
+                Trucked 0.05–0.12
+              </span>
+            </span>
             <span>AED 0.50</span>
             <span>AED 1.00</span>
             <span>AED 1.50</span>
@@ -631,10 +675,14 @@ export default function AlDhafraAtlasView({
                       strokeWidth={isSelected ? "2" : "1.5"}
                     />
                     <text
-                      x={pt.x + r + 5}
-                      y={pt.y + 3.5}
+                      x={
+                        pt.x +
+                        (LABEL_LAYOUT[site.id]?.dxSign ?? 1) * (r + 5)
+                      }
+                      y={pt.y + (LABEL_LAYOUT[site.id]?.dy ?? 3.5)}
+                      textAnchor={LABEL_LAYOUT[site.id]?.anchor ?? "start"}
                       fill="#111827"
-                      fontSize={isSelected ? "10.5" : "9.5"}
+                      fontSize={isSelected ? "10.5" : "9.2"}
                       fontWeight={isSelected ? "700" : "500"}
                     >
                       {isAr ? site.nameAr.split("(")[0].trim() : site.nameEn.split("(")[0].trim()}
@@ -779,14 +827,14 @@ export default function AlDhafraAtlasView({
           </div>
 
           <button
-            onClick={() =>
-              onLoadSiteInForecast(
-                inspectedSite,
-                plannerModelId,
+            onClick={() => {
+              const single = toPerUnitSizing(
+                fleetPlan.unitsNeeded,
                 fleetPlan.recommendedPvKwp,
                 fleetPlan.recommendedBatteryKwh
-              )
-            }
+              );
+              onLoadSiteInForecast(inspectedSite, plannerModelId, single.pvKwp, single.batteryKwh);
+            }}
             className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#0F766E] hover:bg-[#0D625B] text-white text-xs font-semibold transition shadow-sm"
           >
             <MapPin className="w-4 h-4" />
@@ -932,12 +980,12 @@ export default function AlDhafraAtlasView({
                       <button
                         onClick={(ev) => {
                           ev.stopPropagation();
-                          onLoadSiteInForecast(
-                            s,
-                            plannerModelId,
+                          const single = toPerUnitSizing(
+                            sitePlan.unitsNeeded,
                             sitePlan.recommendedPvKwp,
                             sitePlan.recommendedBatteryKwh
                           );
+                          onLoadSiteInForecast(s, plannerModelId, single.pvKwp, single.batteryKwh);
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F2EC] hover:bg-[#0F766E] hover:text-white text-[#0F766E] font-medium transition"
                       >

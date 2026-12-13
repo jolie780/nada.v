@@ -29,11 +29,11 @@ export async function GET(req: NextRequest) {
     const wxUrl =
       `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
       `&hourly=temperature_2m,relative_humidity_2m,dew_point_2m,shortwave_radiation` +
-      `&forecast_days=2&timezone=Asia%2FDubai`;
+      `&forecast_days=3&timezone=Asia%2FDubai`;
     const aqUrl =
       `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${lat}&longitude=${lon}` +
       `&hourly=pm10,pm2_5,dust` +
-      `&forecast_days=2&timezone=Asia%2FDubai`;
+      `&forecast_days=3&timezone=Asia%2FDubai`;
     const elevUrl = `https://api.open-meteo.com/v1/elevation?latitude=${lat}&longitude=${lon}`;
 
     const [wxRes, aqRes, elevRes] = await Promise.all([
@@ -51,16 +51,24 @@ export async function GET(req: NextRequest) {
       }
       const times: string[] = wxJson?.hourly?.time ?? [];
       if (times.length > 0) {
-        hours = times.slice(0, 48).map((t, i) => ({
-          time: t,
-          tempC: Math.round((wxJson.hourly.temperature_2m[i] ?? 25) * 10) / 10,
-          rhPct: Math.round((wxJson.hourly.relative_humidity_2m[i] ?? 50) * 10) / 10,
-          dewPointC: Math.round((wxJson.hourly.dew_point_2m[i] ?? 12) * 10) / 10,
-          solarWm2: Math.round((wxJson.hourly.shortwave_radiation?.[i] ?? 0) * 10) / 10,
-          pm10: Math.round((aqJson.hourly.pm10?.[i] ?? 0) * 10) / 10,
-          pm25: Math.round((aqJson.hourly.pm2_5?.[i] ?? 0) * 10) / 10,
-          dust: Math.round((aqJson.hourly.dust?.[i] ?? 0) * 10) / 10,
-        }));
+        const nowDubaiIso =
+          new Date(Date.now() + 4 * 3600 * 1000).toISOString().slice(0, 13) + ":00";
+        const rawIdx = times.findIndex((t) => t >= nowDubaiIso);
+        const startIdx = rawIdx >= 0 ? Math.min(rawIdx, Math.max(0, times.length - 48)) : 0;
+
+        hours = times.slice(startIdx, startIdx + 48).map((t, offset) => {
+          const i = startIdx + offset;
+          return {
+            time: t,
+            tempC: Math.round((wxJson.hourly.temperature_2m[i] ?? 25) * 10) / 10,
+            rhPct: Math.round((wxJson.hourly.relative_humidity_2m[i] ?? 50) * 10) / 10,
+            dewPointC: Math.round((wxJson.hourly.dew_point_2m[i] ?? 12) * 10) / 10,
+            solarWm2: Math.round((wxJson.hourly.shortwave_radiation?.[i] ?? 0) * 10) / 10,
+            pm10: Math.round((aqJson.hourly.pm10?.[i] ?? 0) * 10) / 10,
+            pm25: Math.round((aqJson.hourly.pm2_5?.[i] ?? 0) * 10) / 10,
+            dust: Math.round((aqJson.hourly.dust?.[i] ?? 0) * 10) / 10,
+          };
+        });
         source = "live";
       }
     }
@@ -75,6 +83,7 @@ export async function GET(req: NextRequest) {
     source,
     ...relayPayload,
     smartSummary: sched.smart,
+    fixedNightTimerComparison: sched.fixedNightTimer,
     equalEnergyComparison: sched.naiveEqualEnergy,
   });
 }
