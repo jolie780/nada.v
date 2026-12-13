@@ -4,7 +4,7 @@
   "lat": 23.1435,
   "lon": 53.7881,
   "elevationM": 135.0,
-  "fetchedAt": "2026-12-13T19:08:58+04:00",
+  "fetchedAt": "2026-12-13T19:27:15+04:00",
   "dataSource": "Open-Meteo Weather + Solar Forecast & CAMS Air Quality API (Cached Snapshot)",
   "hours": [
     {

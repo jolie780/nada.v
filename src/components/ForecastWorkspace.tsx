@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { buildSmartRelayPayload } from "@/lib/automationExport";
 import { MA_HAWA_MODELS, getAwgModel } from "@/lib/awgModels";
+import { DEFAULT_UAE_ECONOMICS } from "@/lib/economics";
 import { downloadScheduleCsv, exportSchedulePdf } from "@/lib/exportSchedule";
 import {
   computeWaterEnergyTradeoffCurve,
@@ -73,6 +74,12 @@ export default function ForecastWorkspace({
   const [pvArrayKwp, setPvArrayKwp] = useState<number>(initialPvKwp || 4.5);
   const [batteryCapacityKwh, setBatteryCapacityKwh] = useState<number>(
     initialBatteryKwh || 18
+  );
+  const [pvCostAedPerKwp, setPvCostAedPerKwp] = useState<number>(
+    DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp
+  );
+  const [batteryCostAedPerKwh, setBatteryCostAedPerKwh] = useState<number>(
+    DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh
   );
   const [showSolarOverlay, setShowSolarOverlay] = useState<boolean>(true);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState<boolean>(false);
@@ -139,9 +146,20 @@ export default function ForecastWorkspace({
         model,
         pvArrayKwp,
         batteryCapacityKwh,
-        pm10Threshold
+        pm10Threshold,
+        pvCostAedPerKwp,
+        batteryCostAedPerKwh
       ),
-    [forecastHours, selectedSite.elevationM, model, pvArrayKwp, batteryCapacityKwh, pm10Threshold]
+    [
+      forecastHours,
+      selectedSite.elevationM,
+      model,
+      pvArrayKwp,
+      batteryCapacityKwh,
+      pm10Threshold,
+      pvCostAedPerKwp,
+      batteryCostAedPerKwh,
+    ]
   );
 
   const siteDisplayName = isAr ? selectedSite.nameAr : selectedSite.nameEn;
@@ -371,14 +389,16 @@ export default function ForecastWorkspace({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
         <div className="bg-white border border-[#E5E3DC] rounded-xl p-4">
           <span className="text-xs text-gray-500 block">
-            {isAr ? "مياه أكثر بنفس الطاقة!" : "Equal-Energy Water Gain"}
+            {isAr ? "مقارنة الطاقة المتساوية (٤٨ ساعة)" : "Equal-Energy Baselines (Same kWh)"}
           </span>
-          <div className="text-2xl font-bold text-[#0F766E] mt-1 font-mono">
-            +{result.naiveEqualEnergy.extraWaterPct}%
+          <div className="text-xl font-bold text-[#0F766E] mt-1 font-mono">
+            {result.fixedNightTimer.deltaVsFixedTimerPct >= 0 ? "+" : ""}
+            {result.fixedNightTimer.deltaVsFixedTimerPct}%{" "}
+            <span className="text-xs font-medium text-gray-600">vs Fixed Timer</span>
           </div>
-          <span className="text-xs text-gray-600 block mt-1">
-            {result.smart.totalLiters} L vs {result.naiveEqualEnergy.totalLiters} L @{" "}
-            {result.smart.totalKwh} kWh
+          <span className="text-[11px] text-gray-600 block mt-1">
+            NADA {result.smart.totalLiters}L | 00–06 Timer {result.fixedNightTimer.totalLiters}L | Day{" "}
+            {result.naiveEqualEnergy.totalLiters}L (+{result.naiveEqualEnergy.extraWaterPct}%)
           </span>
         </div>
 
@@ -462,20 +482,20 @@ export default function ForecastWorkspace({
 
       {/* OFF-GRID SOLAR + BATTERY NIGHT-SHIFT SIMULATOR  &  WATER-VS-ENERGY PARETO CURVE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* LEFT: OFF-GRID SOLAR + BATTERY SIMULATOR */}
+        {/* LEFT: EQUAL-CAPEX OFF-GRID SOLAR + BATTERY SIMULATOR */}
         <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl p-4 sm:p-5 space-y-4">
           <div className="flex items-start justify-between gap-2">
             <div>
               <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
                 <Sun className="w-4 h-4 text-amber-600" />
                 {isAr
-                  ? "محاكي التشغيل بالطاقة الشمسية المستقلة (نهاراً مقابل ليلاً)"
-                  : "Off-Grid Solar PV + Battery Night-Shift Simulator"}
+                  ? "مقارنة الطاقة الشمسية متساوية التكلفة (ألواح أكبر مقابل بطارية + ندى)"
+                  : "Equal-CAPEX Off-Grid Comparison: PV-Only vs. PV + Battery"}
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 {isAr
-                  ? "نفس الألواح الشمسية: تشغيل مباشر ظهراً بدون بطارية مقابل شحن البطارية والتشغيل ليلاً."
-                  : "Identical PV panels: direct midday solar (0 kWh battery) vs. charging battery for night dew."}
+                  ? `نفس الميزانية (AED ${solarSim.totalCapexAed.toLocaleString()}): هل نشتري ألواحاً أكبر نهاراً أم بطارية للتشغيل الليلي؟`
+                  : `Identical AED ${solarSim.totalCapexAed.toLocaleString()} budget: spend battery AED on extra midday PV vs. store energy for night dew.`}
               </p>
             </div>
           </div>
@@ -517,39 +537,82 @@ export default function ForecastWorkspace({
             </div>
           </div>
 
+          {/* Live editable UAE CAPEX unit cost inputs */}
+          <div className="grid grid-cols-2 gap-3 text-xs bg-[#FAF9F6] border border-[#EFECE6] rounded-lg p-2.5">
+            <label className="flex items-center justify-between gap-2">
+              <span className="text-gray-600">{isAr ? "سعر PV (درهم/kWp)" : "PV Cost (AED/kWp)"}</span>
+              <input
+                type="number"
+                min={1000}
+                max={10000}
+                step={100}
+                value={pvCostAedPerKwp}
+                onChange={(e) =>
+                  setPvCostAedPerKwp(Math.max(500, parseInt(e.target.value, 10) || 3200))
+                }
+                className="w-20 font-mono text-end bg-white border border-[#E5E3DC] rounded px-1.5 py-1"
+              />
+            </label>
+            <label className="flex items-center justify-between gap-2">
+              <span className="text-gray-600">
+                {isAr ? "سعر البطارية (درهم/kWh)" : "Battery (AED/kWh)"}
+              </span>
+              <input
+                type="number"
+                min={500}
+                max={5000}
+                step={50}
+                value={batteryCostAedPerKwh}
+                onChange={(e) =>
+                  setBatteryCostAedPerKwh(Math.max(200, parseInt(e.target.value, 10) || 1350))
+                }
+                className="w-20 font-mono text-end bg-white border border-[#E5E3DC] rounded px-1.5 py-1"
+              />
+            </label>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
             <div className="p-3.5 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
-              <span className="text-[11px] font-medium text-gray-500 block">
-                {isAr ? "تشغيل شمسي مباشر (٠ بطارية)" : "Direct Midday Solar (0 kWh Battery)"}
+              <span className="text-[11px] font-medium text-gray-600 block">
+                {isAr
+                  ? `ألواح أكبر بنفس التكلفة (${solarSim.equalCapexPvOnlyKwp} kWp، ٠ بطارية)`
+                  : `Equal-CAPEX PV-Only (${solarSim.equalCapexPvOnlyKwp} kWp, 0 bat)`}
               </span>
               <span className="text-xl font-bold font-mono text-gray-800 block mt-1">
-                {solarSim.directMiddayLiters} L
+                {solarSim.equalCapexPvOnlyLiters} L{" "}
+                <span className="text-xs font-medium text-gray-500">
+                  (AED {solarSim.lcowEqualCapexPvOnlyAedPerL.toFixed(2)}/L)
+                </span>
               </span>
               <span className="text-[11px] text-gray-500 block mt-0.5">
-                {solarSim.directMiddayKwhUsed} kWh used • {solarSim.directCurtailedKwh} kWh curtailed
+                {solarSim.equalCapexPvOnlyKwhUsed} kWh used • {solarSim.equalCapexPvOnlyCurtailedKwh}{" "}
+                kWh curtailed
               </span>
             </div>
 
             <div className="p-3.5 rounded-lg bg-teal-50/70 border border-teal-200">
               <span className="text-[11px] font-semibold text-[#0F766E] block">
-                {isAr ? "شحن + تشغيل ليلي بـ ندى" : "NADA Solar + Battery Night-Shift"}
+                {isAr
+                  ? `ندى: ${pvArrayKwp} kWp + بطارية ${batteryCapacityKwh} kWh (نفس التكلفة)`
+                  : `NADA PV + Battery (${pvArrayKwp} kWp + ${batteryCapacityKwh} kWh)`}
               </span>
               <span className="text-xl font-bold font-mono text-[#0F766E] block mt-1">
                 {solarSim.nightShiftLiters} L{" "}
                 <span className="text-xs font-semibold">
-                  (+{solarSim.extraWaterPctFromBattery}%)
+                  ({solarSim.gainVsEqualCapexPvOnlyPct >= 0 ? "+" : ""}
+                  {solarSim.gainVsEqualCapexPvOnlyPct}%)
                 </span>
               </span>
               <span className="text-[11px] text-teal-900 block mt-0.5">
-                +{solarSim.extraLitersFromBattery} L extra from identical {pvArrayKwp} kWp PV
+                AED {solarSim.lcowNightShiftAedPerL.toFixed(2)}/L (48h-annualized LCOW vs Equal-CAPEX PV)
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] text-gray-500">
+          <p className="text-[11px] text-gray-500 leading-relaxed">
             {isAr
-              ? `معامل أداء الألواح بالصحراء PR=0.78، عمق تفريغ DoD=85%، كفاءة بطارية RTE=90%. السعة المقترحة: ${solarSim.recommendedMinBatteryKwh} kWh.`
-              : `Assumptions: Desert PV PR=0.78, LiFePO₄ DoD=85%, Round-Trip Eff=90%. Minimum overnight buffer for ${model.name}: ${solarSim.recommendedMinBatteryKwh} kWh.`}
+              ? `مقارنة مرجعية: تشغيل نهاري بنفس الألواح (${pvArrayKwp} kWp بدون بطارية) ينتج ${solarSim.directMiddayLiters} L فقط. معامل أداء الألواح PR=0.78، عمق تفريغ DoD=85%، كفاءة بطارية RTE=90%.`
+              : `Ref: Direct Same-PV (${pvArrayKwp} kWp, 0 bat) = ${solarSim.directMiddayLiters} L. Constants: PV PR=0.78, DoD=85%, RTE=90%; AWG + PV 10yr / Battery 7yr life + 4%/yr O&M.`}
           </p>
         </div>
 
@@ -770,101 +833,119 @@ export default function ForecastWorkspace({
           </div>
         </div>
 
-        {/* RIGHT: HONEST 3-COLUMN APPLES-TO-APPLES AUDIT TABLE */}
+        {/* RIGHT: HONEST 4-COLUMN APPLES-TO-APPLES AUDIT TABLE */}
         <div className="lg:col-span-6 bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
           <div className="px-4 sm:px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
             <h3 className="text-sm font-semibold text-[#111827]">
               {isAr
-                ? "مقارنة عادلة بنفس الطاقة: جدولة ندى مقابل التشغيل النهاري"
-                : "Apples-to-Apples Audit: NADA vs. Equal-Energy Daytime Run"}
+                ? "مقارنة عادلة بنفس الطاقة: ندى مقابل المؤقت الليلي والتشغيل النهاري"
+                : "Apples-to-Apples Audit: NADA vs. Fixed Night Timer & Daytime Same-kWh"}
             </h3>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs tabular-nums border-collapse">
               <thead>
                 <tr className="border-b border-[#EFECE6] text-gray-500">
-                  <th className="py-2.5 px-4 text-start font-medium">
-                    {isAr ? "المؤشر (٤٨ ساعة)" : "Metric (48 Hours)"}
+                  <th className="py-2.5 px-3 text-start font-medium">
+                    {isAr ? "المؤشر (٤٨ ساعة)" : "Metric (48h)"}
                   </th>
-                  <th className="py-2.5 px-3 text-end font-medium text-[#0F766E]">
-                    {isAr ? "جدولة ندى" : "NADA Optimal"}
+                  <th className="py-2.5 px-2.5 text-end font-medium text-[#0F766E]">
+                    {isAr ? "ندى" : "NADA"}
                   </th>
-                  <th className="py-2.5 px-3 text-end font-medium">
-                    {isAr ? "نهاري بنفس الطاقة" : "Naive Same-kWh"}
+                  <th className="py-2.5 px-2.5 text-end font-medium text-[#0369A1]">
+                    {isAr ? "مؤقت ٠٠–٠٦" : "Timer 00–06"}
                   </th>
-                  <th className="py-2.5 px-4 text-end font-medium text-gray-400">
-                    {isAr ? "مرجع ٢٤/٧" : "Max 24/7 Ref"}
+                  <th className="py-2.5 px-2.5 text-end font-medium">
+                    {isAr ? "نهاري" : "Day Same-kWh"}
+                  </th>
+                  <th className="py-2.5 px-3 text-end font-medium text-gray-400">
+                    {isAr ? "٢٤/٧" : "24/7 Ref"}
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F2F0EA]">
                 <tr>
-                  <td className="py-2.5 px-4 text-gray-800">
+                  <td className="py-2.5 px-3 text-gray-800">
                     {isAr ? "المياه المنتجة" : "Water Harvested"}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#0F766E]">
+                  <td className="py-2.5 px-2.5 text-end font-mono font-semibold text-[#0F766E]">
                     {result.smart.totalLiters} L
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                  <td className="py-2.5 px-2.5 text-end font-mono text-[#0369A1]">
+                    {result.fixedNightTimer.totalLiters} L
+                  </td>
+                  <td className="py-2.5 px-2.5 text-end font-mono text-gray-700">
                     {result.naiveEqualEnergy.totalLiters} L
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-500">
                     {result.maxUnconstrained.totalLiters} L
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 text-gray-800">
-                    {isAr ? "الطاقة المستهلكة" : "Energy Consumed"}
+                  <td className="py-2.5 px-3 text-gray-800">
+                    {isAr ? "الطاقة المستهلكة" : "Energy Used"}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#111827]">
+                  <td className="py-2.5 px-2.5 text-end font-mono font-semibold text-[#111827]">
                     {result.smart.totalKwh} kWh
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                  <td className="py-2.5 px-2.5 text-end font-mono text-gray-700">
+                    {result.fixedNightTimer.totalKwh} kWh
+                  </td>
+                  <td className="py-2.5 px-2.5 text-end font-mono text-gray-700">
                     {result.naiveEqualEnergy.totalKwh} kWh
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-500">
                     {result.maxUnconstrained.totalKwh} kWh
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 text-gray-800">
+                  <td className="py-2.5 px-3 text-gray-800">
                     {isAr ? "كفاءة الإنتاج" : "Efficiency (L/kWh)"}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#0F766E]">
+                  <td className="py-2.5 px-2.5 text-end font-mono font-semibold text-[#0F766E]">
                     {result.smart.avgLitersPerKwh}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                  <td className="py-2.5 px-2.5 text-end font-mono text-[#0369A1]">
+                    {result.fixedNightTimer.avgLitersPerKwh}
+                  </td>
+                  <td className="py-2.5 px-2.5 text-end font-mono text-gray-700">
                     {result.naiveEqualEnergy.avgLitersPerKwh}
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-500">
                     {result.maxUnconstrained.avgLitersPerKwh}
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 text-gray-800">
-                    {isAr ? "ساعات التعرض للغبار" : "Dust Filter Exposure"}
+                  <td className="py-2.5 px-3 text-gray-800">
+                    {isAr ? "ساعات التعرض للغبار" : "Dust Exposure"}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#0F766E]">
+                  <td className="py-2.5 px-2.5 text-end font-mono font-semibold text-[#0F766E]">
                     0 hrs
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono text-[#B45309]">
+                  <td className="py-2.5 px-2.5 text-end font-mono text-[#B45309]">
+                    {result.fixedNightTimer.dustExposureHours} hrs
+                  </td>
+                  <td className="py-2.5 px-2.5 text-end font-mono text-[#B45309]">
                     {result.naiveEqualEnergy.dustExposureHours} hrs
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-500">
                     {result.maxUnconstrained.dustExposureHours} hrs
                   </td>
                 </tr>
                 <tr>
-                  <td className="py-2.5 px-4 text-gray-800">
-                    {isAr ? "إجمالي عبوات ٥٠٠ مل" : "500mL Bottles Displaced"}
+                  <td className="py-2.5 px-3 text-gray-800">
+                    {isAr ? "عبوات ٥٠٠ مل" : "500mL Bottles"}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-[#111827]">
+                  <td className="py-2.5 px-2.5 text-end font-mono font-semibold text-[#111827]">
                     {result.smart.bottlesAvoided500ml}
                   </td>
-                  <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                  <td className="py-2.5 px-2.5 text-end font-mono text-gray-700">
+                    {Math.round(result.fixedNightTimer.totalLiters / 0.5)}
+                  </td>
+                  <td className="py-2.5 px-2.5 text-end font-mono text-gray-700">
                     {Math.round(result.naiveEqualEnergy.totalLiters / 0.5)}
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono text-gray-500">
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-500">
                     {Math.round(result.maxUnconstrained.totalLiters / 0.5)}
                   </td>
                 </tr>
@@ -873,8 +954,8 @@ export default function ForecastWorkspace({
           </div>
           <div className="px-4 py-3 bg-[#FAF9F6] border-t border-[#EFECE6] text-[11px] text-gray-600">
             {isAr
-              ? "ملاحظة: يعتمد ندى على حدود التشغيل المعتمدة مسبقاً داخل الجهاز ويضيف حماية استباقية ضد عواصف الغبار، مع توجيه جدول التشغيل لأعلى الساعات كفاءةً عند تقييد الطاقة."
-              : "Note: Units have built-in T/RH cutoffs; NADA adds proactive CAMS PM₁₀ pre-filter protection and optimal L/kWh dispatch whenever solar/battery energy is constrained."}
+              ? "ملاحظة: يلتقط المؤقت الليلي الثابت (٠٠–٠٦) نحو ٩٨٪ من كفاءة الرطوبة في الليالي الصافية، لكنه لا يتجنب عواصف الغبار ولا يوازن حجم البطارية مقابل الألواح."
+              : "Transparency: A fixed 00:00–06:00 night timer already captures ~98% of optimal humidity on clear nights; NADA's edge is siting, equal-CAPEX PV/battery sizing, and locking out high-PM₁₀ dust hours."}
           </div>
         </div>
       </div>

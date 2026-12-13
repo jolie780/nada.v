@@ -81,6 +81,15 @@ export interface EqualEnergyNaiveSummary {
   extraWaterPct: number;
 }
 
+export interface FixedNightTimerSummary {
+  totalLiters: number;
+  totalKwh: number;
+  avgLitersPerKwh: number;
+  dustExposureHours: number;
+  deltaVsFixedTimerLiters: number;
+  deltaVsFixedTimerPct: number;
+}
+
 export interface MaxUnconstrainedSummary {
   totalLiters: number;
   totalKwh: number;
@@ -101,6 +110,7 @@ export interface SchedulerResult {
   windows: RunWindowBlock[];
   smart: ScheduleSummary;
   naiveEqualEnergy: EqualEnergyNaiveSummary;
+  fixedNightTimer: FixedNightTimerSummary;
   maxUnconstrained: MaxUnconstrainedSummary;
 }
 
@@ -285,6 +295,57 @@ export function runOptimalAwgSchedule(
     extraWaterPct,
   };
 
+  // 3b. Dumb Fixed Night Timer Baseline (00:00–06:00 priority, zero weather forecast, same kWh)
+  const fixedNightPriority = [
+    0, 1, 2, 3, 4, 5, 6, 23, 22, 7, 21, 20, 8, 19, 18, 9, 17, 16, 10, 15, 14, 11, 13, 12,
+  ];
+  const fixedRankIndex = new Map(fixedNightPriority.map((hr, rank) => [hr, rank]));
+  let timerLiters = 0;
+  let timerKwh = 0;
+  let timerDust = 0;
+
+  for (const day of [0, 1] as const) {
+    const dayActualKwhUsed = hours
+      .filter((h) => h.dayIndex === day)
+      .reduce((s, h) => s + h.usedKwh, 0);
+
+    const dayHours = hours.filter((h) => h.dayIndex === day && h.eligible && h.potentialKwh > 0);
+    dayHours.sort((a, b) => {
+      const ha = parseInt(a.time.slice(11, 13), 10);
+      const hb = parseInt(b.time.slice(11, 13), 10);
+      return (fixedRankIndex.get(ha) ?? 24) - (fixedRankIndex.get(hb) ?? 24);
+    });
+
+    let rem = dayActualKwhUsed;
+    for (const h of dayHours) {
+      if (rem <= 0.001) break;
+      if (h.pm10 >= pm10LockoutThreshold) timerDust++;
+      if (h.potentialKwh <= rem) {
+        timerLiters += h.potentialLiters;
+        timerKwh += h.potentialKwh;
+        rem -= h.potentialKwh;
+      } else {
+        const frac = rem / h.potentialKwh;
+        timerLiters += h.potentialLiters * frac;
+        timerKwh += rem;
+        rem = 0;
+      }
+    }
+  }
+
+  const deltaVsFixedTimerLiters = Math.round((smart.totalLiters - timerLiters) * 10) / 10;
+  const deltaVsFixedTimerPct =
+    timerLiters > 0 ? Math.round(((smart.totalLiters - timerLiters) / timerLiters) * 1000) / 10 : 0;
+
+  const fixedNightTimer: FixedNightTimerSummary = {
+    totalLiters: Math.round(timerLiters * 10) / 10,
+    totalKwh: Math.round(timerKwh * 10) / 10,
+    avgLitersPerKwh: timerKwh > 0 ? Math.round((timerLiters / timerKwh) * 100) / 100 : 0,
+    dustExposureHours: timerDust,
+    deltaVsFixedTimerLiters,
+    deltaVsFixedTimerPct,
+  };
+
   // 4. Secondary Unconstrained Reference (running all eligible hours regardless of energy/dust)
   const unconstEligible = hours.filter((h) => h.eligible);
   const unconstL = unconstEligible.reduce((s, h) => s + h.potentialLiters, 0);
@@ -298,7 +359,7 @@ export function runOptimalAwgSchedule(
     electricityCostAed: Math.round(unconstK * ADDC_TARIFF_AED_PER_KWH * 100) / 100,
   };
 
-  return { hours, windows, smart, naiveEqualEnergy, maxUnconstrained };
+  return { hours, windows, smart, naiveEqualEnergy, fixedNightTimer, maxUnconstrained };
 }
 
 /**

@@ -194,8 +194,8 @@ export default function AlDhafraAtlasView({
           </div>
         </div>
 
-        {/* Recommended Off-Grid Deployment Sizing Summary for Inspected Location */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-3 border-t border-[#EFECE6] tabular-nums">
+        {/* Recommended Off-Grid Deployment Sizing & Economics Summary for Inspected Location */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-[#EFECE6] tabular-nums">
           <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
             <span className="text-[11px] text-gray-500 block">
               {isAr
@@ -226,7 +226,7 @@ export default function AlDhafraAtlasView({
           <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
             <span className="text-[11px] text-gray-500 flex items-center gap-1">
               <BatteryCharging className="w-3.5 h-3.5 text-[#0F766E]" />
-              {isAr ? "بطارية تخزين للعمل الليلي" : "LiFePO₄ Night-Shift Battery"}
+              {isAr ? "بطارية تخزين للعمل الليلي" : "LiFePO₄ Night Battery"}
             </span>
             <span className="text-lg font-bold font-mono text-[#0F766E]">
               {fleetPlan.recommendedBatteryKwh} kWh
@@ -238,20 +238,44 @@ export default function AlDhafraAtlasView({
             </span>
           </div>
 
+          <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
+            <span className="text-[11px] text-gray-500 block">
+              {isAr ? "التكلفة الرأسمالية التقديرية" : "Est. System CAPEX (AED)"}
+            </span>
+            <span className="text-lg font-bold font-mono text-[#111827]">
+              AED {fleetPlan.estimatedCapexAed.toLocaleString()}
+            </span>
+            <span className="text-[11px] text-gray-600 block">
+              {fleetPlan.bottledWaterPaybackYears
+                ? isAr
+                  ? `استرداد ~${fleetPlan.bottledWaterPaybackYears} سنة مقابل المعبأ`
+                  : `~${fleetPlan.bottledWaterPaybackYears} yr payback vs bottled`
+                : isAr
+                ? "تقدير تخطيطي"
+                : "Indicative UAE estimate"}
+            </span>
+          </div>
+
           <div className="p-3 rounded-lg bg-teal-50/70 border border-teal-200">
             <span className="text-[11px] text-teal-900 block">
-              {isAr ? "التحقق التاريخي لعام ٢٠٢٥ (٣٦٥ يوم)" : "2025 365-Day Backtest Proof"}
+              {isAr ? "تكلفة اللتر المستوية (LCOW)" : "Indicative LCOW (AED/L)"}
             </span>
             <span className="text-lg font-bold font-mono text-[#0F766E]">
-              {inspectedSite.backtest.oracleCapturePct}%{" "}
-              <span className="text-xs font-normal">Oracle Capture</span>
+              AED {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L
             </span>
             <span className="text-[11px] text-teal-900 block">
-              +{inspectedSite.backtest.gainVsNaiveEqualEnergyPct}%{" "}
-              {isAr ? "مياه أكثر بنفس الطاقة" : "water vs daytime @ equal kWh"}
+              {isAr
+                ? `شبكة كهرباء: AED ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L`
+                : `Grid AED ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L • Bottled 1.0–2.0`}
             </span>
           </div>
         </div>
+
+        <p className="text-[11px] text-gray-500 bg-[#FAF9F6] border border-[#EFECE6] rounded-lg px-3 py-2">
+          {isAr
+            ? "تقدير تخطيطي إماراتي (PV 3,200 درهم/kWp، بطارية 1,350 درهم/kWh، عمر 10 سنوات): مجدٍ لاستبدال المياه المعبأة (1.0–2.0 درهم/لتر) وبعض المواقع النائية، وليس منافساً لتحلية الآبار الزراعية الرخيصة (0.02–0.05 درهم/لتر) أو صهاريج المياه (0.05–0.12 درهم/لتر)."
+            : "Indicative UAE planning estimate (not a Ma Hawa quote). Economical vs. bottled drinking water (AED 1.0–2.0/L); NOT competitive with bulk farm RO (AED 0.02–0.05/L) or cheap trucked water (AED 0.05–0.12/L)."}
+        </p>
       </div>
 
       {/* MAP + SELECTED SITE MISMATCH & SEASONAL PROFILE */}
@@ -517,7 +541,10 @@ export default function AlDhafraAtlasView({
                   {isAr ? "التقاط الذروة ٢٠٢٥" : "2025 Oracle Capture"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "تحسين الطاقة" : "vs Naive Equal-kWh"}
+                  {isAr ? "مؤقت ليلي" : "vs Fixed Timer"}
+                </th>
+                <th className="py-2.5 px-4 text-end font-medium">
+                  {isAr ? "تكلفة اللتر (شمس)" : "Est. LCOW"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
                   {isAr ? "محاكاة" : "Simulate"}
@@ -527,6 +554,7 @@ export default function AlDhafraAtlasView({
             <tbody className="divide-y divide-[#F2F0EA]">
               {sortedSites.map((s, idx) => {
                 const m = getSiteMetric(s);
+                const sitePlan = recommendOffGridSystem(targetLitersDay, s, plannerModel);
                 return (
                   <tr
                     key={s.id}
@@ -552,8 +580,12 @@ export default function AlDhafraAtlasView({
                     <td className="py-2.5 px-4 text-end font-mono text-gray-800">
                       {s.backtest.oracleCapturePct}%
                     </td>
-                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
-                      +{s.backtest.gainVsNaiveEqualEnergyPct}%
+                    <td className="py-2.5 px-4 text-end font-mono text-gray-700">
+                      {s.backtest.gainVsFixedTimerPct >= 0 ? "+" : ""}
+                      {s.backtest.gainVsFixedTimerPct}%
+                    </td>
+                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
+                      AED {sitePlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L
                     </td>
                     <td className="py-2.5 px-4 text-end">
                       <button
@@ -562,8 +594,8 @@ export default function AlDhafraAtlasView({
                           onLoadSiteInForecast(
                             s,
                             plannerModelId,
-                            fleetPlan.recommendedPvKwp,
-                            fleetPlan.recommendedBatteryKwh
+                            sitePlan.recommendedPvKwp,
+                            sitePlan.recommendedBatteryKwh
                           );
                         }}
                         className="text-[#0F766E] font-medium hover:underline"

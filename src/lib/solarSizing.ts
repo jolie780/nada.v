@@ -1,4 +1,5 @@
 import type { AwgModelSpec } from "./awgModels";
+import { computeEqualCapexPvOnlyKwp, computeLcowBreakdown } from "./economics";
 import { estimateHourlyAwgPerformance } from "./psychrometrics";
 import type { RawForecastHour } from "./scheduler";
 import type { AtlasSite } from "./types";
@@ -25,6 +26,16 @@ export interface SolarSizingResult {
   directMiddayLiters: number;
   directMiddayKwhUsed: number;
   directCurtailedKwh: number;
+  // Equal-CAPEX Comparison (Strategy C: spending the battery AED budget on extra PV panels, 0 kWh battery)
+  equalCapexPvOnlyKwp: number;
+  equalCapexPvOnlyLiters: number;
+  equalCapexPvOnlyKwhUsed: number;
+  equalCapexPvOnlyCurtailedKwh: number;
+  gainVsEqualCapexPvOnlyPct: number;
+  totalCapexAed: number;
+  lcowNightShiftAedPerL: number;
+  lcowEqualCapexPvOnlyAedPerL: number;
+  // Strategy B: NADA Solar + Battery Night-Shift
   nightShiftLiters: number;
   nightShiftKwhUsed: number;
   nightShiftDustLockedHours: number;
@@ -40,21 +51,24 @@ export function simulateOffGridSolarVsNightShift(
   model: AwgModelSpec,
   pvArrayKwp: number,
   batteryCapacityKwh: number,
-  pm10LockoutThreshold: number
+  pm10LockoutThreshold: number,
+  pvCostAedPerKwp?: number,
+  batteryCostAedPerKwh?: number
 ): SolarSizingResult {
   const hours = rawHours.slice(0, 48);
   const usableBatteryKwh = Math.max(0, batteryCapacityKwh * BATTERY_USABLE_DOD);
+  const safePvKwp = Math.max(0.1, pvArrayKwp);
 
   const hourlyPerf = hours.map((h) => ({
     raw: h,
-    solarKwh: ((h.solarWm2 ?? 0) / 1000.0) * pvArrayKwp * DESERT_PV_PERFORMANCE_RATIO,
+    solarKwh: ((h.solarWm2 ?? 0) / 1000.0) * safePvKwp * DESERT_PV_PERFORMANCE_RATIO,
     perf: estimateHourlyAwgPerformance(h.tempC, h.rhPct, elevationM, model),
     dustLocked: h.pm10 >= pm10LockoutThreshold,
   }));
 
   const solarGenerated48hKwh = hourlyPerf.reduce((s, h) => s + h.solarKwh, 0);
 
-  // Strategy A: Direct Midday Solar Only (0 kWh battery — runs only when sun shines)
+  // Strategy A: Direct Midday Solar Only (same PV, 0 kWh battery)
   let directMiddayLiters = 0;
   let directMiddayKwhUsed = 0;
   let directCurtailedKwh = 0;
@@ -70,6 +84,35 @@ export function simulateOffGridSolarVsNightShift(
     directMiddayLiters += h.perf.litersPerHour * frac;
     directMiddayKwhUsed += used;
     directCurtailedKwh += h.solarKwh - used;
+  }
+
+  // Strategy C: Equal-CAPEX Larger PV-Only (spend battery budget on more PV panels, 0 kWh battery)
+  const costOverrides = {
+    ...(pvCostAedPerKwp !== undefined ? { pvCostAedPerKwp } : {}),
+    ...(batteryCostAedPerKwh !== undefined ? { batteryCostAedPerKwh } : {}),
+  };
+  const equalCapexPvOnlyKwp = computeEqualCapexPvOnlyKwp(
+    safePvKwp,
+    batteryCapacityKwh,
+    costOverrides
+  );
+  let equalCapexPvOnlyLiters = 0;
+  let equalCapexPvOnlyKwhUsed = 0;
+  let equalCapexPvOnlyCurtailedKwh = 0;
+
+  for (const h of hourlyPerf) {
+    const bigSolarKwh =
+      ((h.raw.solarWm2 ?? 0) / 1000.0) * equalCapexPvOnlyKwp * DESERT_PV_PERFORMANCE_RATIO;
+    if (bigSolarKwh <= 0.01) continue;
+    if (!h.perf.eligible || h.perf.kwhPerHour <= 0) {
+      equalCapexPvOnlyCurtailedKwh += bigSolarKwh;
+      continue;
+    }
+    const used = Math.min(bigSolarKwh, h.perf.kwhPerHour);
+    const frac = used / h.perf.kwhPerHour;
+    equalCapexPvOnlyLiters += h.perf.litersPerHour * frac;
+    equalCapexPvOnlyKwhUsed += used;
+    equalCapexPvOnlyCurtailedKwh += bigSolarKwh - used;
   }
 
   // Strategy B: NADA Solar + Battery Night-Shift
@@ -112,7 +155,7 @@ export function simulateOffGridSolarVsNightShift(
     const h = hourlyPerf[i];
     const desired = dayPlannedKwh[i];
 
-    // Solar first feeds load directly; surplus charges battery at sqrt(RTE), deficit draws from battery
+    // Solar first feeds load directly; surplus charges battery at RTE, deficit draws from battery
     if (h.solarKwh >= desired) {
       const surplus = h.solarKwh - desired;
       socKwh = Math.min(usableBatteryKwh, socKwh + surplus * BATTERY_ROUND_TRIP_EFF);
@@ -143,19 +186,57 @@ export function simulateOffGridSolarVsNightShift(
       ? Math.round((extraLitersFromBattery / directMiddayLiters) * 1000) / 10
       : 0;
 
+  // Honest signed delta vs Equal-CAPEX larger PV-Only
+  const gainVsEqualCapexPvOnlyPct =
+    equalCapexPvOnlyLiters > 0
+      ? Math.round(((nightShiftLiters - equalCapexPvOnlyLiters) / equalCapexPvOnlyLiters) * 1000) /
+        10
+      : nightShiftLiters > 0
+      ? 100
+      : 0;
+
+  // 48h-annualized indicative LCOW comparison (both use exact same CAPEX!)
+  const annualScale = 365 / Math.max(1, hours.length / 24);
+  const nightEcon = computeLcowBreakdown({
+    awgUnits: 1,
+    modelId: model.id,
+    pvKwp: safePvKwp,
+    batteryKwh: batteryCapacityKwh,
+    annualLiters: nightShiftLiters * annualScale,
+    annualKwh: nightShiftKwhUsed * annualScale,
+    assumptions: costOverrides,
+  });
+  const pvOnlyEcon = computeLcowBreakdown({
+    awgUnits: 1,
+    modelId: model.id,
+    pvKwp: equalCapexPvOnlyKwp,
+    batteryKwh: 0,
+    annualLiters: equalCapexPvOnlyLiters * annualScale,
+    annualKwh: equalCapexPvOnlyKwhUsed * annualScale,
+    assumptions: costOverrides,
+  });
+
   // Recommended battery size to buffer 1 day's optimal night run
   const recommendedMinBatteryKwh = Math.round(
     (model.recommendedDailyEnergyKwh * 0.85) / (BATTERY_USABLE_DOD * BATTERY_ROUND_TRIP_EFF)
   );
 
   return {
-    pvArrayKwp,
+    pvArrayKwp: safePvKwp,
     batteryCapacityKwh,
     usableBatteryKwh: Math.round(usableBatteryKwh * 10) / 10,
     solarGenerated48hKwh: Math.round(solarGenerated48hKwh * 10) / 10,
     directMiddayLiters: Math.round(directMiddayLiters * 10) / 10,
     directMiddayKwhUsed: Math.round(directMiddayKwhUsed * 10) / 10,
     directCurtailedKwh: Math.round(directCurtailedKwh * 10) / 10,
+    equalCapexPvOnlyKwp,
+    equalCapexPvOnlyLiters: Math.round(equalCapexPvOnlyLiters * 10) / 10,
+    equalCapexPvOnlyKwhUsed: Math.round(equalCapexPvOnlyKwhUsed * 10) / 10,
+    equalCapexPvOnlyCurtailedKwh: Math.round(equalCapexPvOnlyCurtailedKwh * 10) / 10,
+    gainVsEqualCapexPvOnlyPct,
+    totalCapexAed: nightEcon.totalCapexAed,
+    lcowNightShiftAedPerL: nightEcon.offGridLcowAedPerL,
+    lcowEqualCapexPvOnlyAedPerL: pvOnlyEcon.offGridLcowAedPerL,
     nightShiftLiters: Math.round(nightShiftLiters * 10) / 10,
     nightShiftKwhUsed: Math.round(nightShiftKwhUsed * 10) / 10,
     nightShiftDustLockedHours,
@@ -173,11 +254,15 @@ export interface FleetSizingRecommendation {
   recommendedPvKwp: number;
   recommendedBatteryKwh: number;
   nightShiftGainPct: number;
+  estimatedCapexAed: number;
+  estimatedOffGridLcowAedPerL: number;
+  estimatedGridLcowAedPerL: number;
+  bottledWaterPaybackYears: number | null;
 }
 
 /**
- * Recommends fleet count + solar PV + LiFePO4 battery sizing for a target community/farm
- * daily water demand at a specific Al Dhafra Atlas site (scaled from real 2025 ERA5 data).
+ * Recommends fleet count + solar PV + LiFePO4 battery sizing & indicative LCOW
+ * for a target community/farm daily water demand at a specific Al Dhafra Atlas site.
  */
 export function recommendOffGridSystem(
   targetLitersPerDay: number,
@@ -207,6 +292,15 @@ export function recommendOffGridSystem(
     (totalDailyKwhNeeded * nightShare) / (BATTERY_USABLE_DOD * BATTERY_ROUND_TRIP_EFF)
   );
 
+  const econ = computeLcowBreakdown({
+    awgUnits: unitsNeeded,
+    modelId: model.id,
+    pvKwp: recommendedPvKwp,
+    batteryKwh: recommendedBatteryKwh,
+    annualLiters: targetLitersPerDay * 365,
+    annualKwh: totalDailyKwhNeeded * 365,
+  });
+
   return {
     unitsNeeded,
     expectedDailyLitersPerUnit,
@@ -214,5 +308,9 @@ export function recommendOffGridSystem(
     recommendedPvKwp,
     recommendedBatteryKwh,
     nightShiftGainPct: site.backtest?.gainVsNaiveEqualEnergyPct ?? 0,
+    estimatedCapexAed: econ.totalCapexAed,
+    estimatedOffGridLcowAedPerL: econ.offGridLcowAedPerL,
+    estimatedGridLcowAedPerL: econ.gridLcowAedPerL,
+    bottledWaterPaybackYears: econ.bottledWaterPaybackYears,
   };
 }

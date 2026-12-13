@@ -1,8 +1,23 @@
 {
-  "generatedAt": "2026-12-13T19:08:56+04:00",
+  "generatedAt": "2026-12-13T19:27:13+04:00",
   "year": 2025,
   "referenceModel": "GEN-M1 (220 L/day rated @ 30C 80% RH, smooth ramp >=15C >=20% RH)",
-  "backtestAssumptions": "365-day 2025 ERA5 @ 20 kWh/day; 24-48h NWP forecast uncertainty modeled as sigma_T=1.5C, sigma_RH=7%",
+  "backtestAssumptions": "Synthetic Forecast-Noise Sensitivity Test on 2025 ERA5 truth (σT=1.5°C, σRH=7%, equal 20 kWh/day) — compares Perfect Oracle, NADA Forecast, Fixed Night Timer (00:00–06:00), and Naive Daytime Dispatch.",
+  "archivedForecastBacktest": {
+    "siteId": "mezairaa",
+    "siteName": "Mezaira'a (Liwa Oasis)",
+    "period": "2025-07-01 to 2025-12-31",
+    "daysEvaluated": 184,
+    "budgetKwhPerDay": 20.0,
+    "oracleLiters": 11815,
+    "realForecastLiters": 11815,
+    "fixedTimerLiters": 11580,
+    "naiveDaytimeLiters": 10615,
+    "realForecastCapturePct": 100.0,
+    "fixedTimerCapturePct": 98.0,
+    "gainVsFixedTimerPct": 2.0,
+    "gainVsNaiveDaytimePct": 11.3
+  },
   "dataSource": "Open-Meteo ERA5 Reanalysis (8,760h/site, 2025) & Copernicus GLO-30 DEM (CC-BY 4.0)",
   "sites": [
     {
@@ -26,8 +41,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 17048,
         "nadaForecastAnnualLiters": 16929,
+        "fixedNightTimerAnnualLiters": 16793,
         "naiveDaytimeAnnualLiters": 15780,
         "oracleCapturePct": 99.3,
+        "fixedTimerOracleCapturePct": 98.5,
+        "gainVsFixedTimerPct": 0.8,
         "gainVsNaiveEqualEnergyPct": 7.3
       },
       "monthly": [
@@ -174,8 +192,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 21724,
         "nadaForecastAnnualLiters": 21554,
+        "fixedNightTimerAnnualLiters": 21498,
         "naiveDaytimeAnnualLiters": 19559,
         "oracleCapturePct": 99.2,
+        "fixedTimerOracleCapturePct": 99.0,
+        "gainVsFixedTimerPct": 0.3,
         "gainVsNaiveEqualEnergyPct": 10.2
       },
       "monthly": [
@@ -322,8 +343,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 26438,
         "nadaForecastAnnualLiters": 26137,
+        "fixedNightTimerAnnualLiters": 26162,
         "naiveDaytimeAnnualLiters": 23453,
         "oracleCapturePct": 98.9,
+        "fixedTimerOracleCapturePct": 99.0,
+        "gainVsFixedTimerPct": -0.1,
         "gainVsNaiveEqualEnergyPct": 11.4
       },
       "monthly": [
@@ -470,8 +494,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 31513,
         "nadaForecastAnnualLiters": 31170,
+        "fixedNightTimerAnnualLiters": 30828,
         "naiveDaytimeAnnualLiters": 30589,
         "oracleCapturePct": 98.9,
+        "fixedTimerOracleCapturePct": 97.8,
+        "gainVsFixedTimerPct": 1.1,
         "gainVsNaiveEqualEnergyPct": 1.9
       },
       "monthly": [
@@ -618,8 +645,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 28825,
         "nadaForecastAnnualLiters": 28470,
+        "fixedNightTimerAnnualLiters": 28338,
         "naiveDaytimeAnnualLiters": 25757,
         "oracleCapturePct": 98.8,
+        "fixedTimerOracleCapturePct": 98.3,
+        "gainVsFixedTimerPct": 0.5,
         "gainVsNaiveEqualEnergyPct": 10.5
       },
       "monthly": [
@@ -766,8 +796,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 25043,
         "nadaForecastAnnualLiters": 24759,
+        "fixedNightTimerAnnualLiters": 24650,
         "naiveDaytimeAnnualLiters": 22680,
         "oracleCapturePct": 98.9,
+        "fixedTimerOracleCapturePct": 98.4,
+        "gainVsFixedTimerPct": 0.4,
         "gainVsNaiveEqualEnergyPct": 9.2
       },
       "monthly": [
@@ -914,8 +947,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 21827,
         "nadaForecastAnnualLiters": 21661,
+        "fixedNightTimerAnnualLiters": 21584,
         "naiveDaytimeAnnualLiters": 19469,
         "oracleCapturePct": 99.2,
+        "fixedTimerOracleCapturePct": 98.9,
+        "gainVsFixedTimerPct": 0.4,
         "gainVsNaiveEqualEnergyPct": 11.3
       },
       "monthly": [
@@ -1062,8 +1098,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 16194,
         "nadaForecastAnnualLiters": 16090,
+        "fixedNightTimerAnnualLiters": 15936,
         "naiveDaytimeAnnualLiters": 15077,
         "oracleCapturePct": 99.4,
+        "fixedTimerOracleCapturePct": 98.4,
+        "gainVsFixedTimerPct": 1.0,
         "gainVsNaiveEqualEnergyPct": 6.7
       },
       "monthly": [
@@ -1210,8 +1249,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 15836,
         "nadaForecastAnnualLiters": 15714,
+        "fixedNightTimerAnnualLiters": 15530,
         "naiveDaytimeAnnualLiters": 14854,
         "oracleCapturePct": 99.2,
+        "fixedTimerOracleCapturePct": 98.1,
+        "gainVsFixedTimerPct": 1.2,
         "gainVsNaiveEqualEnergyPct": 5.8
       },
       "monthly": [
@@ -1358,8 +1400,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 15999,
         "nadaForecastAnnualLiters": 15906,
+        "fixedNightTimerAnnualLiters": 15781,
         "naiveDaytimeAnnualLiters": 14929,
         "oracleCapturePct": 99.4,
+        "fixedTimerOracleCapturePct": 98.6,
+        "gainVsFixedTimerPct": 0.8,
         "gainVsNaiveEqualEnergyPct": 6.5
       },
       "monthly": [
@@ -1506,8 +1551,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 23331,
         "nadaForecastAnnualLiters": 23122,
+        "fixedNightTimerAnnualLiters": 23118,
         "naiveDaytimeAnnualLiters": 20732,
         "oracleCapturePct": 99.1,
+        "fixedTimerOracleCapturePct": 99.1,
+        "gainVsFixedTimerPct": 0.0,
         "gainVsNaiveEqualEnergyPct": 11.5
       },
       "monthly": [
@@ -1654,8 +1702,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 27753,
         "nadaForecastAnnualLiters": 27446,
+        "fixedNightTimerAnnualLiters": 27385,
         "naiveDaytimeAnnualLiters": 24548,
         "oracleCapturePct": 98.9,
+        "fixedTimerOracleCapturePct": 98.7,
+        "gainVsFixedTimerPct": 0.2,
         "gainVsNaiveEqualEnergyPct": 11.8
       },
       "monthly": [
@@ -1802,8 +1853,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 26032,
         "nadaForecastAnnualLiters": 25707,
+        "fixedNightTimerAnnualLiters": 25617,
         "naiveDaytimeAnnualLiters": 23562,
         "oracleCapturePct": 98.8,
+        "fixedTimerOracleCapturePct": 98.4,
+        "gainVsFixedTimerPct": 0.4,
         "gainVsNaiveEqualEnergyPct": 9.1
       },
       "monthly": [
@@ -1950,8 +2004,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 27489,
         "nadaForecastAnnualLiters": 27156,
+        "fixedNightTimerAnnualLiters": 27181,
         "naiveDaytimeAnnualLiters": 24259,
         "oracleCapturePct": 98.8,
+        "fixedTimerOracleCapturePct": 98.9,
+        "gainVsFixedTimerPct": -0.1,
         "gainVsNaiveEqualEnergyPct": 11.9
       },
       "monthly": [
@@ -2098,8 +2155,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 23652,
         "nadaForecastAnnualLiters": 23422,
+        "fixedNightTimerAnnualLiters": 23422,
         "naiveDaytimeAnnualLiters": 20970,
         "oracleCapturePct": 99.0,
+        "fixedTimerOracleCapturePct": 99.0,
+        "gainVsFixedTimerPct": -0.0,
         "gainVsNaiveEqualEnergyPct": 11.7
       },
       "monthly": [
@@ -2246,8 +2306,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 15350,
         "nadaForecastAnnualLiters": 15222,
+        "fixedNightTimerAnnualLiters": 15051,
         "naiveDaytimeAnnualLiters": 14442,
         "oracleCapturePct": 99.2,
+        "fixedTimerOracleCapturePct": 98.1,
+        "gainVsFixedTimerPct": 1.1,
         "gainVsNaiveEqualEnergyPct": 5.4
       },
       "monthly": [
@@ -2394,8 +2457,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 20534,
         "nadaForecastAnnualLiters": 20391,
+        "fixedNightTimerAnnualLiters": 20295,
         "naiveDaytimeAnnualLiters": 18554,
         "oracleCapturePct": 99.3,
+        "fixedTimerOracleCapturePct": 98.8,
+        "gainVsFixedTimerPct": 0.5,
         "gainVsNaiveEqualEnergyPct": 9.9
       },
       "monthly": [
@@ -2542,8 +2608,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 15237,
         "nadaForecastAnnualLiters": 15144,
+        "fixedNightTimerAnnualLiters": 14968,
         "naiveDaytimeAnnualLiters": 14314,
         "oracleCapturePct": 99.4,
+        "fixedTimerOracleCapturePct": 98.2,
+        "gainVsFixedTimerPct": 1.2,
         "gainVsNaiveEqualEnergyPct": 5.8
       },
       "monthly": [
@@ -2690,8 +2759,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 27196,
         "nadaForecastAnnualLiters": 26830,
+        "fixedNightTimerAnnualLiters": 26811,
         "naiveDaytimeAnnualLiters": 24478,
         "oracleCapturePct": 98.7,
+        "fixedTimerOracleCapturePct": 98.6,
+        "gainVsFixedTimerPct": 0.1,
         "gainVsNaiveEqualEnergyPct": 9.6
       },
       "monthly": [
@@ -2838,8 +2910,11 @@
         "budgetKwhPerDay": 20.0,
         "oracleAnnualLiters": 16561,
         "nadaForecastAnnualLiters": 16457,
+        "fixedNightTimerAnnualLiters": 16329,
         "naiveDaytimeAnnualLiters": 15373,
         "oracleCapturePct": 99.4,
+        "fixedTimerOracleCapturePct": 98.6,
+        "gainVsFixedTimerPct": 0.8,
         "gainVsNaiveEqualEnergyPct": 7.0
       },
       "monthly": [

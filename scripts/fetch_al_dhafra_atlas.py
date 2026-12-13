@@ -154,6 +154,8 @@ def main() -> None:
 
     # 2. Fetch full-year 2025 ERA5 archive + shortwave_radiation in batches of 4
     atlas_sites = []
+    mezairaa_truth_daily: dict[str, list[tuple[int, float, float]]] = {}
+    mezairaa_elev_m = 135.0
     for start in range(0, len(LOCATIONS), 4):
         batch = LOCATIONS[start : start + 4]
         b_lats = ",".join(str(loc["lat"]) for loc in batch)
@@ -221,14 +223,19 @@ def main() -> None:
                     m_liters[month] += l_hr
                     m_kwh[month] += kwh_hr
 
-            # 365-Day Backtest: Oracle vs NADA Forecast (sigma_T=1.5C, sigma_RH=7%) vs Naive Daytime
+            # 365-Day Synthetic Forecast-Noise Sensitivity Test + Fixed Night Timer + Naive Daytime
             rng = random.Random(42 + site_idx * 1009)
             oracle_annual_l = 0.0
             nada_forecast_annual_l = 0.0
+            fixed_night_timer_annual_l = 0.0
             naive_daytime_annual_l = 0.0
 
             # Daytime-first hour order: 08:00..23:00 then 00:00..07:00
             daytime_order_hours = list(range(8, 24)) + list(range(0, 8))
+            # Dumb Fixed Night Timer clock priority (zero forecast): 00:00..06:00 first, then adjacent night hours
+            fixed_night_order_hours = [
+                0, 1, 2, 3, 4, 5, 6, 23, 22, 7, 21, 20, 8, 19, 18, 9, 17, 16, 10, 15, 14, 11, 13, 12
+            ]
 
             for day_key in sorted(daily_groups.keys()):
                 day_entries = daily_groups[day_key]
@@ -246,7 +253,7 @@ def main() -> None:
                     oracle_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
                 )
 
-                # NADA 24-48h Forecast ranking (perturbed with realistic NWP uncertainty)
+                # NADA Forecast-Noise Sensitivity ranking (synthetic sigma_T=1.5C, sigma_RH=7%)
                 fc_scores = []
                 for i, (_, t, r) in enumerate(day_entries):
                     t_fc = t + rng.gauss(0.0, 1.5)
@@ -258,8 +265,17 @@ def main() -> None:
                     fc_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
                 )
 
-                # Naive Equal-Energy Daytime Dispatch (08:00 onward using exact same 20 kWh budget)
                 hour_to_idx = {h: idx for idx, (h, _, _) in enumerate(day_entries)}
+
+                # Dumb Fixed Night Timer (00:00–06:00 priority, no forecast, exact same 20 kWh budget)
+                fixed_timer_rank = [
+                    hour_to_idx[h] for h in fixed_night_order_hours if h in hour_to_idx
+                ]
+                fixed_night_timer_annual_l += run_daily_knapsack_realized(
+                    fixed_timer_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
+                )
+
+                # Naive Equal-Energy Daytime Dispatch (08:00 onward using exact same 20 kWh budget)
                 naive_rank = [hour_to_idx[h] for h in daytime_order_hours if h in hour_to_idx]
                 naive_daytime_annual_l += run_daily_knapsack_realized(
                     naive_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
@@ -268,6 +284,20 @@ def main() -> None:
             oracle_capture_pct = (
                 round((nada_forecast_annual_l / oracle_annual_l) * 100.0, 1)
                 if oracle_annual_l > 0
+                else 0.0
+            )
+            fixed_timer_oracle_capture_pct = (
+                round((fixed_night_timer_annual_l / oracle_annual_l) * 100.0, 1)
+                if oracle_annual_l > 0
+                else 0.0
+            )
+            gain_vs_fixed_timer_pct = (
+                round(
+                    ((nada_forecast_annual_l - fixed_night_timer_annual_l) / fixed_night_timer_annual_l)
+                    * 100.0,
+                    1,
+                )
+                if fixed_night_timer_annual_l > 0
                 else 0.0
             )
             gain_vs_naive_pct = (
@@ -315,6 +345,10 @@ def main() -> None:
                 annual_solar_wh += m_solar_wh[m]
                 annual_cnt += m_cnt[m]
 
+            if loc["id"] == "mezairaa":
+                mezairaa_truth_daily = daily_groups
+                mezairaa_elev_m = elev_m
+
             atlas_sites.append(
                 {
                     **loc,
@@ -331,23 +365,136 @@ def main() -> None:
                         "budgetKwhPerDay": EQUAL_ENERGY_BUDGET_KWH_DAY,
                         "oracleAnnualLiters": round(oracle_annual_l),
                         "nadaForecastAnnualLiters": round(nada_forecast_annual_l),
+                        "fixedNightTimerAnnualLiters": round(fixed_night_timer_annual_l),
                         "naiveDaytimeAnnualLiters": round(naive_daytime_annual_l),
                         "oracleCapturePct": oracle_capture_pct,
+                        "fixedTimerOracleCapturePct": fixed_timer_oracle_capture_pct,
+                        "gainVsFixedTimerPct": gain_vs_fixed_timer_pct,
                         "gainVsNaiveEqualEnergyPct": gain_vs_naive_pct,
                     },
                     "monthly": monthly,
                 }
             )
             print(
-                f"  -> {loc['id']}: {round(annual_liters/365.0,1)} L/d | DayRH={atlas_sites[-1]['daytimeMeanRhPct']}% vs NightRH={atlas_sites[-1]['nighttimeMeanRhPct']}% | OracleCapture={oracle_capture_pct}% (+{gain_vs_naive_pct}% vs Naive)"
+                f"  -> {loc['id']}: {round(annual_liters/365.0,1)} L/d | NADA={oracle_capture_pct}% Oracle vs FixedNightTimer={fixed_timer_oracle_capture_pct}% ({gain_vs_fixed_timer_pct:+.1f}% vs Timer, +{gain_vs_naive_pct}% vs NaiveDay)"
             )
         time.sleep(0.8)
+
+    # 2b. Real Archived NWP Forecast Backtest for Mezaira'a (H2 2025: 2025-07-01 .. 2025-12-31)
+    archived_forecast_backtest = None
+    try:
+        print("Fetching real Open-Meteo Historical Forecast Archive for Mezaira'a (2025-07-01 to 2025-12-31)...")
+        hf_url = (
+            "https://historical-forecast-api.open-meteo.com/v1/forecast?"
+            "latitude=23.1435&longitude=53.7881&start_date=2025-07-01&end_date=2025-12-31"
+            "&hourly=temperature_2m,relative_humidity_2m&timezone=Asia%2FDubai"
+        )
+        hf_payload = fetch_json(hf_url)
+        hf_hourly = hf_payload["hourly"]
+        hf_daily: dict[str, dict[int, tuple[float, float]]] = {}
+        for t_str, ft, frh in zip(
+            hf_hourly["time"],
+            hf_hourly["temperature_2m"],
+            hf_hourly["relative_humidity_2m"],
+        ):
+            if ft is None or frh is None:
+                continue
+            d_key = t_str[:10]
+            hr = int(t_str[11:13])
+            hf_daily.setdefault(d_key, {})[hr] = (float(ft), float(frh))
+
+        daytime_order_hours = list(range(8, 24)) + list(range(0, 8))
+        fixed_night_order_hours = [
+            0, 1, 2, 3, 4, 5, 6, 23, 22, 7, 21, 20, 8, 19, 18, 9, 17, 16, 10, 15, 14, 11, 13, 12
+        ]
+
+        hf_days = 0
+        hf_oracle_l = 0.0
+        hf_real_fc_l = 0.0
+        hf_fixed_timer_l = 0.0
+        hf_naive_day_l = 0.0
+
+        for d_key in sorted(mezairaa_truth_daily.keys()):
+            if d_key not in hf_daily:
+                continue
+            truth_entries = mezairaa_truth_daily[d_key]
+            fc_map = hf_daily[d_key]
+            if len(truth_entries) < 20 or len(fc_map) < 20:
+                continue
+            hf_days += 1
+            actual_perf = [hourly_gen_m1(t, r, mezairaa_elev_m) for (_, t, r) in truth_entries]
+            hour_to_idx = {h: idx for idx, (h, _, _) in enumerate(truth_entries)}
+
+            oracle_rank = sorted(
+                range(len(truth_entries)),
+                key=lambda i: actual_perf[i][3],
+                reverse=True,
+            )
+            hf_oracle_l += run_daily_knapsack_realized(
+                oracle_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
+            )
+
+            fc_scores = []
+            for i, (h, _, _) in enumerate(truth_entries):
+                if h in fc_map:
+                    ft, frh = fc_map[h]
+                    _, _, _, fc_eff = hourly_gen_m1(ft, frh, mezairaa_elev_m)
+                else:
+                    fc_eff = 0.0
+                fc_scores.append((fc_eff, i))
+            fc_rank = [idx for (_, idx) in sorted(fc_scores, reverse=True)]
+            hf_real_fc_l += run_daily_knapsack_realized(
+                fc_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
+            )
+
+            fixed_rank = [hour_to_idx[h] for h in fixed_night_order_hours if h in hour_to_idx]
+            hf_fixed_timer_l += run_daily_knapsack_realized(
+                fixed_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
+            )
+
+            naive_rank = [hour_to_idx[h] for h in daytime_order_hours if h in hour_to_idx]
+            hf_naive_day_l += run_daily_knapsack_realized(
+                naive_rank, actual_perf, EQUAL_ENERGY_BUDGET_KWH_DAY
+            )
+
+        if hf_days >= 30 and hf_oracle_l > 0:
+            archived_forecast_backtest = {
+                "siteId": "mezairaa",
+                "siteName": "Mezaira'a (Liwa Oasis)",
+                "period": "2025-07-01 to 2025-12-31",
+                "daysEvaluated": hf_days,
+                "budgetKwhPerDay": EQUAL_ENERGY_BUDGET_KWH_DAY,
+                "oracleLiters": round(hf_oracle_l),
+                "realForecastLiters": round(hf_real_fc_l),
+                "fixedTimerLiters": round(hf_fixed_timer_l),
+                "naiveDaytimeLiters": round(hf_naive_day_l),
+                "realForecastCapturePct": round((hf_real_fc_l / hf_oracle_l) * 100.0, 1),
+                "fixedTimerCapturePct": round((hf_fixed_timer_l / hf_oracle_l) * 100.0, 1),
+                "gainVsFixedTimerPct": round(
+                    ((hf_real_fc_l - hf_fixed_timer_l) / hf_fixed_timer_l) * 100.0, 1
+                )
+                if hf_fixed_timer_l > 0
+                else 0.0,
+                "gainVsNaiveDaytimePct": round(
+                    ((hf_real_fc_l - hf_naive_day_l) / hf_naive_day_l) * 100.0, 1
+                )
+                if hf_naive_day_l > 0
+                else 0.0,
+            }
+            print(
+                f"  -> Real Archived Forecast Backtest ({hf_days}d): RealFC={archived_forecast_backtest['realForecastCapturePct']}% Oracle vs FixedTimer={archived_forecast_backtest['fixedTimerCapturePct']}% ({archived_forecast_backtest['gainVsFixedTimerPct']:+.1f}% vs Timer, +{archived_forecast_backtest['gainVsNaiveDaytimePct']}% vs Naive)"
+            )
+        else:
+            print(f"Historical Forecast Archive insufficient days ({hf_days}); skipping.")
+    except Exception as exc:
+        print(f"Historical Forecast Archive unavailable ({exc}); retaining disclosure.")
 
     atlas_out = {
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%S+04:00"),
         "year": 2025,
         "referenceModel": "GEN-M1 (220 L/day rated @ 30C 80% RH, smooth ramp >=15C >=20% RH)",
-        "backtestAssumptions": "365-day 2025 ERA5 @ 20 kWh/day; 24-48h NWP forecast uncertainty modeled as sigma_T=1.5C, sigma_RH=7%",
+        "backtestAssumptions": "Synthetic Forecast-Noise Sensitivity Test on 2025 ERA5 truth (σT=1.5°C, σRH=7%, equal 20 kWh/day) — compares Perfect Oracle, NADA Forecast, Fixed Night Timer (00:00–06:00), and Naive Daytime Dispatch.",
+        "archivedForecastBacktest": archived_forecast_backtest,
         "dataSource": "Open-Meteo ERA5 Reanalysis (8,760h/site, 2025) & Copernicus GLO-30 DEM (CC-BY 4.0)",
         "sites": atlas_sites,
     }

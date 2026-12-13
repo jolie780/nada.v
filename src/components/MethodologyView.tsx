@@ -1,7 +1,9 @@
 "use client";
 
 import React from "react";
-import { MA_HAWA_MODELS } from "@/lib/awgModels";
+import { MA_HAWA_MODELS, getAwgModel } from "@/lib/awgModels";
+import { WATER_BENCHMARKS_AED_PER_L } from "@/lib/economics";
+import { recommendOffGridSystem } from "@/lib/solarSizing";
 import type { AtlasDataset } from "@/lib/types";
 
 interface MethodologyViewProps {
@@ -14,29 +16,85 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
 
   const featuredIds = ["dalma", "al-mirfa", "ruwais", "madinat-zayed", "mezairaa", "qasr-al-sarab"];
   const featuredSites = atlas.sites.filter((s) => featuredIds.includes(s.id));
+  const hf = atlas.archivedForecastBacktest;
+  const genM1 = getAwgModel("gen-m1");
+  const siteLcows = atlas.sites.map((s) =>
+    recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1).estimatedOffGridLcowAedPerL
+  );
+  const minOffGridLcow = Math.min(...siteLcows).toFixed(2);
+  const maxOffGridLcow = Math.max(...siteLcows).toFixed(2);
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5 text-sm">
       <div className="bg-white border border-[#E5E3DC] rounded-xl p-5 sm:p-6 space-y-2">
         <h2 className="text-lg font-bold text-[#111827]">
           {isAr
-            ? "التحقق التاريخي، حدود الدقة (±١٥٪)، والمنهجية العلمية"
-            : "365-Day Backtest Validation, Model Uncertainty (±15%) & Licensing"}
+            ? "التحقق التاريخي، اختبار المؤقت الليلي الثابت، والاقتصاديات الشفافة"
+            : "Backtest Validation, Fixed-Timer Baseline, Economics & Honest Disclosures"}
         </h2>
         <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
           {isAr
-            ? "يعرض هذا القسم بشكل شفاف حدود النموذج الفيزيائي، نتائج الاختبار المرجعي لعام ٢٠٢٥ عبر ٣٦٥ يوماً، وخطة الانتقال من البيانات المفتوحة غير التجارية إلى التشغيل البلدي والربط الآلي."
-            : "NADA separates verified open inputs from thermodynamic modeling assumptions, explicitly discloses a ±15% uncalibrated yield band, and validates scheduling accuracy across 365 days of 2025 Al Dhafra ERA5 weather."}
+            ? "يعرض هذا القسم النتائج الصريحة لمقارنة ندى مع المؤقت الليلي الثابت (٠٠:٠٠–٠٦:٠٠)، ويميز بين الأرشيف الحقيقي للتوقعات واختبار الحساسية الاصطناعي، ويفصح عن الافتراضات الفيزيائية والمالية."
+            : "NADA separates verified open inputs from uncalibrated modeling assumptions, tests forecast dispatch against both a dumb 00:00–06:00 night timer and daytime operation, and benchmarks off-grid water costs transparently."}
         </p>
       </div>
 
-      {/* 1. 365-Day Backtest Table */}
+      {/* 0. Real Archived NWP Forecast Backtest (if available) */}
+      {hf && (
+        <div className="bg-teal-50/50 border border-teal-200 rounded-xl p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-bold text-[#0F766E]">
+              {isAr
+                ? `اختبار التوقعات التاريخية الحقيقية (${hf.siteName} • ${hf.period})`
+                : `Real Archived NWP Forecast Backtest (${hf.siteName} • ${hf.period}, ${hf.daysEvaluated} days)`}
+            </h3>
+            <span className="text-[11px] font-mono bg-white border border-teal-200 text-[#0F766E] px-2.5 py-0.5 rounded-full">
+              Equal {hf.budgetKwhPerDay} kWh/day vs 2025 ERA5 Truth
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
+            <div className="bg-white border border-teal-100 rounded-lg p-3">
+              <span className="text-gray-500 block">Perfect Oracle</span>
+              <span className="text-base font-bold font-mono text-[#111827]">
+                {hf.oracleLiters.toLocaleString()} L
+              </span>
+            </div>
+            <div className="bg-white border border-teal-200 rounded-lg p-3">
+              <span className="text-[#0F766E] font-medium block">Real Archived Forecast</span>
+              <span className="text-base font-bold font-mono text-[#0F766E]">
+                {hf.realForecastLiters.toLocaleString()} L ({hf.realForecastCapturePct}%)
+              </span>
+            </div>
+            <div className="bg-white border border-teal-100 rounded-lg p-3">
+              <span className="text-gray-600 block">Fixed Timer (00–06h)</span>
+              <span className="text-base font-bold font-mono text-[#0369A1]">
+                {hf.fixedTimerLiters.toLocaleString()} L ({hf.fixedTimerCapturePct}%)
+              </span>
+            </div>
+            <div className="bg-white border border-teal-100 rounded-lg p-3">
+              <span className="text-gray-500 block">Naive Daytime</span>
+              <span className="text-base font-bold font-mono text-gray-700">
+                {hf.naiveDaytimeLiters.toLocaleString()} L
+              </span>
+            </div>
+          </div>
+          <p className="text-xs text-teal-950 leading-relaxed">
+            <strong>Key finding:</strong> Real Open-Meteo archived forecasts captured{" "}
+            <strong>{hf.realForecastCapturePct}%</strong> of oracle water (+{hf.gainVsNaiveDaytimePct}%
+            vs daytime, {hf.gainVsFixedTimerPct >= 0 ? "+" : ""}
+            {hf.gainVsFixedTimerPct}% vs a dumb 00:00–06:00 night timer).{" "}
+            <em>Disclosure:</em> Open-Meteo&apos;s Historical Forecast Archive stitches operational short-range model runs, so 48h-ahead forecast error in mobile coastal fronts can be slightly wider.
+          </p>
+        </div>
+      )}
+
+      {/* 1. Synthetic Forecast-Noise Sensitivity Test Table */}
       <div className="bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
           <h3 className="text-sm font-bold text-[#111827]">
             {isAr
-              ? "١. اختبار ٣٦٥ يوماً (بيانات ٢٠٢٥ عند طاقة متساوية ٢٠ ك.و.س/يوم)"
-              : "1. 365-Day 2025 Forecast Backtest (GEN-M1 @ Equal 20 kWh/day)"}
+              ? "١. اختبار الحساسية لضوضاء التنبؤ عبر ٣٦٥ يوماً (بيانات ٢٠٢٥، ٢٠ ك.و.س/يوم)"
+              : "1. Synthetic Forecast-Noise Sensitivity Test (365-Day 2025 ERA5 @ 20 kWh/day)"}
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">{atlas.backtestAssumptions}</p>
         </div>
@@ -45,25 +103,34 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500">
                 <th className="py-2.5 px-4 text-start font-medium">Al Dhafra Site</th>
-                <th className="py-2.5 px-4 text-end font-medium">Perfect Oracle (L/yr)</th>
-                <th className="py-2.5 px-4 text-end font-medium">NADA Forecast (L/yr)</th>
-                <th className="py-2.5 px-4 text-end font-medium">Naive Daytime (L/yr)</th>
-                <th className="py-2.5 px-4 text-end font-medium">Oracle Capture</th>
-                <th className="py-2.5 px-4 text-end font-medium">Equal-kWh Gain</th>
+                <th className="py-2.5 px-3 text-end font-medium">Oracle (L/yr)</th>
+                <th className="py-2.5 px-3 text-end font-medium">NADA Synthetic (L/yr)</th>
+                <th className="py-2.5 px-3 text-end font-medium">Fixed Timer 00–06 (L/yr)</th>
+                <th className="py-2.5 px-3 text-end font-medium">Naive Day (L/yr)</th>
+                <th className="py-2.5 px-3 text-end font-medium">NADA vs Timer</th>
+                <th className="py-2.5 px-4 text-end font-medium">NADA vs Day</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2F0EA]">
               {featuredSites.map((s) => (
                 <tr key={s.id}>
                   <td className="py-2.5 px-4 font-semibold text-[#111827]">{s.nameEn}</td>
-                  <td className="py-2.5 px-4 text-end font-mono">{s.backtest.oracleAnnualLiters.toLocaleString()}</td>
-                  <td className="py-2.5 px-4 text-end font-mono text-[#0F766E] font-semibold">
-                    {s.backtest.nadaForecastAnnualLiters.toLocaleString()}
+                  <td className="py-2.5 px-3 text-end font-mono">
+                    {s.backtest.oracleAnnualLiters.toLocaleString()}
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono text-gray-600">
+                  <td className="py-2.5 px-3 text-end font-mono text-[#0F766E] font-semibold">
+                    {s.backtest.nadaForecastAnnualLiters.toLocaleString()} ({s.backtest.oracleCapturePct}%)
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-[#0369A1]">
+                    {s.backtest.fixedNightTimerAnnualLiters.toLocaleString()} ({s.backtest.fixedTimerOracleCapturePct}%)
+                  </td>
+                  <td className="py-2.5 px-3 text-end font-mono text-gray-600">
                     {s.backtest.naiveDaytimeAnnualLiters.toLocaleString()}
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono font-semibold">{s.backtest.oracleCapturePct}%</td>
+                  <td className="py-2.5 px-3 text-end font-mono font-semibold text-gray-800">
+                    {s.backtest.gainVsFixedTimerPct >= 0 ? "+" : ""}
+                    {s.backtest.gainVsFixedTimerPct}%
+                  </td>
                   <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
                     +{s.backtest.gainVsNaiveEqualEnergyPct}%
                   </td>
@@ -72,12 +139,17 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
             </tbody>
           </table>
         </div>
+        <div className="px-5 py-3 bg-[#FAF9F6] border-t border-[#EFECE6] text-xs text-gray-700 leading-relaxed">
+          <strong>Honest Scientific Takeaway:</strong> In Al Dhafra&apos;s highly repetitive desert diurnal cycle, a dumb clock timer fixed to <code className="font-mono">00:00–06:00</code> with zero forecast already captures <strong>97.8%–99.1%</strong> of oracle efficiency, leaving only <strong>-0.1% to +2.0%</strong> extra water from forecast optimization alone. Therefore, NADA&apos;s real engineering value lies in: (1) <strong>Site Selection</strong> across Al Dhafra&apos;s 3× coastal-to-desert yield gradient, (2) <strong>Equal-CAPEX Off-Grid Solar + Battery Sizing</strong> (avoiding daytime losses), and (3) <strong>CAMS PM₁₀ Dust Lockout</strong>, which a dumb night wall-timer cannot do during shamal storms.
+        </div>
       </div>
 
-      {/* 2. Smooth Ramp Thermodynamics & Uncertainty Disclosure */}
+      {/* 2. Uncalibrated Physics & Assumption Disclosure */}
       <div className="bg-white border border-[#E5E3DC] rounded-xl p-5 sm:p-6 space-y-3">
         <h3 className="text-sm font-bold text-[#111827]">
-          {isAr ? "٢. الديناميكا الحرارية وهامش الخطأ (±١٥٪)" : "2. ASHRAE Thermodynamics, Smooth Cutoff Ramp & ±15% Uncertainty"}
+          {isAr
+            ? "٢. الديناميكا الحرارية والافتراضات الفيزيائية غير المعايرة (±١٥٪)"
+            : "2. Psychrometric Model & Uncalibrated Physical Assumptions (±15% Band)"}
         </h3>
         <div className="bg-[#F8F7F4] border border-[#E5E3DC] rounded-lg p-4 font-mono text-xs text-gray-800 space-y-1.5 overflow-x-auto">
           <div>ΔW = W(T, RH, P_elev) − W_sat(T_coil = 2.5°C)   |   L/h = rated · (ΔW / ΔW_ref) · ramp(T, RH)</div>
@@ -86,8 +158,8 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
         </div>
         <p className="text-xs text-gray-600 leading-relaxed">
           {isAr
-            ? "تمت معايرة المعادلات على نقطة المرجع المنشورة لماء الهوا (5 L/kWh عند 30°C و 80% رطوبة)، ونُفصح صراحةً عن نطاق عدم يقين ±15% لحين المعايرة الميدانية مع منحنيات الغرفة المناخية لجهاز GEN-M1."
-            : "Calibrated to Ma Hawa's published 5 L/kWh reference point (30°C, 80% RH) with smooth low-load derating near unit cutoffs. Because coil bypass factor and defrost duty vary by chassis, NADA reports an explicit ±15% yield uncertainty band until calibrated against Ma Hawa psychrometric chamber curves."}
+            ? "إفصاح صريح: نقطة المرجع 0.20 kWh/L (5 L/kWh عند 30°C و 80% رطوبة)، ودرجة حرارة الملف التقديرية 2.5°C، ونطاق ±15% هي افتراضات هندسية تقديرية وليست مشتقة من اختبار معملي لجهاز Ma Hawa. تغلق الفجوة عبر منحنى الأداء الفعلي من Ma Hawa أو مسجل بيانات ميداني لمدة 7 أيام."
+            : "Explicit Disclosure: The 0.20 kWh/L reference anchor (30°C/80% RH), 2.5°C coil surface temperature, smooth low-load ramp, and ±15% uncertainty band are uncalibrated engineering assumptions — not empirically derived from a bench test. What closes this gap: obtaining a Ma Hawa psychrometric chamber T/RH performance curve or logging a 7-day flow-meter + kWh field trial on one unit in Liwa."}
         </p>
       </div>
 
@@ -104,7 +176,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 <th className="py-2.5 px-4 text-start font-medium">Tier</th>
                 <th className="py-2.5 px-4 text-end font-medium">Rated Max</th>
                 <th className="py-2.5 px-4 text-end font-medium">Cutoff (T / RH)</th>
-                <th className="py-2.5 px-4 text-end font-medium">Optimal Reference</th>
+                <th className="py-2.5 px-4 text-end font-medium">Modeled Optimal Ref</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2F0EA]">
@@ -115,7 +187,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                   <td className="py-2.5 px-4 text-end font-mono">{m.ratedLitersPerDay.toLocaleString()} L/day</td>
                   <td className="py-2.5 px-4 text-end font-mono">≥ {m.minTempC}°C / ≥ {m.minRhPct}%</td>
                   <td className="py-2.5 px-4 text-end font-mono text-[#0F766E]">
-                    5.0 L/kWh (0.20 kWh/L)
+                    5.0 L/kWh (0.20 kWh/L assumption)
                   </td>
                 </tr>
               ))}
@@ -124,38 +196,93 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
         </div>
       </div>
 
-      {/* 4. Honest Track 1 Scope, Control Loop & Commercial Licensing */}
+      {/* 4. Indicative Economics & Water Cost Benchmarks */}
+      <div className="bg-white border border-[#E5E3DC] rounded-xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
+          <h3 className="text-sm font-bold text-[#111827]">
+            4. Indicative UAE Economics &amp; Water Cost Benchmark (AED / Liter)
+          </h3>
+          <p className="text-xs text-gray-500 mt-0.5">
+            CAPEX planning assumptions (editable in Simulator): PV AED 3,200/kWp, LiFePO₄ AED 1,350/kWh, GEN-M1 ~AED 55k (10-yr PV/AWG life, 7-yr battery, 4%/yr O&amp;M).
+          </p>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs tabular-nums border-collapse">
+            <thead>
+              <tr className="border-b border-[#EFECE6] text-gray-500">
+                <th className="py-2.5 px-4 text-start font-medium">Water Supply Pathway</th>
+                <th className="py-2.5 px-4 text-end font-medium">Indicative Cost Range</th>
+                <th className="py-2.5 px-4 text-start font-medium">Honest Al Dhafra Fit</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F2F0EA]">
+              <tr>
+                <td className="py-2.5 px-4 font-medium">UAE Bottled Potable Water (500 mL–1.5 L)</td>
+                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
+                  AED {WATER_BENCHMARKS_AED_PER_L.bottledMin.toFixed(2)}–{WATER_BENCHMARKS_AED_PER_L.bottledMax.toFixed(2)}/L
+                </td>
+                <td className="py-2.5 px-4 text-[#0F766E] font-medium">
+                  Strong fit: AWG beats bottled water across all coastal &amp; oasis sites
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium">NADA Solar + Battery AWG (1× GEN-M1 across 20 sites)</td>
+                <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#0F766E]">
+                  AED {minOffGridLcow}–{maxOffGridLcow}/L
+                </td>
+                <td className="py-2.5 px-4 text-gray-600">
+                  Varies 3× by site humidity &amp; battery sizing (interactive calculator in Tab 1 &amp; 2)
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium">Desert Tanker / Trucked Potable Water</td>
+                <td className="py-2.5 px-4 text-end font-mono">
+                  AED {WATER_BENCHMARKS_AED_PER_L.truckedMin.toFixed(2)}–{WATER_BENCHMARKS_AED_PER_L.truckedMax.toFixed(2)}/L
+                </td>
+                <td className="py-2.5 px-4 text-gray-600">
+                  Cheaper on main roads; solar AWG only competes at very remote off-grid outposts
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium">Agricultural Well + Brackish RO</td>
+                <td className="py-2.5 px-4 text-end font-mono">
+                  AED {WATER_BENCHMARKS_AED_PER_L.farmRoMin.toFixed(2)}–{WATER_BENCHMARKS_AED_PER_L.farmRoMax.toFixed(2)}/L
+                </td>
+                <td className="py-2.5 px-4 text-gray-600">
+                  Not for crop irrigation — use AWGs for clean human drinking water, not palm irrigation
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 5. Honest Scope, Control Loop & Commercial Licensing */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         <div className="bg-white border border-[#E5E3DC] rounded-xl p-5 space-y-2">
           <h3 className="text-sm font-bold text-[#111827]">
-            4. Honest Track 1 Scope &amp; Control Architecture
+            5. Honest Track 1 Scope &amp; Control Architecture
           </h3>
           <ul className="text-xs text-gray-600 space-y-1.5 list-disc list-inside leading-relaxed">
             <li>
-              <strong>What NADA directly achieves:</strong> Cuts wasted energy on off-grid solar/battery AWGs (+7–12% more water per kWh inland), prevents avoidable pre-filter dust wear via CAMS PM₁₀ lockouts, and identifies viable deployment sites.
+              <strong>Primary Value:</strong> Quantifies Al Dhafra siting suitability, sizes off-grid solar vs. battery honestly on equal AED CAPEX, and skips shamal dust storms via CAMS PM₁₀ lockouts.
             </li>
             <li>
-              <strong>Indirect pollution impact:</strong> Guides farms &amp; communities toward viable AWG deployment that displaces bottled water and brackish RO abstraction—without overclaiming direct pollution elimination.
-            </li>
-            <li>
-              <strong>Automated Control Loop:</strong> Built-in <code className="font-mono">GET /api/schedule</code> JSON endpoint lets low-cost Shelly/Tuya Wi-Fi relays or Modbus PLCs automate switching with zero manual effort.
+              <strong>Automated Control Loop:</strong> <code className="font-mono">GET /api/schedule</code> provides a standard polling payload for Shelly/Tuya Wi-Fi contactors or Modbus PLCs.
             </li>
           </ul>
         </div>
 
         <div className="bg-white border border-[#E5E3DC] rounded-xl p-5 space-y-2">
           <h3 className="text-sm font-bold text-[#111827]">
-            5. Data Limitations &amp; Production Licensing Path
+            6. Data Resolution &amp; Production Licensing Path
           </h3>
           <ul className="text-xs text-gray-600 space-y-1.5 list-disc list-inside leading-relaxed">
             <li>
-              <strong>Spatial Resolution:</strong> ERA5 (~25 km) and CAMS (~40 km) smooth micro-coastline humidity and localized road dust plumes; field validation with local weather stations / Ma Hawa telemetry is recommended for final commissioning.
+              <strong>Spatial Resolution:</strong> ERA5 (~25 km) &amp; CAMS (~40 km) smooth micro-coastline humidity and road dust; field stations or Ma Hawa unit telemetry refine commissioning.
             </li>
             <li>
-              <strong>Open-Meteo Free Tier Notice:</strong> Used strictly for non-commercial hackathon prototyping under CC-BY 4.0.
-            </li>
-            <li>
-              <strong>Deployment Path:</strong> Commercial municipal rollout upgrades cleanly to an Open-Meteo Commercial API license or UAE National Center of Meteorology (NCM) live station feed.
+              <strong>Open-Meteo Free Tier Notice:</strong> Used strictly for non-commercial prototyping under CC-BY 4.0; commercial deployment upgrades to Open-Meteo Commercial or UAE NCM station feeds.
             </li>
           </ul>
         </div>

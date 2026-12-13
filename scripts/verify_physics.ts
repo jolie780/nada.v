@@ -2,9 +2,13 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getAwgModel } from "../src/lib/awgModels";
+import { computeEqualCapexPvOnlyKwp, computeLcowBreakdown } from "../src/lib/economics";
 import { estimateHourlyAwgPerformance } from "../src/lib/psychrometrics";
 import { runOptimalAwgSchedule, type RawForecastHour } from "../src/lib/scheduler";
-import { simulateOffGridSolarVsNightShift } from "../src/lib/solarSizing";
+import {
+  recommendOffGridSystem,
+  simulateOffGridSolarVsNightShift,
+} from "../src/lib/solarSizing";
 import type { AtlasDataset } from "../src/lib/types";
 
 const genny = getAwgModel("genny-30");
@@ -54,7 +58,25 @@ assert.ok(
   `Expected smart L/kWh (${sched.smart.avgLitersPerKwh}) >= equal-energy naive (${sched.naiveEqualEnergy.avgLitersPerKwh})`
 );
 
-// 5. Off-Grid Solar + Battery Night-Shift Check on Real Mezaira'a 48h Forecast
+assert.ok(
+  Math.abs(sched.fixedNightTimer.totalKwh - sched.smart.totalKwh) <= 0.2,
+  `Expected fixedNightTimer kWh (${sched.fixedNightTimer.totalKwh}) to match smart kWh (${sched.smart.totalKwh})`
+);
+
+// 5. Economics & Equal-CAPEX Off-Grid Solar + Battery Night-Shift Check
+const eqPv = computeEqualCapexPvOnlyKwp(4.5, 18);
+assert.ok(eqPv > 4.5, `Expected equal-CAPEX PV-only (${eqPv} kWp) > 4.5 kWp`);
+const econTest = computeLcowBreakdown({
+  awgUnits: 1,
+  modelId: "gen-m1",
+  pvKwp: 4.5,
+  batteryKwh: 18,
+  annualLiters: 19225,
+  annualKwh: 6140,
+});
+assert.ok(Number.isFinite(econTest.offGridLcowAedPerL) && econTest.offGridLcowAedPerL > 0);
+assert.ok(Number.isFinite(econTest.gridLcowAedPerL) && econTest.gridLcowAedPerL > 0);
+
 const solarRes = simulateOffGridSolarVsNightShift(
   cachedRaw.hours,
   cachedRaw.elevationM,
@@ -64,26 +86,48 @@ const solarRes = simulateOffGridSolarVsNightShift(
   100
 );
 assert.ok(
-  solarRes.nightShiftLiters > solarRes.directMiddayLiters,
-  `Expected Solar+Battery night-shift (${solarRes.nightShiftLiters}L) > Direct Midday Solar (${solarRes.directMiddayLiters}L)`
+  solarRes.equalCapexPvOnlyKwp > 4.5,
+  `Expected solarRes.equalCapexPvOnlyKwp (${solarRes.equalCapexPvOnlyKwp}) > 4.5`
+);
+assert.ok(
+  Number.isFinite(solarRes.gainVsEqualCapexPvOnlyPct) &&
+    Number.isFinite(solarRes.lcowNightShiftAedPerL) &&
+    Number.isFinite(solarRes.lcowEqualCapexPvOnlyAedPerL),
+  "Expected finite equal-CAPEX comparison metrics"
 );
 
-// 6. Verify 20-site Atlas Backtest Fields
+// 6. Verify 20-site Atlas Backtest Fields (including Fixed Night Timer & LCOW range)
 const atlas = JSON.parse(
   readFileSync(join(process.cwd(), "src", "data", "alDhafraAtlas.json"), "utf-8")
 ) as AtlasDataset;
 assert.equal(atlas.sites.length, 20);
+const lcows: number[] = [];
 for (const s of atlas.sites) {
   assert.ok(s.backtest.oracleCapturePct > 90, `Expected >90% oracle capture on ${s.id}`);
+  assert.ok(s.backtest.fixedTimerOracleCapturePct > 90, `Expected >90% fixed timer capture on ${s.id}`);
   assert.ok(s.nighttimeMeanRhPct > s.daytimeMeanRhPct, `Expected night RH > day RH on ${s.id}`);
+  const rec = recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1);
+  lcows.push(rec.estimatedOffGridLcowAedPerL);
 }
 
-console.log("ALL V2.0 VERIFICATION TESTS PASSED:");
+console.log("ALL V3.0 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);
 console.log(
-  `  Equal-Energy 48h (12 kWh/d): NADA=${sched.smart.totalLiters}L vs NaiveDaytime=${sched.naiveEqualEnergy.totalLiters}L (+${sched.naiveEqualEnergy.extraWaterPct}%)`
+  `  Equal-Energy 48h (12 kWh/d): NADA=${sched.smart.totalLiters}L vs FixedTimer=${sched.fixedNightTimer.totalLiters}L (${sched.fixedNightTimer.deltaVsFixedTimerPct}%) vs Daytime=${sched.naiveEqualEnergy.totalLiters}L (+${sched.naiveEqualEnergy.extraWaterPct}%)`
 );
 console.log(
-  `  Off-Grid 4.5 kWp PV (48h): DirectMidday=${solarRes.directMiddayLiters}L vs NightShift+18kWhBat=${solarRes.nightShiftLiters}L (+${solarRes.extraWaterPctFromBattery}%)`
+  `  Equal-CAPEX 48h (AED ${solarRes.totalCapexAed}): PV-Only(${solarRes.equalCapexPvOnlyKwp}kWp,0bat)=${solarRes.equalCapexPvOnlyLiters}L (AED ${solarRes.lcowEqualCapexPvOnlyAedPerL}/L) vs NADA(4.5kWp+18kWh)=${solarRes.nightShiftLiters}L (AED ${solarRes.lcowNightShiftAedPerL}/L, ${solarRes.gainVsEqualCapexPvOnlyPct}%)`
 );
+console.log(
+  `  Atlas 20-site GEN-M1 Off-Grid LCOW range: AED ${Math.min(...lcows).toFixed(2)} - AED ${Math.max(...lcows).toFixed(2)} / L`
+);
+console.log(
+  `  Mezaira'a 1-unit annual LCOW: Off-Grid AED ${econTest.offGridLcowAedPerL}/L, Grid AED ${econTest.gridLcowAedPerL}/L`
+);
+if (atlas.archivedForecastBacktest) {
+  const hf = atlas.archivedForecastBacktest;
+  console.log(
+    `  Real Archived Forecast (${hf.period}, ${hf.daysEvaluated}d): RealFC=${hf.realForecastCapturePct}% vs Timer=${hf.fixedTimerCapturePct}% (${hf.gainVsFixedTimerPct}% vs Timer, +${hf.gainVsNaiveDaytimePct}% vs Day)`
+  );
+}

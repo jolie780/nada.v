@@ -31,34 +31,64 @@ export default function NadaAppPage() {
     cachedForecastJson.dataSource
   );
   const [isLoadingForecast, setIsLoadingForecast] = useState<boolean>(false);
+  const [offlineDemoMode, setOfflineDemoMode] = useState<boolean>(false);
 
   const isAr = lang === "ar";
 
-  const fetchSiteForecast = useCallback(async (site: AtlasSite) => {
-    setIsLoadingForecast(true);
-    try {
-      const res = await fetch(
-        `/api/forecast?lat=${site.lat}&lon=${site.lon}&name=${encodeURIComponent(site.nameEn)}`
-      );
-      if (res.ok) {
-        const data = await res.json();
-        if (Array.isArray(data.hours) && data.hours.length > 0) {
-          setForecastHours(data.hours);
-          setForecastSource(data.source === "live" ? "live" : "cached-offline");
-          setFetchedAt(data.fetchedAt || "");
-          setDataSourceLabel(data.dataSource || "Open-Meteo + CAMS");
-        }
-      }
-    } catch {
-      // Retain offline snapshot safely
-    } finally {
+  const applyCachedOfflineSnapshot = useCallback(
+    (labelSuffix = "") => {
+      setForecastHours(cachedForecastJson.hours as RawForecastHour[]);
+      setForecastSource("cached-offline");
+      setFetchedAt(cachedForecastJson.fetchedAt);
+      setDataSourceLabel(`${cachedForecastJson.dataSource}${labelSuffix}`);
       setIsLoadingForecast(false);
-    }
-  }, []);
+    },
+    []
+  );
+
+  const fetchSiteForecast = useCallback(
+    async (site: AtlasSite) => {
+      if (offlineDemoMode) {
+        applyCachedOfflineSnapshot(" (Offline Demo Rehearsal)");
+        return;
+      }
+      setIsLoadingForecast(true);
+      try {
+        const res = await fetch(
+          `/api/forecast?lat=${site.lat}&lon=${site.lon}&name=${encodeURIComponent(site.nameEn)}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.hours) && data.hours.length > 0) {
+            setForecastHours(data.hours);
+            setForecastSource(data.source === "live" ? "live" : "cached-offline");
+            setFetchedAt(data.fetchedAt || "");
+            setDataSourceLabel(data.dataSource || "Open-Meteo + CAMS");
+          }
+        }
+      } catch {
+        applyCachedOfflineSnapshot();
+      } finally {
+        setIsLoadingForecast(false);
+      }
+    },
+    [offlineDemoMode, applyCachedOfflineSnapshot]
+  );
 
   useEffect(() => {
-    fetchSiteForecast(ATLAS.sites[0]);
-  }, [fetchSiteForecast]);
+    fetchSiteForecast(selectedSite);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offlineDemoMode]);
+
+  const toggleOfflineDemoMode = () => {
+    setOfflineDemoMode((prev) => {
+      const next = !prev;
+      if (next) {
+        applyCachedOfflineSnapshot(" (Offline Demo Rehearsal)");
+      }
+      return next;
+    });
+  };
 
   const handleSelectSite = (site: AtlasSite) => {
     setSelectedSite(site);
@@ -128,6 +158,24 @@ export default function NadaAppPage() {
                 </button>
               ))}
             </nav>
+
+            <button
+              onClick={toggleOfflineDemoMode}
+              title="Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
+              className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
+                offlineDemoMode
+                  ? "border-amber-300 bg-amber-50 text-amber-900"
+                  : "border-teal-200 bg-teal-50/70 text-[#0F766E] hover:bg-teal-50"
+              }`}
+            >
+              {offlineDemoMode
+                ? isAr
+                  ? "وضع عدم الاتصال (تجريبي)"
+                  : "Offline Demo"
+                : isAr
+                ? "بيانات حية"
+                : "Live API"}
+            </button>
 
             <button
               onClick={() => setLang((l) => (l === "en" ? "ar" : "en"))}
