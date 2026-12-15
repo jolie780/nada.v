@@ -10,7 +10,7 @@
 
 1. **Extreme Microclimate Spread (`3.3×`):** Using 8,760 hours/site of 2025 ERA5 reanalysis, coastal islands (`Dalma 151.5 L/d`) produce over three times as much water per `GEN-M1` unit as deep desert dunes (`Shah 45.7 L/d`).
 2. **Solar–Humidity Phase Mismatch:** Inland Al Dhafra solar irradiance peaks midday when desert air is driest (`25.7%` daytime RH vs. `55.3%` nighttime RH in Mezaira'a).
-3. **Unrealistic Economic Comparisons:** Comparing unbuffered midday solar against retail bottles ignores two fairer benchmarks: buying **more AWG units + larger PV (0 kWh battery)** on coastal islands, and **delivered 5-gallon (18.9 L) dispensers** (`AED 0.42–0.69/L`) or grid power (`AED 0.22–0.54/L`).
+3. **Unrealistic Economic Comparisons:** Comparing unbuffered midday solar against retail bottles ignores two fairer benchmarks: buying **more AWG units + larger PV (0 kWh battery)** on coastal islands, and **delivered 5-gallon (18.9 L) dispensers** (`AED 0.42–0.63/L`) or grid power (`AED 0.22–0.54/L`).
 
 ## What NADA Does
 
@@ -52,7 +52,7 @@ npm run build
 
 ## Target Market Fit, Financial Exclusions & Disclosures
 
-- **Target Segment:** **Remote off-grid locations without municipal grid power or regular 5-gallon delivery** — specifically seasonal Liwa/Tal Moreeb desert camps, isolated desert *izbas*/farms without grid access, outer Gulf islands, and remote environmental/field outposts currently relying on retail bottled water (`AED 1.00–2.00/L`). Wherever grid power (`AED 0.22–0.54/L`) or Abu Dhabi 18.9 L 5-gallon dispenser delivery (`AED 0.42–0.69/L`, Al Ain / Mai Dubai / Masafi Dec 2026 pricing) reaches, inland solar-battery AWGs (`AED 0.76–1.03/L`) are not cost-competitive.
+- **Target Segment:** **Remote off-grid locations without municipal grid power or regular 5-gallon delivery** — specifically seasonal Liwa/Tal Moreeb desert camps, remote off-grid farms and outposts without grid access, outer Gulf islands, and remote environmental/field outposts currently relying on retail bottled water (`AED 1.00–2.00/L`). Wherever grid power (`AED 0.22–0.54/L`) or Abu Dhabi 18.9 L 5-gallon dispenser delivery (`AED 0.42–0.63/L`, Al Ain `alainwater.com` AED 8–11, Oasis `ouroasis.com` AED 11, Mai Dubai AED 10–12 per 18.9 L jug, checked 15 Dec 2026) reaches, inland solar-battery AWGs (`AED 0.76–1.03/L`) are not cost-competitive.
 - **LCOW Exclusions & Physics Calibration:** LCOW uses straight-line amortization (`0%` discount rate) and indicative AWG estimates (**Ma Hawa performance curve: requested, pending**). Beyond a generic `4%/yr` O&M allowance, LCOW excludes dedicated cartridge replacements, remineralization media, lab water-quality testing, and remote technician labor, as well as dust-lockout yield losses (`0` lockout hours in baseline LCOW).
 - **Dust & Spatial Caveats:** ERA5 (`~25 km`) and CAMS (`~40 km`) smooth coastal microclimates and local road plumes; the filter-life benefit of dust lockouts is unquantified and framed strictly as a storm safety option.
 - **Licensing:** Uses Open-Meteo non-commercial `CC-BY 4.0` APIs for prototyping; deployment upgrades to Open-Meteo Commercial or UAE NCM feeds.

@@ -3,6 +3,7 @@
 import React, { useMemo, useState } from "react";
 import { ArrowRight, BatteryCharging, Droplets, Layers, MapPin, Sun } from "lucide-react";
 import { MA_HAWA_MODELS, getAwgModel } from "@/lib/awgModels";
+import { WATER_BENCHMARKS_AED_PER_L } from "@/lib/economics";
 import { recommendOffGridSystem } from "@/lib/solarSizing";
 import type { AtlasDataset, AtlasSite } from "@/lib/types";
 
@@ -295,7 +296,11 @@ export default function AlDhafraAtlasView({
               <span className="text-lg sm:text-xl font-bold font-mono text-[#D4B483]">
                 {executiveSummary.minLcow}–{executiveSummary.maxLcow}
               </span>
-              <span className="text-[10.5px] text-teal-100/80 block">AED/L (vs 0.42–0.69 5-gal / 1–2 retail)</span>
+              <span className="text-[10.5px] text-teal-100/80 block">
+                {isAr
+                  ? `درهم/لتر (مقابل ${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} للـ٥ جالون / ١–٢ للعبوات)`
+                  : `AED/L (vs ${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} 5-gal / 1–2 retail)`}
+              </span>
             </div>
 
             <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
@@ -429,11 +434,20 @@ export default function AlDhafraAtlasView({
             <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
               AED {fleetPlan.estimatedCapexAed.toLocaleString()}
             </span>
-            <span className="text-[11px] text-gray-600 block">
-              {fleetPlan.bottledWaterPaybackYears
+            <span
+              className="text-[11px] text-gray-600 block"
+              title={
+                fleetPlan.bottledWaterPaybackYears && fleetPlan.estimatedOffGridLcowAedPerL < 1.2
+                  ? isAr
+                    ? "استرداد بسيط مقابل العبوات الصغيرة فقط (١.٢٠ درهم/لتر، خصم 0٪)؛ لا يتفوق على عبوات ٥ جالون أينما وصل التوصيل."
+                    : "Simple payback vs AED 1.20/L small retail bottles only (0% discount rate); does not beat delivered 5-gallon water where trucks reach."
+                  : undefined
+              }
+            >
+              {fleetPlan.bottledWaterPaybackYears && fleetPlan.estimatedOffGridLcowAedPerL < 1.2
                 ? isAr
-                  ? `استرداد ~${fleetPlan.bottledWaterPaybackYears} سنة مقابل المعبأ`
-                  : `~${fleetPlan.bottledWaterPaybackYears} yr payback vs bottled`
+                  ? `~${fleetPlan.bottledWaterPaybackYears} سنة مقابل العبوات الصغيرة (١.٢٠ د/ل)`
+                  : `~${fleetPlan.bottledWaterPaybackYears} yr vs AED 1.20/L retail bottles`
                 : isAr
                 ? "تقدير تخطيطي إماراتي"
                 : "Indicative UAE estimate"}
@@ -465,8 +479,8 @@ export default function AlDhafraAtlasView({
             </span>
             <span className="text-gray-600">
               {isAr
-                ? "الفئة المستهدفة: مخيمات ليوا/مرعب الموسمية، العزب البعيدة دون شبكة أو توصيل ٥ جالون، والجزر النائية (بديلاً للعبوات الصغيرة ١–٢ درهم)"
-                : "Target customers: remote Liwa/Moreeb desert camps, off-grid izbas/outposts, and island sites lacking grid/5-gal delivery (beats AED 1–2/L retail bottles)"}
+                ? "الفئة المستهدفة: مخيمات ليوا/مرعب الموسمية، المزارع والنقاط البعيدة دون شبكة أو توصيل ٥ جالون، والجزر النائية (بديلاً للعبوات الصغيرة ١–٢ درهم)"
+                : "Target customers: remote Liwa/Moreeb desert camps, off-grid farms and outposts, and island sites lacking grid/5-gal delivery (beats AED 1–2/L retail bottles)"}
             </span>
           </div>
 
@@ -481,8 +495,8 @@ export default function AlDhafraAtlasView({
               title="Trucked Water (AED 0.05–0.12/L)"
             />
             <div
-              className="absolute top-0 bottom-0 left-[21%] w-[13.5%] bg-violet-100/80 border-x border-violet-300"
-              title="Delivered 5-Gallon Dispenser Water (AED 0.42–0.69/L)"
+              className="absolute top-0 bottom-0 left-[21%] w-[10.5%] bg-violet-100/80 border-x border-violet-300"
+              title="Delivered 5-Gallon (18.9 L) Dispenser Water (AED 0.42–0.63/L)"
             />
             <div
               className="absolute top-0 bottom-0 left-[50%] right-0 bg-rose-50 border-l border-rose-200 rounded-r-lg"
@@ -528,11 +542,53 @@ export default function AlDhafraAtlasView({
               </span>
               <span className="inline-flex items-center gap-1">
                 <span className="w-2 h-2 rounded-sm bg-violet-200 border border-violet-400 inline-block" />
-                5-Gal Delivery 0.42–0.69
+                5-Gal Delivery 0.42–0.63
               </span>
             </span>
             <span>AED 1.00</span>
             <span>AED 2.00/L</span>
+          </div>
+
+          <div
+            className={`text-[11px] rounded-lg border px-3 py-2 leading-relaxed ${
+              fleetPlan.estimatedOffGridLcowAedPerL > WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax
+                ? "bg-amber-50/80 border-amber-200 text-amber-950"
+                : "bg-teal-50/60 border-teal-200 text-teal-950"
+            }`}
+          >
+            {fleetPlan.estimatedOffGridLcowAedPerL > WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax ? (
+              isAr ? (
+                <>
+                  <strong>تنبيه عبوات ٥ جالون:</strong> في هذا الموقع، الطاقة الشمسية المستقلة (
+                  {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)} د/ل) أغلى من توصيل ٥ جالون (0.42–0.63 د/ل) وكهرباء
+                  الشبكة ({fleetPlan.estimatedGridLcowAedPerL.toFixed(2)} د/ل) — مجدية فقط في المواقع النائية دون شبكة
+                  أو توصيل بديلاً للعبوات الصغيرة (١–٢ د/ل).
+                </>
+              ) : (
+                <>
+                  <strong>5-Gallon Caveat:</strong> At this site, off-grid solar (AED{" "}
+                  {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L) costs more than delivered 5-gallon water (AED{" "}
+                  {WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–
+                  {WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)}/L) and grid AWG (AED{" "}
+                  {fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L). It is viable only where neither grid nor 5-gal
+                  trucks reach, replacing AED 1.00–2.00/L retail small bottles.
+                </>
+              )
+            ) : isAr ? (
+              <>
+                <strong>ملاحظة عبوات ٥ جالون:</strong> في هذا الموقع الساحلي الرطب تتقارب الطاقة الشمسية (
+                {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)} د/ل) مع الحد الأعلى لعبوات ٥ جالون (0.42–0.63 د/ل)،
+                بينما تبقى كهرباء الشبكة ({fleetPlan.estimatedGridLcowAedPerL.toFixed(2)} د/ل) الأرخص عند توفرها.
+              </>
+            ) : (
+              <>
+                <strong>5-Gallon Note:</strong> On this humid coastal site, off-grid solar (AED{" "}
+                {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L) overlaps upper 5-gallon delivery (AED{" "}
+                {WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–
+                {WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)}/L), while grid AWG (AED{" "}
+                {fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L) remains cheaper wherever power exists.
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -961,8 +1017,15 @@ export default function AlDhafraAtlasView({
                 <th className="py-2.5 px-3 text-end font-medium">
                   {isAr ? "نهار / ليل RH" : "Day / Night RH"}
                 </th>
-                <th className="py-2.5 px-3 text-end font-medium">
-                  {isAr ? "التقاط الذروة" : "Oracle Capture"}
+                <th
+                  className="py-2.5 px-3 text-end font-medium"
+                  title={
+                    isAr
+                      ? "اختبار حقن ضوضاء اصطناعية عبر بيانات 2025 ERA5؛ الاختبار الحقيقي لتوقعات ٢٤ ساعة (97.1٪) يغطي مزيرعة فقط في النصف الثاني 2025"
+                      : "Synthetic noise-injection test across 2025 ERA5; real 24h archived-forecast backtest (97.1%) covers Mezaira'a H2 2025 only"
+                  }
+                >
+                  {isAr ? "التقاط الذروة (اختبار ضوضاء)" : "Oracle Capture (noise test)"}
                 </th>
                 <th className="py-2.5 px-3 text-end font-medium">
                   {isAr ? "مؤقت ١٠ ك.و.س" : "Timer 10kWh"}

@@ -39,8 +39,8 @@ export const WATER_BENCHMARKS_AED_PER_L = {
   bottledMin: 1.0,
   bottledMid: 1.4,
   bottledMax: 2.0,
-  dispenser5GalMin: 0.42, // UAE 5-gal (18.9L) delivery: Al Ain promo AED 8–10, Mai Dubai AED 10–12
-  dispenser5GalMax: 0.69, // Masafi 5-gal (18.9L) delivery AED 11–13
+  dispenser5GalMin: 0.42, // Al Ain Water 5-gal (18.9 L) promo bundle (20+5 for AED 200 = AED 8/jug, alainwater.com, checked 15 Dec 2026)
+  dispenser5GalMax: 0.63, // Standard 5-gal (18.9 L) delivery: Al Ain AED 10–11, Oasis AED 11 (ouroasis.com), Mai Dubai AED 10–12/jug (checked 15 Dec 2026)
   truckedMin: 0.05,
   truckedMax: 0.12,
   farmRoMin: 0.02,

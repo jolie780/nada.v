@@ -257,8 +257,8 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
             {isAr
-              ? "الأسعار المرجعية في أبوظبي: العين/ماي دبي/مصافي ١٨.٩ لتر ~٨–١٣ درهم، وتعرفة ADDC ٠.٢٩٤ درهم/ك.و.س، وأسعار التخطيط قابلة للتعديل في المحاكي."
-              : "Abu Dhabi benchmarks: 18.9L 5-gallon refills (Al Ain / Mai Dubai / Masafi ~AED 8–13/jug) & ADDC AED 0.294/kWh. Off-grid LCOW reflects full 8,760h simulations."}
+              ? "الأسعار المرجعية في أبوظبي: عبوات ٥ جالون ١٨.٩ لتر (العين / أواسيس / ماي دبي، ٨–١٢ درهم/عبوة = 0.42–0.63 د/ل، تحقق ١٥ ديسمبر ٢٠٢٦) وتعرفة ADDC ٠.٢٩٤ درهم/ك.و.س."
+              : "Abu Dhabi benchmarks: 18.9 L 5-gallon refills (Al Ain / Oasis / Mai Dubai, AED 8–12/jug = 0.42–0.63/L, checked 15 Dec 2026) & ADDC AED 0.294/kWh. Off-grid LCOW reflects full 8,760h simulations."}
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -299,8 +299,8 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 </td>
                 <td className="py-2.5 px-4 text-gray-700">
                   {isAr
-                    ? "الشريحة الفعلية: مخيمات ليوا/مرعب الصحراوية الموسمية، العزب والمزارع البعيدة دون شبكة، الجزر البعيدة، ونقاط الرصد البيئي المعتمدة على العبوات الصغيرة (١–٢ درهم)"
-                    : "Named target users: seasonal Liwa/Moreeb desert camps, off-grid agricultural izbas, outer island cabins, and remote wildlife/field outposts lacking grid or 5-gal service"}
+                    ? "الشريحة الفعلية: مخيمات ليوا/مرعب الصحراوية الموسمية، المزارع والنقاط البعيدة دون شبكة، الجزر البعيدة، ونقاط الرصد البيئي المعتمدة على العبوات الصغيرة (١–٢ درهم)"
+                    : "Named target users: seasonal Liwa/Moreeb desert camps, off-grid farms and outposts, outer island cabins, and remote wildlife/field stations lacking grid or 5-gal service"}
                 </td>
               </tr>
               <tr>
@@ -352,7 +352,13 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 <strong>نطاق النموذج المالي والاستثناءات:</strong> يعتمد حساب LCOW على استهلاك خطي بسيط (معدل خصم 0٪)، وتقديرات استرشادية لتكلفة جهاز AWG (منحنى أداء ماء الهوا الفعلي: <em>تم طلبه، بانتظار الرد</em>). <strong>يستثني النموذج</strong> فوق نسبة الصيانة العامة (٤٪/سنة): فلاتر الهواء/الماء الدورية، وسائط إعادة التمعدن، فحوصات جودة المياه المخبرية، وتكاليف العمالة الميدانية.
               </p>
               <p>
-                <strong>توثيق أسعار عبوات ٥ جالون:</strong> أسعار التوصيل القياسية في أبوظبي (١٨.٩ لتر، العلامات التجارية العين / ماي دبي / مصافي: ٨–١٣ درهماً للعبوة = 0.42–0.69 درهم/لتر، تم التحقق منها ديسمبر ٢٠٢٦).
+                <strong>مصادر أسعار عبوات ٥ جالون (١٨.٩ لتر — تحقق ١٥ ديسمبر ٢٠٢٦):</strong> مياه العين (
+                <em>alainwater.com</em>): باقة ترويجية ٢٠+٥ بـ٢٠٠ درهم = ٨.٠٠ درهم/عبوة (0.42 د/ل)، القياسية ١٠.٠٠ درهم
+                (0.53 د/ل)، زيرو ١١.٠٠ درهم (0.58 د/ل)؛ مياه أواسيس (<em>ouroasis.com</em> / <em>oasisdirect.ae</em>):
+                ١١.٠٠ درهم للتعبئة القياسية (0.58 د/ل، وأقل بالدفاتر)؛ ماي دبي (التوصيل في الإمارات): ١٠–١٢ درهم/عبوة
+                (0.53–0.63 د/ل) ← النطاق المرجعي <strong>0.42–0.63 درهم/لتر</strong>. (ملاحظة: عبوة مصافي الرئيسية ٤
+                جالون / ١٥.١٤ لتر بسعر ١٣.٥٠–١٨.٥٠ درهم على <em>masafi.com</em> ومتاجر الإمارات = 0.89–1.22 د/ل، لذا
+                استُبعدت من نطاق ٥ جالون).
               </p>
             </>
           ) : (
@@ -361,7 +367,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 <strong>LCOW Simplifications &amp; Exclusions:</strong> Straight-line amortization (0% discount rate) with indicative AWG CAPEX (Ma Hawa performance curve: <em>requested, pending</em>). Beyond a generic 4%/yr O&amp;M allowance, figures <strong>exclude</strong> dedicated air/water filter cartridge replacement schedules, remineralization media, periodic lab water-quality testing, and remote site technician labor.
               </p>
               <p>
-                <strong>5-Gallon Source Note:</strong> Abu Dhabi 18.9 L jug refill delivery pricing (Al Ain Water ~AED 10 / 8–10 promo, Mai Dubai AED 10–12, Masafi AED 11–13 per jug = AED 0.42–0.69/L, verified Dec 2026).
+                <strong>5-Gallon (18.9 L) Sources (checked 15 Dec 2026):</strong> Al Ain Water promo bundle 20+5 for AED 200 = AED 8.00/jug (AED 0.42/L), standard AED 10.00/jug (AED 0.53/L), Zero AED 11.00/jug (AED 0.58/L) via <em>alainwater.com</em>; Oasis Water standard refill AED 11.00/jug (AED 0.58/L; coupon books lower) via <em>ouroasis.com</em> / <em>oasisdirect.ae</em>; Mai Dubai 5-gal UAE delivery AED 10–12/jug (AED 0.53–0.63/L) → benchmark range <strong>AED 0.42–0.63/L</strong>. (Note: Masafi sells a 4-gal / 15.14 L dispenser jug at AED 13.50–18.50 via <em>masafi.com</em> / UAE retailers = AED 0.89–1.22/L, excluded from 5-gal range.)
               </p>
             </>
           )}
