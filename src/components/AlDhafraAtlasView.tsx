@@ -465,8 +465,8 @@ export default function AlDhafraAtlasView({
             </span>
             <span className="text-gray-600">
               {isAr
-                ? "مجدٍ للمواقع النائية دون شبكة أو ٥ جالون (بديلاً للعبوات الصغيرة ١–٢ درهم)"
-                : "Target niche: remote off-grid sites without grid/5-gal delivery (beats retail AED 1–2/L bottles)"}
+                ? "الفئة المستهدفة: مخيمات ليوا/مرعب الموسمية، العزب البعيدة دون شبكة أو توصيل ٥ جالون، والجزر النائية (بديلاً للعبوات الصغيرة ١–٢ درهم)"
+                : "Target customers: remote Liwa/Moreeb desert camps, off-grid izbas/outposts, and island sites lacking grid/5-gal delivery (beats AED 1–2/L retail bottles)"}
             </span>
           </div>
 

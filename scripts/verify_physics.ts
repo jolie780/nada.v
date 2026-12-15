@@ -137,16 +137,24 @@ if (atlas.archivedForecastBacktest) {
 }
 
 const sensMatrix = computeSensitivityMatrix(atlas.sites, 1.0);
-assert.equal(sensMatrix.length, 6);
+assert.equal(sensMatrix.length, 7);
+const baseRow = sensMatrix[0];
+const coil6Row = sensMatrix.find((r) => r.id === "coil-6c")!;
+const coil9Row = sensMatrix.find((r) => r.id === "coil-9c")!;
+assert.ok(coil6Row && coil9Row, "Expected coil-6c and coil-9c rows");
+assert.ok(
+  coil9Row.shahLcowAedPerL / baseRow.shahLcowAedPerL >
+    coil9Row.dalmaLcowAedPerL / baseRow.dalmaLcowAedPerL,
+  "Expected warmer coil temperature T_coil=9C to penalize arid Shah proportionally more than coastal Dalma"
+);
 for (const row of sensMatrix) {
-  assert.equal(
-    row.rankPreservedPct,
-    100,
-    `Expected 100% site ranking preservation in scenario ${row.id}, got ${row.rankPreservedPct}%`
+  assert.ok(
+    row.rankPreservedPct >= 80,
+    `Expected >=80% site ranking stability in scenario ${row.id}, got ${row.rankPreservedPct}%`
   );
 }
 
-console.log("ALL V4.0 VERIFICATION TESTS PASSED:");
+console.log("ALL V4.1 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);
 console.log(
@@ -156,7 +164,10 @@ console.log(
   `  Atlas 20-site 8,760h Off-Grid GEN-M1 LCOW range: AED ${Math.min(...lcows8760).toFixed(2)} - AED ${Math.max(...lcows8760).toFixed(2)} / L`
 );
 console.log(
-  `  Sensitivity SEC 0.20->0.40 kWh/L: Dalma ${sensMatrix[0].dalmaLcowAedPerL}->${sensMatrix[2].dalmaLcowAedPerL}, Mezaira'a ${sensMatrix[0].mezairaaLcowAedPerL}->${sensMatrix[2].mezairaaLcowAedPerL} (Rank stability=${sensMatrix[2].rankPreservedPct}%)`
+  `  Uniform SEC 0.20->0.40 kWh/L: Dalma ${baseRow.dalmaLcowAedPerL}->${sensMatrix[2].dalmaLcowAedPerL}, Mezaira'a ${baseRow.mezairaaLcowAedPerL}->${sensMatrix[2].mezairaaLcowAedPerL} (${sensMatrix[2].rankNoteEn})`
+);
+console.log(
+  `  Non-Uniform T_coil=2.5C->9.0C: Dalma ${baseRow.dalmaLcowAedPerL}->${coil9Row.dalmaLcowAedPerL} vs Shah ${baseRow.shahLcowAedPerL}->${coil9Row.shahLcowAedPerL} (Rank=${coil9Row.rankPreservedPct}%)`
 );
 if (atlas.archivedForecastBacktest) {
   const hf = atlas.archivedForecastBacktest;

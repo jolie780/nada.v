@@ -51,8 +51,8 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-[#0F766E]">
               {isAr
-                ? `اختبار التوقعات قبل ٢٤ ساعة مُقيَّماً على حقائق ERA5 (مزيرعة • ${hf.daysEvaluated} يوماً)`
-                : `Truth-Scored ${hf.leadTimeLabel} (${hf.siteName} • ${hf.period}, ${hf.daysEvaluated} days)`}
+                ? `اختبار التوقعات قبل ٢٤ ساعة (مزيرعة، النصف الثاني ٢٠٢٥ — موقع واحد، ${hf.daysEvaluated} يوماً)`
+                : `Truth-Scored ${hf.leadTimeLabel} (Mezaira'a, H2 2025 — single site, ${hf.daysEvaluated} days)`}
             </h3>
             <span className="text-[11px] font-mono bg-white border border-teal-200 text-[#0F766E] px-2.5 py-0.5 rounded-full">
               {isAr
@@ -94,18 +94,18 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
               </span>
             </div>
           </div>
-          <p className="text-xs text-teal-950 leading-relaxed">
-            {isAr ? (
-              <>
-                <strong>النتيجة غير الدائرية:</strong> جُدولت الساعات وفق أرشيف التوقعات قبل ٢٤ ساعة (previous_day1) وحُسب الماء الفعلي وفق حقائق ERA5 فقط عند حد مقيد ({hf.budgetKwhPerDay} ك.و.س/يوم). حقق التنبؤ{" "}
-                <strong>{hf.realForecastCapturePct}%</strong> من الحد الأمثل (<strong>+{hf.gainVsFixedTimerPct}%</strong> فوق المؤقت الليلي البسيط {hf.fixedTimerCapturePct}%، و+{hf.gainVsNaiveDaytimePct}% فوق النهار).
-              </>
-            ) : (
-              <>
-                <strong>Non-circular verification:</strong> Hours are ranked using archived 24h-ahead NWP forecasts (<em>previous_day1</em>) and water yield is scored strictly against ERA5 reanalysis truth under a binding {hf.budgetKwhPerDay} kWh/day constraint. Result: <strong>{hf.realForecastCapturePct}%</strong> oracle capture (+{hf.gainVsFixedTimerPct}% over a dumb 00:00–06:00 timer at {hf.fixedTimerCapturePct}%, +{hf.gainVsNaiveDaytimePct}% over daytime).
-              </>
-            )}
-          </p>
+            <p className="text-xs text-teal-950 leading-relaxed">
+              {isAr ? (
+                <>
+                  <strong>النتيجة (مزيرعة، النصف الثاني ٢٠٢٥ — موقع واحد):</strong> جُدولت الساعات وفق أرشيف التوقعات قبل ٢٤ ساعة (previous_day1) وحُسب الماء وفق حقائق ERA5 عند حد مقيد ({hf.budgetKwhPerDay} ك.و.س/يوم). حقق التنبؤ{" "}
+                  <strong>{hf.realForecastCapturePct}%</strong> مقابل <strong>{hf.fixedTimerCapturePct}%</strong> للمؤقت الليلي (+{hf.gainVsFixedTimerPct}%) — مما يؤكد أن القيمة الأساسية تأتي من اختيار الموقع والتحجيم، لا التنبؤ وحده.
+                </>
+              ) : (
+                <>
+                  <strong>Scope (Mezaira&apos;a, H2 2025 — single site, 184 days):</strong> Hours ranked by archived 24h-ahead NWP forecasts (<em>previous_day1</em>) and scored strictly against ERA5 truth at a binding {hf.budgetKwhPerDay} kWh/day cap. Result: <strong>{hf.realForecastCapturePct}%</strong> vs. <strong>{hf.fixedTimerCapturePct}%</strong> dumb night timer (+{hf.gainVsFixedTimerPct}%), confirming siting &amp; sizing carry the real value.
+                </>
+              )}
+            </p>
         </div>
       )}
 
@@ -180,28 +180,28 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
         <div className="px-5 py-3 bg-[#FAF9F6] border-t border-[#EFECE6] text-xs text-gray-700 leading-relaxed">
           {isAr ? (
             <>
-              <strong>رؤية هندسية حقيقية:</strong> على الجزر الرطبة مثل <strong>دلما</strong>، شراء ٤ وحدات شمسية بلا بطارية (+٨٦,٦٠٤ لتر) يتفوق على ٣ وحدات ببطارية (-١٥.٢٪) لأن الرطوبة مرتفعة نهاراً أيضاً. أما في الصحراء الداخلية (<strong>مزيرعة</strong>)، تضاعف البطارية + مؤقت ٠٠–٠٦ الإنتاج (+١٠٤.٣٪). ويمثل إغلاق الغبار عند ١٥٠ ميكروغرام/م³ (~٢–١١٪ فاقد مائي) ميزة أمان للفلاتر وليس محركاً مالياً بسبب خشونة شبكة CAMS (~٤٠ كم).
+              <strong>النتائج المزدوجة (البطاريات والغبار):</strong> مقارنة الأسطول ببطارية ومؤقت مقابل ٤ وحدات شمسية فقط تمنح <strong>+١٠٤.٣٪ داخلياً في مزيرعة</strong> لكنها تنعكس إلى <strong>-١٥.٢٪ في جزيرة دلما الرطبة</strong>. كما أن أرقام تكلفة اللتر (8,760h LCOW) <strong>لا تشمل خسائر التوقف للغبار (0 ساعة إغلاق)</strong>؛ تفعيل حد ١٥٠ ميكروغرام/م³ يحجز نحو ٥–٩٪ من الماء بينما ١٠٠ ميكروغرام/م³ يحجز <strong>١٩.١٪</strong> في مزيرعة (فائدة إطالة عمر الفلتر غير مقاسة كمياً وخشونة CAMS ~٤٠ كم).
             </>
           ) : (
             <>
-              <strong>Key Systems Finding:</strong> On humid islands like <strong>Dalma</strong>, spending the battery budget on a 4th AWG + midday PV yields <strong>more</strong> water (`86,604 vs 73,436 L/yr`, `-15.2%` battery delta) because daytime RH is already ~67%. Inland (<strong>Mezaira&apos;a</strong>), moving energy to night via batteries + a simple clock timer doubles equal-CAPEX yield (<strong>+104.3%</strong>). Dust lockout (150 µg/m³ storm guard, ~{featuredSites[0]?.dustStats?.hoursAbove150 ?? 609}h) is framed purely as a filter safety option due to CAMS ~40 km resolution.
+              <strong>Paired Counterfactual &amp; Dust Cost Disclosure:</strong> Comparing 3× fleet + battery + timer vs. 4× PV-only yields <strong>+104.3% inland at Mezaira&apos;a</strong> but reverses to <strong>-15.2% on humid Dalma Island</strong>. Baseline 8,760h LCOW figures <strong>exclude dust-lockout pauses (0 lockout hrs)</strong>; enabling the 150 µg/m³ storm guard forfeits ~5–9% water, while 100 µg/m³ forfeits <strong>19.1%</strong> in Mezaira&apos;a (filter-life benefit is unquantified and CAMS resolution is ~40 km).
             </>
           )}
         </div>
       </div>
 
-      {/* 2. Sensitivity Analysis Panel (SEC 0.20 / 0.30 / 0.40 kWh/L & CAPEX ±25%) */}
+      {/* 2. Sensitivity Analysis Panel (Uniform Efficiency/CAPEX vs Non-Uniform T_coil Shifts) */}
       <div className="nada-card rounded-2xl overflow-hidden">
         <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
           <h3 className="text-sm font-bold text-[#111827]">
             {isAr
-              ? "٢. تحليل الحساسية: ماذا لو كانت الكفاءة الحقيقية أسوأ من مرجع 0.20 kWh/L؟"
-              : "2. Sensitivity Analysis: Efficiency Anchors (0.20 → 0.40 kWh/L) & CAPEX Variance (±25%)"}
+              ? "٢. تحليل الحساسية: التحجيم الموحد مقابل التغير غير الموحد لدرجة حرارة الملف (T_coil)"
+              : "2. Sensitivity Analysis: Uniform SEC Shifts vs. Non-Uniform Coil Temperature (T_coil)"}
           </h3>
           <p className="text-xs text-gray-500 mt-0.5">
             {isAr
-              ? "يختبر ثبات ترتيب المواقع العشرين وتغير تكلفة اللتر (AED/L) عند تضاعف استهلاك الطاقة أو تغير أسعار المعدات."
-              : "Tests how LCOW shifts under conservative real-world energy draw (0.30 & 0.40 kWh/L) and proves coastal-to-desert site rankings remain invariant."}
+              ? "يفرق الجدول بوضوح بين التحجيم الموحد (حيث يثبت الترتيب بديهياً) ورفع حرارة الملف (6°C و9°C) الذي يضغط الصحراء الجافة أسرع من الساحل."
+              : "Distinguishes uniform SEC/CAPEX scaling (where rank preservation is trivially expected) from non-uniform coil temperature shifts (T_coil = 6°C, 9°C) that hit arid desert sites harder than humid islands."}
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -209,11 +209,11 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500">
                 <th className="py-2.5 px-4 text-start font-medium">{isAr ? "السيناريو" : "Scenario"}</th>
-                <th className="py-2.5 px-3 text-start font-medium">{isAr ? "الافتراض" : "Assumption"}</th>
-                <th className="py-2.5 px-3 text-end font-medium">{isAr ? "دلما (AED/L)" : "Dalma (AED/L)"}</th>
-                <th className="py-2.5 px-3 text-end font-medium">{isAr ? "مزيرعة (AED/L)" : "Mezaira'a (AED/L)"}</th>
-                <th className="py-2.5 px-3 text-end font-medium">{isAr ? "شاه (AED/L)" : "Shah (AED/L)"}</th>
-                <th className="py-2.5 px-4 text-end font-medium">{isAr ? "ثبات الترتيب" : "Atlas Rank Stability"}</th>
+                <th className="py-2.5 px-3 text-start font-medium">{isAr ? "الأثر الفيزيائي" : "Behavior"}</th>
+                <th className="py-2.5 px-3 text-end font-medium">{isAr ? "دلما" : "Dalma"}</th>
+                <th className="py-2.5 px-3 text-end font-medium">{isAr ? "مزيرعة" : "Mezaira'a"}</th>
+                <th className="py-2.5 px-3 text-end font-medium">{isAr ? "شاه" : "Shah"}</th>
+                <th className="py-2.5 px-4 text-end font-medium">{isAr ? "الترتيب والملاحظة" : "Spearman Rank & Caveat"}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2F0EA]">
@@ -234,8 +234,11 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                   <td className="py-2.5 px-3 text-end font-mono text-gray-700">
                     AED {row.shahLcowAedPerL.toFixed(2)}
                   </td>
-                  <td className="py-2.5 px-4 text-end font-mono font-bold text-[#0369A1]">
-                    {row.rankPreservedPct.toFixed(1)}%
+                  <td className="py-2.5 px-4 text-end font-mono text-[#0369A1]">
+                    <span className="font-bold">{row.rankPreservedPct.toFixed(1)}%</span>{" "}
+                    <span className="font-sans text-[10.5px] text-gray-500 block">
+                      {isAr ? row.rankNoteAr : row.rankNoteEn}
+                    </span>
                   </td>
                 </tr>
               ))}
@@ -296,8 +299,8 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 </td>
                 <td className="py-2.5 px-4 text-gray-700">
                   {isAr
-                    ? "الشريحة المستهدفة فقط: المواقع البعيدة دون شبكة كهرباء أو توصيل ٥ جالون منتظم"
-                    : "True niche: remote off-grid outposts/eco-camps without grid power or trucked 5-gal service"}
+                    ? "الشريحة الفعلية: مخيمات ليوا/مرعب الصحراوية الموسمية، العزب والمزارع البعيدة دون شبكة، الجزر البعيدة، ونقاط الرصد البيئي المعتمدة على العبوات الصغيرة (١–٢ درهم)"
+                    : "Named target users: seasonal Liwa/Moreeb desert camps, off-grid agricultural izbas, outer island cabins, and remote wildlife/field outposts lacking grid or 5-gal service"}
                 </td>
               </tr>
               <tr>
@@ -341,6 +344,27 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
               </tr>
             </tbody>
           </table>
+        </div>
+        <div className="px-5 py-3 bg-[#FAF9F6] border-t border-[#EFECE6] text-xs text-gray-700 leading-relaxed space-y-1">
+          {isAr ? (
+            <>
+              <p>
+                <strong>نطاق النموذج المالي والاستثناءات:</strong> يعتمد حساب LCOW على استهلاك خطي بسيط (معدل خصم 0٪)، وتقديرات استرشادية لتكلفة جهاز AWG (منحنى أداء ماء الهوا الفعلي: <em>تم طلبه، بانتظار الرد</em>). <strong>يستثني النموذج</strong> فوق نسبة الصيانة العامة (٤٪/سنة): فلاتر الهواء/الماء الدورية، وسائط إعادة التمعدن، فحوصات جودة المياه المخبرية، وتكاليف العمالة الميدانية.
+              </p>
+              <p>
+                <strong>توثيق أسعار عبوات ٥ جالون:</strong> أسعار التوصيل القياسية في أبوظبي (١٨.٩ لتر، العلامات التجارية العين / ماي دبي / مصافي: ٨–١٣ درهماً للعبوة = 0.42–0.69 درهم/لتر، تم التحقق منها ديسمبر ٢٠٢٦).
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                <strong>LCOW Simplifications &amp; Exclusions:</strong> Straight-line amortization (0% discount rate) with indicative AWG CAPEX (Ma Hawa performance curve: <em>requested, pending</em>). Beyond a generic 4%/yr O&amp;M allowance, figures <strong>exclude</strong> dedicated air/water filter cartridge replacement schedules, remineralization media, periodic lab water-quality testing, and remote site technician labor.
+              </p>
+              <p>
+                <strong>5-Gallon Source Note:</strong> Abu Dhabi 18.9 L jug refill delivery pricing (Al Ain Water ~AED 10 / 8–10 promo, Mai Dubai AED 10–12, Masafi AED 11–13 per jug = AED 0.42–0.69/L, verified Dec 2026).
+              </p>
+            </>
+          )}
         </div>
       </div>
 

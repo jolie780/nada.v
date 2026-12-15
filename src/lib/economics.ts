@@ -32,6 +32,7 @@ export const DEFAULT_UAE_ECONOMICS: EconomicsAssumptions = {
   },
 };
 
+import { COIL_TEMP_C, barometricPressureKpa, humidityRatioKgPerKg } from "./psychrometrics";
 import type { AtlasSite } from "./types";
 
 export const WATER_BENCHMARKS_AED_PER_L = {
@@ -57,6 +58,8 @@ export interface SensitivityScenario {
   mezairaaLcowAedPerL: number;
   shahLcowAedPerL: number;
   rankPreservedPct: number;
+  rankNoteEn: string;
+  rankNoteAr: string;
 }
 
 export interface LcowBreakdown {
@@ -176,9 +179,25 @@ function spearmanRankPct(xs: number[], ys: number[]): number {
   return Math.round(Math.max(0, rho) * 1000) / 10;
 }
 
+function computeCoilYieldRatio(site: AtlasSite, newCoilTempC: number): number {
+  const pKpa = barometricPressureKpa(site.elevationM);
+  const wCoilBase = humidityRatioKgPerKg(COIL_TEMP_C, 100, pKpa);
+  const wCoilNew = humidityRatioKgPerKg(newCoilTempC, 100, pKpa);
+  let sumBase = 0;
+  let sumNew = 0;
+  for (const m of site.monthly) {
+    const wIn = humidityRatioKgPerKg(m.meanTempC, m.meanRhPct, pKpa);
+    sumBase += Math.max(0, wIn - wCoilBase);
+    sumNew += Math.max(0, wIn - wCoilNew);
+  }
+  if (sumBase <= 1e-6) return 1.0;
+  return Math.max(0.05, sumNew / sumBase);
+}
+
 /**
- * Evaluates full-year GEN-M1 Off-Grid LCOW & Spearman ranking stability across pessimistic SEC anchors
- * (0.20 -> 0.30 -> 0.40 kWh/L), coil/yield derating (-20%), and CAPEX variance (±25%).
+ * Evaluates full-year GEN-M1 Off-Grid LCOW & Spearman ranking stability across uniform efficiency/CAPEX
+ * shifts (0.20->0.40 kWh/L, +-25% CAPEX) AND genuinely non-uniform evaporator coil temperature
+ * shifts (T_coil = 6.0C & 9.0C), which penalize arid inland desert sites faster than coastal islands.
  */
 export function computeSensitivityMatrix(
   sites: AtlasSite[],
@@ -191,22 +210,27 @@ export function computeSensitivityMatrix(
     labelEn: string;
     labelAr: string;
     secAnchor: number;
+    coilTempC?: number;
     yieldMult: number;
     pvCost: number;
     batCost: number;
     capexLabelEn: string;
     capexLabelAr: string;
+    rankNoteEn: string;
+    rankNoteAr: string;
   }> = [
     {
       id: "base-020",
-      labelEn: "Vendor Ref Anchor (0.20 kWh/L)",
-      labelAr: "المرجع المنشور (0.20 ك.و.س/لتر)",
+      labelEn: "Vendor Ref Anchor (0.20 kWh/L, T_coil=2.5°C)",
+      labelAr: "المرجع المنشور (0.20 ك.و.س/لتر، ملف 2.5°C)",
       secAnchor: 0.2,
       yieldMult: 1.0,
       pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
       batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
       capexLabelEn: "Baseline CAPEX (100%)",
       capexLabelAr: "التكلفة الأساسية (١٠٠٪)",
+      rankNoteEn: "Reference baseline",
+      rankNoteAr: "المرجع الأساسي",
     },
     {
       id: "sec-030",
@@ -218,6 +242,8 @@ export function computeSensitivityMatrix(
       batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
       capexLabelEn: "Fixed PV+Bat (-33% L/yr)",
       capexLabelAr: "نفس الطاقة الشمسية (-٣٣٪ إنتاج)",
+      rankNoteEn: "Uniform scale (insensitivity only)",
+      rankNoteAr: "تحجيم موحد (حساسية بسيطة)",
     },
     {
       id: "sec-040",
@@ -229,17 +255,36 @@ export function computeSensitivityMatrix(
       batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
       capexLabelEn: "Fixed PV+Bat (-50% L/yr)",
       capexLabelAr: "نفس الطاقة الشمسية (-٥٠٪ إنتاج)",
+      rankNoteEn: "Uniform scale (insensitivity only)",
+      rankNoteAr: "تحجيم موحد (حساسية بسيطة)",
     },
     {
-      id: "coil-derate",
-      labelEn: "Warm Coil / Fouling Derate (-20% Yield)",
-      labelAr: "انخفاض كفاءة الملف الحراري (-٢٠٪)",
-      secAnchor: 0.25,
-      yieldMult: 0.8,
+      id: "coil-6c",
+      labelEn: "Non-Uniform Warm Coil Shift (T_coil = 6.0°C)",
+      labelAr: "تغير غير موحد: ملف تبريد أدفأ (6.0°C)",
+      secAnchor: 0.24,
+      coilTempC: 6.0,
+      yieldMult: 1.0,
       pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
       batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
-      capexLabelEn: "Baseline CAPEX (-20% L/yr)",
-      capexLabelAr: "نفس التكلفة (-٢٠٪ إنتاج)",
+      capexLabelEn: "Site-dependent ΔW loss",
+      capexLabelAr: "خسارة رطوبة متباينة حسب الموقع",
+      rankNoteEn: "Non-uniform psychrometric test",
+      rankNoteAr: "اختبار غير موحد للمنحنى",
+    },
+    {
+      id: "coil-9c",
+      labelEn: "Non-Uniform Hot-Coil Stress (T_coil = 9.0°C)",
+      labelAr: "إجهاد غير موحد: ملف تبريد مرتفع (9.0°C)",
+      secAnchor: 0.3,
+      coilTempC: 9.0,
+      yieldMult: 1.0,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
+      capexLabelEn: "Hits dry desert faster than coast",
+      capexLabelAr: "يضرب الصحراء الجافة أسرع من الساحل",
+      rankNoteEn: "Non-uniform psychrometric test",
+      rankNoteAr: "اختبار غير موحد للمنحنى",
     },
     {
       id: "capex-low",
@@ -251,6 +296,8 @@ export function computeSensitivityMatrix(
       batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh * 0.75,
       capexLabelEn: "PV 2,400 / Bat 1,013 AED",
       capexLabelAr: "PV ٢,٤٠٠ / بطارية ١,٠١٣",
+      rankNoteEn: "Uniform cost shift",
+      rankNoteAr: "تحجيم موحد للتكلفة",
     },
     {
       id: "capex-high",
@@ -262,6 +309,8 @@ export function computeSensitivityMatrix(
       batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh * 1.25,
       capexLabelEn: "PV 4,000 / Bat 1,688 AED",
       capexLabelAr: "PV ٤,٠٠٠ / بطارية ١,٦٨٨",
+      rankNoteEn: "Uniform cost shift",
+      rankNoteAr: "تحجيم موحد للتكلفة",
     },
   ];
 
@@ -279,7 +328,6 @@ export function computeSensitivityMatrix(
 
   return scenarios.map((sc) => {
     const scenarioLcows = sites.map((s) => {
-      // Base 1x GEN-M1 off-grid output with 4.5 kWp + 18 kWh derived from 8,760h annual cost or annual total
       const baselineBaseCost =
         (DEFAULT_UAE_ECONOMICS.awgCapexAedByModel["gen-m1"] +
           4.5 * DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp) /
@@ -293,12 +341,15 @@ export function computeSensitivityMatrix(
         ? baselineBaseCost / Math.max(0.01, s.offGridAnnual8760.annualOffGridLcowAedPerL)
         : Math.max(1, s.annualTotalLitersGenM1 * 0.65);
 
+      const siteYieldMult =
+        sc.coilTempC !== undefined ? computeCoilYieldRatio(s, sc.coilTempC) : sc.yieldMult;
+
       const econ = computeLcowBreakdown({
         awgUnits: 1,
         modelId: "gen-m1",
         pvKwp: 4.5,
         batteryKwh: 18,
-        annualLiters: baseAnnualL * sc.yieldMult * modelScaleFactor,
+        annualLiters: baseAnnualL * siteYieldMult * modelScaleFactor,
         assumptions: {
           pvCostAedPerKwp: sc.pvCost,
           batteryCostAedPerKwh: sc.batCost,
@@ -323,6 +374,8 @@ export function computeSensitivityMatrix(
       mezairaaLcowAedPerL: Number(getLcow("mezairaa").toFixed(2)),
       shahLcowAedPerL: Number(getLcow("shah").toFixed(2)),
       rankPreservedPct: spearmanRankPct(baseLcows, scenarioLcows),
+      rankNoteEn: sc.rankNoteEn,
+      rankNoteAr: sc.rankNoteAr,
     };
   });
 }
