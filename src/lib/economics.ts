@@ -32,15 +32,32 @@ export const DEFAULT_UAE_ECONOMICS: EconomicsAssumptions = {
   },
 };
 
+import type { AtlasSite } from "./types";
+
 export const WATER_BENCHMARKS_AED_PER_L = {
   bottledMin: 1.0,
   bottledMid: 1.4,
   bottledMax: 2.0,
+  dispenser5GalMin: 0.42, // UAE 5-gal (18.9L) delivery: Al Ain promo AED 8–10, Mai Dubai AED 10–12
+  dispenser5GalMax: 0.69, // Masafi 5-gal (18.9L) delivery AED 11–13
   truckedMin: 0.05,
   truckedMax: 0.12,
   farmRoMin: 0.02,
   farmRoMax: 0.05,
 } as const;
+
+export interface SensitivityScenario {
+  id: string;
+  labelEn: string;
+  labelAr: string;
+  secAnchorKwhPerL: number;
+  capexChangeLabelEn: string;
+  capexChangeLabelAr: string;
+  dalmaLcowAedPerL: number;
+  mezairaaLcowAedPerL: number;
+  shahLcowAedPerL: number;
+  rankPreservedPct: number;
+}
 
 export interface LcowBreakdown {
   awgCapexAed: number;
@@ -134,4 +151,178 @@ export function computeLcowBreakdown(params: {
     gridLcowAedPerL,
     bottledWaterPaybackYears,
   };
+}
+
+function spearmanRankPct(xs: number[], ys: number[]): number {
+  const n = xs.length;
+  if (n < 2) return 100;
+  const toRanks = (arr: number[]) => {
+    const sorted = arr
+      .map((val, idx) => ({ val, idx }))
+      .sort((a, b) => a.val - b.val);
+    const ranks = new Array<number>(n);
+    sorted.forEach((item, r) => {
+      ranks[item.idx] = r + 1;
+    });
+    return ranks;
+  };
+  const rx = toRanks(xs);
+  const ry = toRanks(ys);
+  let d2 = 0;
+  for (let i = 0; i < n; i++) {
+    d2 += (rx[i] - ry[i]) ** 2;
+  }
+  const rho = 1 - (6 * d2) / (n * (n * n - 1));
+  return Math.round(Math.max(0, rho) * 1000) / 10;
+}
+
+/**
+ * Evaluates full-year GEN-M1 Off-Grid LCOW & Spearman ranking stability across pessimistic SEC anchors
+ * (0.20 -> 0.30 -> 0.40 kWh/L), coil/yield derating (-20%), and CAPEX variance (±25%).
+ */
+export function computeSensitivityMatrix(
+  sites: AtlasSite[],
+  modelScaleFactor = 1.0
+): SensitivityScenario[] {
+  const baselineYields = sites.map((s) => s.annualTotalLitersGenM1 * modelScaleFactor);
+
+  const scenarios: Array<{
+    id: string;
+    labelEn: string;
+    labelAr: string;
+    secAnchor: number;
+    yieldMult: number;
+    pvCost: number;
+    batCost: number;
+    capexLabelEn: string;
+    capexLabelAr: string;
+  }> = [
+    {
+      id: "base-020",
+      labelEn: "Vendor Ref Anchor (0.20 kWh/L)",
+      labelAr: "المرجع المنشور (0.20 ك.و.س/لتر)",
+      secAnchor: 0.2,
+      yieldMult: 1.0,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
+      capexLabelEn: "Baseline CAPEX (100%)",
+      capexLabelAr: "التكلفة الأساسية (١٠٠٪)",
+    },
+    {
+      id: "sec-030",
+      labelEn: "Moderate Field Efficiency (0.30 kWh/L)",
+      labelAr: "كفاءة ميدانية متوسطة (0.30 ك.و.س/لتر)",
+      secAnchor: 0.3,
+      yieldMult: 0.2 / 0.3,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
+      capexLabelEn: "Fixed PV+Bat (-33% L/yr)",
+      capexLabelAr: "نفس الطاقة الشمسية (-٣٣٪ إنتاج)",
+    },
+    {
+      id: "sec-040",
+      labelEn: "Conservative Field Efficiency (0.40 kWh/L)",
+      labelAr: "كفاءة متحفظة (0.40 ك.و.س/لتر)",
+      secAnchor: 0.4,
+      yieldMult: 0.2 / 0.4,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
+      capexLabelEn: "Fixed PV+Bat (-50% L/yr)",
+      capexLabelAr: "نفس الطاقة الشمسية (-٥٠٪ إنتاج)",
+    },
+    {
+      id: "coil-derate",
+      labelEn: "Warm Coil / Fouling Derate (-20% Yield)",
+      labelAr: "انخفاض كفاءة الملف الحراري (-٢٠٪)",
+      secAnchor: 0.25,
+      yieldMult: 0.8,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh,
+      capexLabelEn: "Baseline CAPEX (-20% L/yr)",
+      capexLabelAr: "نفس التكلفة (-٢٠٪ إنتاج)",
+    },
+    {
+      id: "capex-low",
+      labelEn: "Lower Solar + Battery Cost (-25%)",
+      labelAr: "انخفاض أسعار الألواح والبطاريات (-٢٥٪)",
+      secAnchor: 0.2,
+      yieldMult: 1.0,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp * 0.75,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh * 0.75,
+      capexLabelEn: "PV 2,400 / Bat 1,013 AED",
+      capexLabelAr: "PV ٢,٤٠٠ / بطارية ١,٠١٣",
+    },
+    {
+      id: "capex-high",
+      labelEn: "Higher Remote Installation CAPEX (+25%)",
+      labelAr: "ارتفاع تكلفة التركيب النائي (+٢٥٪)",
+      secAnchor: 0.2,
+      yieldMult: 1.0,
+      pvCost: DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp * 1.25,
+      batCost: DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh * 1.25,
+      capexLabelEn: "PV 4,000 / Bat 1,688 AED",
+      capexLabelAr: "PV ٤,٠٠٠ / بطارية ١,٦٨٨",
+    },
+  ];
+
+  const baseLcows = sites.map((s) =>
+    s.offGridAnnual8760
+      ? s.offGridAnnual8760.annualOffGridLcowAedPerL
+      : computeLcowBreakdown({
+          awgUnits: 1,
+          modelId: "gen-m1",
+          pvKwp: 4.5,
+          batteryKwh: 18,
+          annualLiters: Math.max(1, s.annualTotalLitersGenM1 * 0.65),
+        }).offGridLcowAedPerL
+  );
+
+  return scenarios.map((sc) => {
+    const scenarioLcows = sites.map((s) => {
+      // Base 1x GEN-M1 off-grid output with 4.5 kWp + 18 kWh derived from 8,760h annual cost or annual total
+      const baselineBaseCost =
+        (DEFAULT_UAE_ECONOMICS.awgCapexAedByModel["gen-m1"] +
+          4.5 * DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp) /
+          10 +
+        (18 * DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh) / 7 +
+        (DEFAULT_UAE_ECONOMICS.awgCapexAedByModel["gen-m1"] +
+          4.5 * DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp +
+          18 * DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh) *
+          0.04;
+      const baseAnnualL = s.offGridAnnual8760
+        ? baselineBaseCost / Math.max(0.01, s.offGridAnnual8760.annualOffGridLcowAedPerL)
+        : Math.max(1, s.annualTotalLitersGenM1 * 0.65);
+
+      const econ = computeLcowBreakdown({
+        awgUnits: 1,
+        modelId: "gen-m1",
+        pvKwp: 4.5,
+        batteryKwh: 18,
+        annualLiters: baseAnnualL * sc.yieldMult * modelScaleFactor,
+        assumptions: {
+          pvCostAedPerKwp: sc.pvCost,
+          batteryCostAedPerKwh: sc.batCost,
+        },
+      });
+      return econ.offGridLcowAedPerL;
+    });
+
+    const getLcow = (id: string) => {
+      const idx = sites.findIndex((s) => s.id === id);
+      return idx >= 0 ? scenarioLcows[idx] : baselineYields[0] > 0 ? scenarioLcows[0] : 0;
+    };
+
+    return {
+      id: sc.id,
+      labelEn: sc.labelEn,
+      labelAr: sc.labelAr,
+      secAnchorKwhPerL: sc.secAnchor,
+      capexChangeLabelEn: sc.capexLabelEn,
+      capexChangeLabelAr: sc.capexLabelAr,
+      dalmaLcowAedPerL: Number(getLcow("dalma").toFixed(2)),
+      mezairaaLcowAedPerL: Number(getLcow("mezairaa").toFixed(2)),
+      shahLcowAedPerL: Number(getLcow("shah").toFixed(2)),
+      rankPreservedPct: spearmanRankPct(baseLcows, scenarioLcows),
+    };
+  });
 }

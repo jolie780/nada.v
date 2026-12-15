@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { buildSmartRelayPayload } from "../src/lib/automationExport";
 import { getAwgModel } from "../src/lib/awgModels";
-import { computeEqualCapexPvOnlyKwp, computeLcowBreakdown } from "../src/lib/economics";
+import {
+  computeEqualCapexPvOnlyKwp,
+  computeLcowBreakdown,
+  computeSensitivityMatrix,
+} from "../src/lib/economics";
 import { estimateHourlyAwgPerformance } from "../src/lib/psychrometrics";
 import { runOptimalAwgSchedule, type RawForecastHour } from "../src/lib/scheduler";
 import {
@@ -83,7 +88,7 @@ const solarRes = simulateOffGridSolarVsNightShift(
   genM1,
   4.5,
   18,
-  100
+  150
 );
 assert.ok(
   solarRes.equalCapexPvOnlyKwp > 4.5,
@@ -91,43 +96,76 @@ assert.ok(
 );
 assert.ok(
   Number.isFinite(solarRes.gainVsEqualCapexPvOnlyPct) &&
-    Number.isFinite(solarRes.lcowNightShiftAedPerL) &&
-    Number.isFinite(solarRes.lcowEqualCapexPvOnlyAedPerL),
-  "Expected finite equal-CAPEX comparison metrics"
+    Number.isFinite(solarRes.batteryFixedTimerLiters) &&
+    solarRes.batteryFixedTimerLiters > 0 &&
+    Number.isFinite(solarRes.forecastVsTimerOnBatteryPct),
+  "Expected finite equal-CAPEX & batteryFixedTimer comparison metrics"
 );
 
-// 6. Verify 20-site Atlas Backtest Fields (including Fixed Night Timer & LCOW range)
+const relayPayload = buildSmartRelayPayload(
+  "Mezaira'a (Liwa Oasis)",
+  23.1435,
+  53.7881,
+  genM1,
+  150,
+  sched
+);
+assert.equal(relayPayload.schemaVersion, "nada.relay.v2");
+assert.equal(relayPayload.failsafePolicy.offlineFallbackMode, "LOCAL_FIXED_NIGHT_TIMER");
+
+// 6. Verify 20-site Atlas Backtest, 8,760h Fair Counterfactuals, Dust Quantification & Sensitivity
 const atlas = JSON.parse(
   readFileSync(join(process.cwd(), "src", "data", "alDhafraAtlas.json"), "utf-8")
 ) as AtlasDataset;
 assert.equal(atlas.sites.length, 20);
-const lcows: number[] = [];
+const lcows8760: number[] = [];
 for (const s of atlas.sites) {
-  assert.ok(s.backtest.oracleCapturePct > 90, `Expected >90% oracle capture on ${s.id}`);
-  assert.ok(s.backtest.fixedTimerOracleCapturePct > 90, `Expected >90% fixed timer capture on ${s.id}`);
+  assert.ok(s.backtest.oracleCapturePct > 90 && s.backtest.oracleCapturePct < 100);
+  assert.ok(s.backtest.fixedTimerOracleCapturePct > 90 && s.backtest.fixedTimerOracleCapturePct < 100);
   assert.ok(s.nighttimeMeanRhPct > s.daytimeMeanRhPct, `Expected night RH > day RH on ${s.id}`);
-  const rec = recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1);
-  lcows.push(rec.estimatedOffGridLcowAedPerL);
+  assert.ok(s.offGridAnnual8760 && Number.isFinite(s.offGridAnnual8760.annualOffGridLcowAedPerL));
+  assert.ok(s.dustStats && s.dustStats.hoursAbove150 > 0, `Expected CAMS dust stats on ${s.id}`);
+  lcows8760.push(s.offGridAnnual8760!.annualOffGridLcowAedPerL);
 }
 
-console.log("ALL V3.0 VERIFICATION TESTS PASSED:");
+if (atlas.archivedForecastBacktest) {
+  assert.ok(
+    atlas.archivedForecastBacktest.realForecastCapturePct > 90 &&
+      atlas.archivedForecastBacktest.realForecastCapturePct < 100,
+    `Expected strict <100% truth-scored oracle capture, got ${atlas.archivedForecastBacktest.realForecastCapturePct}%`
+  );
+}
+
+const sensMatrix = computeSensitivityMatrix(atlas.sites, 1.0);
+assert.equal(sensMatrix.length, 6);
+for (const row of sensMatrix) {
+  assert.equal(
+    row.rankPreservedPct,
+    100,
+    `Expected 100% site ranking preservation in scenario ${row.id}, got ${row.rankPreservedPct}%`
+  );
+}
+
+console.log("ALL V4.0 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);
 console.log(
-  `  Equal-Energy 48h (12 kWh/d): NADA=${sched.smart.totalLiters}L vs FixedTimer=${sched.fixedNightTimer.totalLiters}L (${sched.fixedNightTimer.deltaVsFixedTimerPct}%) vs Daytime=${sched.naiveEqualEnergy.totalLiters}L (+${sched.naiveEqualEnergy.extraWaterPct}%)`
+  `  48h Solar Dispatch (4.5kWp+18kWh): PV-Only=${solarRes.equalCapexPvOnlyLiters}L | Bat+Timer=${solarRes.batteryFixedTimerLiters}L | Bat+NADA=${solarRes.nightShiftLiters}L (${solarRes.forecastVsTimerOnBatteryPct}% vs Timer)`
 );
 console.log(
-  `  Equal-CAPEX 48h (AED ${solarRes.totalCapexAed}): PV-Only(${solarRes.equalCapexPvOnlyKwp}kWp,0bat)=${solarRes.equalCapexPvOnlyLiters}L (AED ${solarRes.lcowEqualCapexPvOnlyAedPerL}/L) vs NADA(4.5kWp+18kWh)=${solarRes.nightShiftLiters}L (AED ${solarRes.lcowNightShiftAedPerL}/L, ${solarRes.gainVsEqualCapexPvOnlyPct}%)`
+  `  Atlas 20-site 8,760h Off-Grid GEN-M1 LCOW range: AED ${Math.min(...lcows8760).toFixed(2)} - AED ${Math.max(...lcows8760).toFixed(2)} / L`
 );
 console.log(
-  `  Atlas 20-site GEN-M1 Off-Grid LCOW range: AED ${Math.min(...lcows).toFixed(2)} - AED ${Math.max(...lcows).toFixed(2)} / L`
-);
-console.log(
-  `  Mezaira'a 1-unit annual LCOW: Off-Grid AED ${econTest.offGridLcowAedPerL}/L, Grid AED ${econTest.gridLcowAedPerL}/L`
+  `  Sensitivity SEC 0.20->0.40 kWh/L: Dalma ${sensMatrix[0].dalmaLcowAedPerL}->${sensMatrix[2].dalmaLcowAedPerL}, Mezaira'a ${sensMatrix[0].mezairaaLcowAedPerL}->${sensMatrix[2].mezairaaLcowAedPerL} (Rank stability=${sensMatrix[2].rankPreservedPct}%)`
 );
 if (atlas.archivedForecastBacktest) {
   const hf = atlas.archivedForecastBacktest;
   console.log(
-    `  Real Archived Forecast (${hf.period}, ${hf.daysEvaluated}d): RealFC=${hf.realForecastCapturePct}% vs Timer=${hf.fixedTimerCapturePct}% (${hf.gainVsFixedTimerPct}% vs Timer, +${hf.gainVsNaiveDaytimePct}% vs Day)`
+    `  Truth-Scored ${hf.leadTimeLabel} (${hf.period}, ${hf.daysEvaluated}d @ ${hf.budgetKwhPerDay} kWh/d): RealFC=${hf.realForecastCapturePct}% vs Timer=${hf.fixedTimerCapturePct}% (+${hf.gainVsFixedTimerPct}% vs Timer, +${hf.gainVsNaiveDaytimePct}% vs Day)`
   );
 }
+const mez = atlas.sites.find((s) => s.id === "mezairaa")!;
+const dal = atlas.sites.find((s) => s.id === "dalma")!;
+console.log(
+  `  8,760h Multi-Unit Fair Counterfactual: Dalma Bat+Timer=${dal.offGridAnnual8760?.batteryFixedTimerLiters}L vs 4xPV=${dal.offGridAnnual8760?.equalCapexMultiUnitPvOnlyLiters}L (${dal.offGridAnnual8760?.batteryVsMultiUnitPvPct}%) | Mezaira'a Bat+Timer=${mez.offGridAnnual8760?.batteryFixedTimerLiters}L vs 4xPV=${mez.offGridAnnual8760?.equalCapexMultiUnitPvOnlyLiters}L (+${mez.offGridAnnual8760?.batteryVsMultiUnitPvPct}%)`
+);

@@ -142,13 +142,13 @@ export default function NadaAppPage() {
                 </h1>
                 <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
                   <span className="w-1 h-1 rounded-full bg-[#0F766E]" />
-                  Al Dhafra Atmospheric Water Decision Workbench
+                  Al Dhafra AWG Siting, Solar Sizing &amp; Economics
                 </span>
               </div>
               <p className="text-[11px] text-gray-500">
                 {isAr
-                  ? "تخطيط نشر وحدات ماء الهوا، توازن الطاقة الشمسية، والتحكم الآلي بالجدولة"
-                  : "Deployment Atlas, Equal-CAPEX Solar Sizing & Dust-Safe Control"}
+                  ? "أطلس مواقع الظفرة، تحجيم الطاقة الشمسية والبطاريات بتكلفة متساوية، وتكلفة اللتر السنوية"
+                  : "Where to deploy AWGs, equal-CAPEX solar + battery sizing, and true AED/L costs"}
               </p>
             </div>
           </div>

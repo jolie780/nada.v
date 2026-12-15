@@ -152,7 +152,9 @@ export default function AlDhafraAtlasView({
     const lowest = sortedAnnual[sortedAnnual.length - 1];
     const ratio = (best.annualAvgDailyLiters / Math.max(1, lowest.annualAvgDailyLiters)).toFixed(1);
     const lcows = atlas.sites.map(
-      (s) => recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1).estimatedOffGridLcowAedPerL
+      (s) =>
+        s.offGridAnnual8760?.annualOffGridLcowAedPerL ??
+        recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1).estimatedOffGridLcowAedPerL
     );
     return {
       best,
@@ -235,14 +237,19 @@ export default function AlDhafraAtlasView({
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4B483]">
               <Droplets className="w-3.5 h-3.5" />
               {isAr
-                ? "مفارقة الصحراء: الشمس ظهراً، والرطوبة ليلاً"
-                : "The Al Dhafra Solar-Humidity Decision Engine"}
+                ? "أداة تخطيط نشر ماء الهوا وتكلفة اللتر في الظفرة"
+                : "Al Dhafra AWG Siting Atlas, Solar Sizing & Full-Year Economics"}
             </div>
-            <h2 className="text-lg sm:text-xl font-bold leading-snug text-white">
+            <h2 className="text-base sm:text-lg font-bold leading-snug text-white">
               {isAr
-                ? "أين ننشر أجهزة ماء الهوا، وكم نحتاج من الطاقة الشمسية والبطاريات بأقل تكلفة للتر؟"
-                : "Solar peaks when desert air is driest. NADA maps where AWGs work, sizes equal-CAPEX solar + battery, and automates dust lockouts."}
+                ? "نخبر الظفرة أين تضع الأجهزة، وكم تحتاج من الطاقة الشمسية والبطاريات، وكم يكلف اللتر فعلياً."
+                : "NADA tells Al Dhafra where to put AWGs, how much solar and battery they need, and what a liter will really cost."}
             </h2>
+            <p className="text-[11.5px] sm:text-xs text-teal-100/90 leading-relaxed">
+              {isAr
+                ? "اختبرنا جدوى التنبؤ الجوي مقابل مؤقت ليلي ثابت (٠٠:٠٠–٠٦:٠٠) فوجدنا أن الفارق ضئيل (~٠–٢٪)، لذلك ركزنا ندى على اختيار المواقع، التحجيم متساوي التكلفة، والاقتصاد السنوي."
+                : "We tested whether weather forecasting beats a simple 00:00–06:00 night timer, and found it barely does — so we built NADA around siting, equal-CAPEX sizing, and economics instead."}
+            </p>
             {/* 1-click climate contrast presets */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
               <span className="text-[11px] text-teal-200/80 me-1">
@@ -283,12 +290,12 @@ export default function AlDhafraAtlasView({
 
             <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
               <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
-                {isAr ? "تكلفة اللتر (شمس)" : "Off-Grid LCOW"}
+                {isAr ? "تكلفة اللتر (٨,٧٦٠ ساعة)" : "8,760h Solar LCOW"}
               </span>
               <span className="text-lg sm:text-xl font-bold font-mono text-[#D4B483]">
                 {executiveSummary.minLcow}–{executiveSummary.maxLcow}
               </span>
-              <span className="text-[10.5px] text-teal-100/80 block">AED/L (vs 1.0–2.0 bottled)</span>
+              <span className="text-[10.5px] text-teal-100/80 block">AED/L (vs 0.42–0.69 5-gal / 1–2 retail)</span>
             </div>
 
             <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
@@ -435,15 +442,15 @@ export default function AlDhafraAtlasView({
 
           <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 border-t-2 border-t-[#0F766E]">
             <span className="text-[11px] font-semibold text-teal-900 block">
-              {isAr ? "تكلفة اللتر المستوية" : "Indicative LCOW"}
+              {isAr ? "تكلفة اللتر السنوية (شتاء / صيف)" : "Seasonal LCOW (Winter / Summer)"}
             </span>
             <span className="text-xl font-bold font-mono text-[#0F766E] block mt-0.5">
               AED {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L
             </span>
             <span className="text-[11px] text-teal-900 block">
               {isAr
-                ? `شبكة كهرباء: AED ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L`
-                : `Grid AED ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L • Bottled 1.0–2.0`}
+                ? `شتاء ${fleetPlan.winterLcowAedPerL.toFixed(2)} / صيف ${fleetPlan.summerLcowAedPerL.toFixed(2)} • شبكة ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}`
+                : `W: ${fleetPlan.winterLcowAedPerL.toFixed(2)} / S: ${fleetPlan.summerLcowAedPerL.toFixed(2)} • Grid ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}`}
             </span>
           </div>
         </div>
@@ -454,12 +461,12 @@ export default function AlDhafraAtlasView({
             <span className="font-semibold text-gray-700">
               {isAr
                 ? "موقع هذا النظام على مقياس تكلفة المياه في الإمارات (درهم / لتر)"
-                : "Where This Site Lands on UAE Water Cost Benchmarks (AED / Liter)"}
+                : "UAE Water Cost Benchmarks (AED / Liter) — Where Off-Grid Solar AWGs Fit"}
             </span>
-            <span className="text-gray-500">
+            <span className="text-gray-600">
               {isAr
-                ? "مجدٍ بديلاً للمياه المعبأة، وليس بديلاً للآبار الزراعية"
-                : "Competitive vs. bottled potable water (1.0–2.0), NOT farm brackish RO (0.02–0.05)"}
+                ? "مجدٍ للمواقع النائية دون شبكة أو ٥ جالون (بديلاً للعبوات الصغيرة ١–٢ درهم)"
+                : "Target niche: remote off-grid sites without grid/5-gal delivery (beats retail AED 1–2/L bottles)"}
             </span>
           </div>
 
@@ -474,11 +481,15 @@ export default function AlDhafraAtlasView({
               title="Trucked Water (AED 0.05–0.12/L)"
             />
             <div
+              className="absolute top-0 bottom-0 left-[21%] w-[13.5%] bg-violet-100/80 border-x border-violet-300"
+              title="Delivered 5-Gallon Dispenser Water (AED 0.42–0.69/L)"
+            />
+            <div
               className="absolute top-0 bottom-0 left-[50%] right-0 bg-rose-50 border-l border-rose-200 rounded-r-lg"
-              title="UAE Bottled Water (AED 1.00–2.00/L)"
+              title="UAE Retail Bottled Water (AED 1.00–2.00/L)"
             />
             <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-rose-800">
-              Bottled Water (AED 1.00–2.00/L)
+              Retail Bottles (1.00–2.00)
             </span>
 
             {/* Grid Pin */}
@@ -506,7 +517,7 @@ export default function AlDhafraAtlasView({
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-gray-500 pt-1">
             <span>AED 0.00</span>
-            <span className="inline-flex items-center gap-2 font-sans text-gray-600">
+            <span className="inline-flex flex-wrap items-center gap-2.5 font-sans text-gray-600">
               <span className="inline-flex items-center gap-1">
                 <span className="w-2 h-2 rounded-sm bg-sky-200 border border-sky-400 inline-block" />
                 Farm RO 0.02–0.05
@@ -515,10 +526,12 @@ export default function AlDhafraAtlasView({
                 <span className="w-2 h-2 rounded-sm bg-amber-200 border border-amber-400 inline-block" />
                 Trucked 0.05–0.12
               </span>
+              <span className="inline-flex items-center gap-1">
+                <span className="w-2 h-2 rounded-sm bg-violet-200 border border-violet-400 inline-block" />
+                5-Gal Delivery 0.42–0.69
+              </span>
             </span>
-            <span>AED 0.50</span>
             <span>AED 1.00</span>
-            <span>AED 1.50</span>
             <span>AED 2.00/L</span>
           </div>
         </div>
@@ -708,12 +721,15 @@ export default function AlDhafraAtlasView({
                   <span>•</span>
                   <span>
                     AED{" "}
-                    {recommendOffGridSystem(
-                      hoveredSite.annualAvgDailyLiters,
-                      hoveredSite,
-                      plannerModel
-                    ).estimatedOffGridLcowAedPerL.toFixed(2)}
-                    /L
+                    {(
+                      hoveredSite.offGridAnnual8760?.annualOffGridLcowAedPerL ??
+                      recommendOffGridSystem(
+                        hoveredSite.annualAvgDailyLiters,
+                        hoveredSite,
+                        plannerModel
+                      ).estimatedOffGridLcowAedPerL
+                    ).toFixed(2)}
+                    /L (8,760h)
                   </span>
                 </div>
               </div>
@@ -775,6 +791,45 @@ export default function AlDhafraAtlasView({
                   </span>
                 </div>
               </div>
+            </div>
+
+            {/* 8,760h Full-Year Fair Counterfactual & Dust Lockout Summary */}
+            <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] tabular-nums">
+              {inspectedSite.offGridAnnual8760 && (
+                <div className="p-2.5 rounded-xl bg-teal-50/60 border border-teal-200 space-y-0.5">
+                  <span className="font-semibold text-teal-950 block">
+                    {isAr
+                      ? "مقارنة ٨,٧٦٠ ساعة بنفس التكلفة"
+                      : "8,760h Fair Counterfactual"}
+                  </span>
+                  <span className="font-mono font-bold text-[#0F766E] block">
+                    {inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct >= 0 ? "+" : ""}
+                    {inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct}% Bat+Timer vs 4× PV-Only
+                  </span>
+                  <span className="text-gray-600 block">
+                    {inspectedSite.offGridAnnual8760.batteryFixedTimerLiters.toLocaleString()} vs{" "}
+                    {inspectedSite.offGridAnnual8760.equalCapexMultiUnitPvOnlyLiters.toLocaleString()}{" "}
+                    L/yr • W: AED {inspectedSite.offGridAnnual8760.winterLcowAedPerL.toFixed(2)} / S:{" "}
+                    {inspectedSite.offGridAnnual8760.summerLcowAedPerL.toFixed(2)}
+                  </span>
+                </div>
+              )}
+
+              {inspectedSite.dustStats && (
+                <div className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-0.5">
+                  <span className="font-semibold text-amber-950 block">
+                    {isAr
+                      ? "ميزة أمان الغبار السنوية (PM₁₀)"
+                      : "Dust Safety Trade-off (2025 CAMS)"}
+                  </span>
+                  <span className="font-mono font-bold text-[#B45309] block">
+                    {inspectedSite.dustStats.hoursAbove150}h ≥150 ({inspectedSite.dustStats.waterForfeitedPctAt150}% L paused)
+                  </span>
+                  <span className="text-gray-600 block">
+                    At 100 µg/m³: {inspectedSite.dustStats.hoursAbove100}h ({inspectedSite.dustStats.waterForfeitedPctAt100}% L forfeited)
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* 12-Month Bar Chart */}
@@ -910,10 +965,13 @@ export default function AlDhafraAtlasView({
                   {isAr ? "التقاط الذروة" : "Oracle Capture"}
                 </th>
                 <th className="py-2.5 px-3 text-end font-medium">
-                  {isAr ? "مقابل المؤقت" : "vs Fixed Timer"}
+                  {isAr ? "مؤقت ١٠ ك.و.س" : "Timer 10kWh"}
+                </th>
+                <th className="py-2.5 px-3 text-end font-medium">
+                  {isAr ? "غبار ≥١٥٠" : "Dust ≥150h"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "تكلفة اللتر" : "Est. LCOW"}
+                  {isAr ? "تكلفة ٨,٧٦٠ س" : "8,760h LCOW (1×)"}
                 </th>
                 <th className="py-2.5 px-4 text-end font-medium">
                   {isAr ? "محاكاة" : "Action"}
@@ -970,11 +1028,18 @@ export default function AlDhafraAtlasView({
                       {s.backtest.oracleCapturePct}%
                     </td>
                     <td className="py-2.5 px-3 text-end font-mono text-gray-700">
-                      {s.backtest.gainVsFixedTimerPct >= 0 ? "+" : ""}
-                      {s.backtest.gainVsFixedTimerPct}%
+                      {s.backtest.fixedTimerOracleCapturePct}%
+                    </td>
+                    <td className="py-2.5 px-3 text-end font-mono text-[#B45309]">
+                      {s.dustStats ? `${s.dustStats.hoursAbove150}h` : "—"}
                     </td>
                     <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
-                      AED {sitePlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L
+                      AED{" "}
+                      {(
+                        s.offGridAnnual8760?.annualOffGridLcowAedPerL ??
+                        sitePlan.estimatedOffGridLcowAedPerL
+                      ).toFixed(2)}
+                      /L
                     </td>
                     <td className="py-2.5 px-4 text-end">
                       <button

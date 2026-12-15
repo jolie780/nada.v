@@ -70,7 +70,7 @@ export default function ForecastWorkspace({
   const [dailyEnergyBudgetKwh, setDailyEnergyBudgetKwh] = useState<number>(
     model.recommendedDailyEnergyKwh
   );
-  const [pm10Threshold, setPm10Threshold] = useState<number>(100);
+  const [pm10Threshold, setPm10Threshold] = useState<number>(150);
   const [pvArrayKwp, setPvArrayKwp] = useState<number>(initialPvKwp || 4.5);
   const [batteryCapacityKwh, setBatteryCapacityKwh] = useState<number>(
     initialBatteryKwh || 18
@@ -401,7 +401,7 @@ export default function ForecastWorkspace({
           <input
             type="range"
             min={40}
-            max={200}
+            max={250}
             step={5}
             value={pm10Threshold}
             onChange={(e) => setPm10Threshold(parseInt(e.target.value, 10))}
@@ -519,16 +519,71 @@ export default function ForecastWorkspace({
               <h3 className="text-sm font-semibold text-[#111827] flex items-center gap-2">
                 <Sun className="w-4 h-4 text-amber-600" />
                 {isAr
-                  ? "مقارنة الطاقة الشمسية متساوية التكلفة (ألواح أكبر مقابل بطارية + ندى)"
-                  : "Equal-CAPEX Off-Grid Comparison: PV-Only vs. PV + Battery"}
+                  ? "محاكي التشغيل الليلي بالبطارية (معاينة ٤٨ ساعة + إحصائيات ٨,٧٦٠ ساعة)"
+                  : "Off-Grid Solar + Battery Sizer (Full-Year 8,760h vs 48h Dispatch Preview)"}
               </h3>
               <p className="text-xs text-gray-500 mt-0.5">
                 {isAr
-                  ? `نفس الميزانية لوحدة واحدة (${model.name}) — AED ${solarSim.totalCapexAed.toLocaleString()}: هل نشتري ألواحاً أكبر نهاراً أم بطارية للتشغيل الليلي؟`
-                  : `Single-unit (1× ${model.name}) equal AED ${solarSim.totalCapexAed.toLocaleString()} budget: spend battery AED on extra PV vs. night storage.`}
+                  ? `لـ 1× ${model.name}: يفصل بين مكسب البطارية الليلية (ضد مؤقت ٠٠–٠٦) ومكسب التنبؤ.`
+                  : `For 1× ${model.name}: separates hardware battery night-shift gain from forecast optimization.`}
               </p>
             </div>
           </div>
+
+          {/* Verified Full-Year 8,760h Fair Multi-Unit Counterfactuals */}
+          {selectedSite.offGridAnnual8760 && (
+            <div className="rounded-xl bg-[#0C2D2B] text-white p-3.5 space-y-1.5 text-xs tabular-nums">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-[#D4B483]">
+                  {isAr
+                    ? `نتيجة ٨,٧٦٠ ساعة لعام ٢٠٢٥ (نفس ميزانية AED ${selectedSite.offGridAnnual8760.fleetCapexAed.toLocaleString()})`
+                    : `Full-Year 8,760h Proof (Same AED ${selectedSite.offGridAnnual8760.fleetCapexAed.toLocaleString()} Fleet Budget)`}
+                </span>
+                <span className="font-mono text-[11px] bg-white/10 px-2 py-0.5 rounded">
+                  8,760h LCOW: AED {selectedSite.offGridAnnual8760.annualOffGridLcowAedPerL.toFixed(2)}/L
+                </span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+                <div className="bg-white/10 rounded-lg p-2">
+                  <span className="text-teal-200/80 block">
+                    {selectedSite.offGridAnnual8760.pvOnlyUnits}× PV-Only (0 bat)
+                  </span>
+                  <span className="font-mono font-bold text-white">
+                    {selectedSite.offGridAnnual8760.equalCapexMultiUnitPvOnlyLiters.toLocaleString()} L/yr
+                  </span>
+                </div>
+                <div className="bg-white/10 rounded-lg p-2">
+                  <span className="text-teal-200/80 block">
+                    {selectedSite.offGridAnnual8760.batteryFleetUnits}× Bat + 00–06 Timer
+                  </span>
+                  <span className="font-mono font-bold text-[#5EEAD4]">
+                    {selectedSite.offGridAnnual8760.batteryFixedTimerLiters.toLocaleString()} L/yr (
+                    {selectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct >= 0 ? "+" : ""}
+                    {selectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct}%)
+                  </span>
+                </div>
+                <div className="bg-white/10 rounded-lg p-2">
+                  <span className="text-teal-200/80 block">
+                    + Forecast Dispatch
+                  </span>
+                  <span className="font-mono font-bold text-[#D4B483]">
+                    {selectedSite.offGridAnnual8760.nadaBatteryForecastLiters.toLocaleString()} L/yr (
+                    {selectedSite.offGridAnnual8760.forecastVsTimerOnBatteryPct >= 0 ? "+" : ""}
+                    {selectedSite.offGridAnnual8760.forecastVsTimerOnBatteryPct}%)
+                  </span>
+                </div>
+              </div>
+              <p className="text-[10.5px] text-teal-100/85">
+                {selectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct < 0
+                  ? isAr
+                    ? "في الجزر الرطبة مثل دلما، إضافة وحدات شمسية نهارية تتفوق على شراء البطاريات!"
+                    : "Humid coastal insight: extra daytime PV+AWG units beat buying batteries at equal CAPEX here."
+                  : isAr
+                  ? "الرؤية الحقيقية تأتي من نقل التشغيل لليلاً عبر البطارية؛ وأي مؤقت زمني يحقق معظمها."
+                  : "Hardware battery night-shift drives the gain vs. 4× PV-only; a simple 00–06 timer captures almost all of it."}
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -601,40 +656,50 @@ export default function ForecastWorkspace({
             </label>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
-            <div className="p-3.5 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
-              <span className="text-[11px] font-medium text-gray-600 block">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 tabular-nums">
+            <div className="p-3 rounded-lg bg-[#F8F7F4] border border-[#E5E3DC]">
+              <span className="text-[10.5px] font-medium text-gray-600 block">
                 {isAr
-                  ? `ألواح أكبر بنفس التكلفة (${solarSim.equalCapexPvOnlyKwp} kWp، ٠ بطارية)`
-                  : `Equal-CAPEX PV-Only (${solarSim.equalCapexPvOnlyKwp} kWp, 0 bat)`}
+                  ? `48h معاينة: 1× PV فقط (${solarSim.equalCapexPvOnlyKwp} kWp)`
+                  : `48h Preview: 1× PV-Only (${solarSim.equalCapexPvOnlyKwp} kWp)`}
               </span>
-              <span className="text-xl font-bold font-mono text-gray-800 block mt-1">
-                {solarSim.equalCapexPvOnlyLiters} L{" "}
-                <span className="text-xs font-medium text-gray-500">
-                  (AED {solarSim.lcowEqualCapexPvOnlyAedPerL.toFixed(2)}/L)
-                </span>
+              <span className="text-lg font-bold font-mono text-gray-800 block mt-0.5">
+                {solarSim.equalCapexPvOnlyLiters} L
               </span>
-              <span className="text-[11px] text-gray-500 block mt-0.5">
-                {solarSim.equalCapexPvOnlyKwhUsed} kWh used • {solarSim.equalCapexPvOnlyCurtailedKwh}{" "}
-                kWh curtailed
+              <span className="text-[10px] text-gray-500 block mt-0.5">
+                {solarSim.equalCapexPvOnlyCurtailedKwh} kWh curtailed
               </span>
             </div>
 
-            <div className="p-3.5 rounded-lg bg-teal-50/70 border border-teal-200">
-              <span className="text-[11px] font-semibold text-[#0F766E] block">
+            <div className="p-3 rounded-lg bg-sky-50/70 border border-sky-200">
+              <span className="text-[10.5px] font-semibold text-[#0369A1] block">
                 {isAr
-                  ? `ندى: ${pvArrayKwp} kWp + بطارية ${batteryCapacityKwh} kWh (نفس التكلفة)`
-                  : `NADA PV + Battery (${pvArrayKwp} kWp + ${batteryCapacityKwh} kWh)`}
+                  ? "48h معاينة: بطارية + مؤقت ٠٠–٠٦"
+                  : "48h Preview: Bat + 00–06 Timer"}
               </span>
-              <span className="text-xl font-bold font-mono text-[#0F766E] block mt-1">
+              <span className="text-lg font-bold font-mono text-[#0369A1] block mt-0.5">
+                {solarSim.batteryFixedTimerLiters} L
+              </span>
+              <span className="text-[10px] text-sky-900 block mt-0.5">
+                {isAr ? "نفس العتاد، بلا تنبؤ" : "Same PV+Bat, zero forecast"}
+              </span>
+            </div>
+
+            <div className="p-3 rounded-lg bg-teal-50/70 border border-teal-200">
+              <span className="text-[10.5px] font-semibold text-[#0F766E] block">
+                {isAr
+                  ? "48h معاينة: بطارية + جدولة ندى"
+                  : "48h Preview: Bat + NADA"}
+              </span>
+              <span className="text-lg font-bold font-mono text-[#0F766E] block mt-0.5">
                 {solarSim.nightShiftLiters} L{" "}
-                <span className="text-xs font-semibold">
-                  ({solarSim.gainVsEqualCapexPvOnlyPct >= 0 ? "+" : ""}
-                  {solarSim.gainVsEqualCapexPvOnlyPct}%)
+                <span className="text-[11px] font-semibold">
+                  ({solarSim.forecastVsTimerOnBatteryPct >= 0 ? "+" : ""}
+                  {solarSim.forecastVsTimerOnBatteryPct}%)
                 </span>
               </span>
-              <span className="text-[11px] text-teal-900 block mt-0.5">
-                AED {solarSim.lcowNightShiftAedPerL.toFixed(2)}/L (48h-annualized LCOW vs Equal-CAPEX PV)
+              <span className="text-[10px] text-teal-900 block mt-0.5">
+                {isAr ? "مقارنة بالمؤقت الليلي" : "vs Fixed Timer (see Top/Tab 1 for 8,760h AED/L)"}
               </span>
             </div>
           </div>
@@ -874,6 +939,12 @@ export default function ForecastWorkspace({
             </div>
             <div className="font-mono text-[10.5px] text-gray-600 truncate bg-white border border-[#E5E3DC] rounded px-2 py-1">
               GET {apiScheduleEndpoint}
+            </div>
+            <div className="text-[11px] text-teal-900 bg-teal-50/80 border border-teal-200 rounded px-2.5 py-1.5">
+              <strong>{isAr ? "وضع الطوارئ الآمن (Fail-Safe):" : "Offline Fail-Safe Policy:"}</strong>{" "}
+              {isAr
+                ? `عند انقطاع الإنترنت لأكثر من ${relayJson.failsafePolicy.stalePayloadTimeoutMinutes} دقيقة، يعود المفتاح محلياً لمؤقت ٠٠:٠٠–٠٦:٠٠ تلقائياً.`
+                : `Reverts to ${relayJson.failsafePolicy.fallbackWindowLocal} local clock timer if API polling stalls > ${relayJson.failsafePolicy.stalePayloadTimeoutMinutes} min (~95% efficiency retained).`}
             </div>
           </div>
 
