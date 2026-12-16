@@ -1,70 +1,101 @@
 # NADA (ندى)
 
-**Al Dhafra AWG Siting Atlas, Equal-CAPEX Off-Grid Solar Sizer & Full-Year Water Economics.**
+**Siting, off-grid solar sizing, and full-year water economics for Atmospheric Water Generators (AWGs) across Al Dhafra, UAE.**
 
-> *NADA tells Al Dhafra where to put Atmospheric Water Generators (AWGs), how much solar and battery they need, and what a liter will truly cost. We tested whether weather forecasting beats a simple `00:00–06:00` night timer — it barely does — so we built NADA around regional siting, equal-CAPEX solar+battery sizing, and full-year economics.*
-
----
-
-## The Problem
-
-1. **Extreme Microclimate Spread (`3.3×`):** Using 8,760 hours/site of 2025 ERA5 reanalysis, coastal islands (`Dalma 151.5 L/d`) produce over three times as much water per `GEN-M1` unit as deep desert dunes (`Shah 45.7 L/d`).
-2. **Solar–Humidity Phase Mismatch:** Inland Al Dhafra solar irradiance peaks midday when desert air is driest (`25.7%` daytime RH vs. `55.3%` nighttime RH in Mezaira'a).
-3. **Unrealistic Economic Comparisons:** Comparing unbuffered midday solar against retail bottles ignores two fairer benchmarks: buying **more AWG units + larger PV (0 kWh battery)** on coastal islands, and **delivered 5-gallon (18.9 L) dispensers** (`AED 0.42–0.63/L`) or grid power (`AED 0.22–0.54/L`).
-
-## What NADA Does
-
-1. **Dual Grid & Off-Grid Al Dhafra Atlas (`20 Sites × 8,760h ERA5`):**
-   - Ranks coastal, island, oasis, and desert locations by full-year `2025` yield (`Dalma` → `Shah`), **ADDC grid LCOW (`AED 0.22–0.54/L` — beating or matching 5-gal delivery trucks with zero RO brine)**, and seasonal Winter/Summer off-grid solar LCOW (`AED 0.58–1.03/L` for 1× `GEN-M1 + 4.5 kWp PV + 18 kWh` battery, pre-lockout) alongside annual plastic PET bottle & RO brine displacement metrics.
-2. **Full-Year 8,760h Fair Counterfactual Simulator:**
-   - Compares identical community fleet CAPEX (`AED 281,100`) across three strategies:
-     - **`4× GEN-M1 + 19.09 kWp PV-Only (0 kWh battery)`**
-     - **`3× GEN-M1 + 13.5 kWp PV + 54 kWh Battery + Dumb 00:00–06:00 Timer`**
-     - **`3× GEN-M1 + 13.5 kWp PV + 54 kWh Battery + Forecast Dispatch`**
-   - **Paired empirical finding:** Inland at **Mezaira'a**, moving power to night via batteries + a simple `00–06` timer doubles equal-CAPEX output (`45,035 vs 22,041 L/yr`, **`+104.3%`**). On humid **Dalma Island**, the result **reverses** (`73,436 vs 86,604 L/yr`, **`-15.2%`**) — buying a 4th AWG + midday PV beats buying batteries because daytime RH is already ~67%.
-3. **Truth-Scored 24h Backtest (Mezaira'a, H2 2025) & Non-Uniform Coil Sensitivity:**
-   - Schedules hours using Open-Meteo `previous_day1` (`24h-ahead`, **Mezaira'a, H2 2025 — single site, 184 days**, `MAE_T = 1.1°C`, `MAE_RH = 5.9%`) and scores water **strictly against ERA5 truth** under a binding `10.0 kWh/day` cap (`97.1%` vs `94.9%` fixed night timer, `+2.4%` vs timer, `+28.1%` vs daytime).
-   - Stress-tests both uniform scaling (`0.20 → 0.40 kWh/L`, `±25%` CAPEX — where site ranking is trivially insensitive) and **non-uniform evaporator coil temperature shifts (`T_coil = 6.0°C` and `9.0°C`)**, which penalize arid desert sites faster than humid Gulf islands.
-4. **Dust-Storm Safety Guard & Offline Fail-Safe Control Loop (`/api/schedule`):**
-   - Quantifies 2025 CAMS `PM₁₀` lockout trade-offs across all 20 sites (`1,892–3,890 h/yr ≥100 µg/m³` — forfeiting `19.1%` of water in Mezaira'a — vs a `150 µg/m³` storm cutoff pausing `609h` in Mezaira'a) and exposes `/api/schedule` (`schemaVersion: "nada.relay.v2"`) with a **`LOCAL_FIXED_NIGHT_TIMER (00:00–06:00 Asia/Dubai)`** offline fail-safe verified via `scripts/mock_relay_poll.ts`.
+**Live App:** https://nada-v.vercel.app  
+**Track:** Tatweer Hackathon 2026 — Environment (Ma Hawa Award)  
+**Basis:** Simulation across 20 real Al Dhafra coordinates using 2025 ERA5 climate and CAMS dust data (175,200 hourly records).
 
 ---
 
-## Quick Start & Verification
+## Why NADA?
 
-```powershell
+Atmospheric Water Generators can produce clean drinking water without pumping brackish aquifers or discharging RO brine, but performance across Al Dhafra varies by **3.3×** between coastal islands and deep inland desert. Sizing them poorly wastes solar panels and batteries where they are not needed—or installs units where cheaper water already exists.
+
+| Site (2025 ERA5, 1× GEN-M1) | Avg Yield | Grid AWG Cost | Off-Grid Solar Cost | Equal-CAPEX Battery vs. 4× PV-Only |
+|---|---:|---:|---:|---|
+| **Dalma Island** (Coastal) | 151.5 L/d | AED 0.21/L | AED 0.58/L | **-15.2%** (4× PV-only wins) |
+| **Mezaira'a, Liwa** (Inland Oasis) | 52.7 L/d | AED 0.49/L | AED 0.94/L | **+104.3%** (Night battery wins) |
+| **Shah** (Deep Desert) | 45.7 L/d | AED 0.56/L | AED 1.03/L | **+93.0%** (Night battery wins) |
+
+**Two practical takeaways:**
+- **Grid vs. Off-Grid fit:** Grid-connected AWGs (AED 0.21–0.56/L) match or undercut Abu Dhabi 5-gallon dispenser delivery (AED 0.42–0.63/L) with zero RO brine. Off-grid solar AWGs (AED 0.58–1.03/L) make economic sense at remote islands, Liwa desert camps, farms, and wildlife outposts lacking grid power or trucked delivery—where they replace AED 1.00–2.00/L retail plastic bottles.
+- **Siting beats forecasting:** In a truth-scored 24h archived-forecast backtest for Mezaira'a (H2 2025, 184 days), weather forecasting captured 97.1% of theoretical peak yield vs. 94.9% for a simple `00:00–06:00` night timer (+2.4%). NADA therefore prioritizes siting, equal-CAPEX solar/battery sizing, and transparent economics over forecast hype.
+
+---
+
+## What's Inside
+
+1. **Deployment Atlas (Tab 1)** — Interactive 20-site Al Dhafra map, Dalma vs. Mezaira'a comparison, Simple vs. Engineering views, plain-English glossary & drinking-water safety guide, inline CAPEX + solar area (`m²`) breakdown, interactive `0.20 / 0.30 / 0.40 kWh/L` power-draw stress test, and annual plastic/RO-brine displacement metrics.
+2. **48-Hour Scheduler & Relay Control (Tab 2)** — Live Open-Meteo weather + CAMS `PM₁₀` dust forecast (with offline demo fallback), equal-energy and off-grid battery simulator, WhatsApp/CSV/PDF exports, and an interactive **Offline Fail-Safe** relay tester.
+3. **Validation & Economics (Tab 3)** — Truth-scored Mezaira'a H2 2025 backtest, full-year 8,760h multi-unit counterfactuals, non-uniform evaporator coil temperature sensitivity (`T_coil = 2.5°C → 9.0°C`), and a live cross-check against published Ma Hawa / Watergen (`26.7°C, 60% RH`) specs.
+
+---
+
+## Automated Relay Endpoint
+
+Smart plugs or PLCs can poll `/api/schedule` for hourly on/off state and dust-storm lockouts:
+
+```http
+GET /api/schedule?lat=23.1435&lon=53.7881&model=gen-m1&budget=20&pm10=150
+```
+
+Returns `schemaVersion: "nada.relay.v2"` with `relayStateNow`, contiguous `runWindows`, and an offline fail-safe policy (`LOCAL_FIXED_NIGHT_TIMER`, `00:00–06:00 Asia/Dubai`, 180 min stale timeout).
+
+---
+
+## Run & Verify Locally
+
+```bash
 npm install
 npm run dev
 ```
-Open `http://localhost:3000`.
 
-Verify TypeScript, physics/economics/sensitivity tests, offline fail-safe relay simulation, and production build:
-```powershell
+Open `http://localhost:3000`. To run typechecking, physics/economics assertions, offline relay fail-safe tests, and a production build:
+
+```bash
 npx tsc --noEmit -p tsconfig.json
-.\node_modules\.bin\tsc --outDir .tmp_verify --module commonjs --target es2022 --moduleResolution node --esModuleInterop --resolveJsonModule --skipLibCheck scripts\verify_physics.ts scripts\mock_relay_poll.ts
-node .tmp_verify\scripts\verify_physics.js
-node .tmp_verify\scripts\mock_relay_poll.js --offline-test
-Remove-Item -Recurse -Force .tmp_verify
 npm run build
+```
+
+Verification scripts live in `scripts/verify_physics.ts` and `scripts/mock_relay_poll.ts`.
+
+---
+
+## Project Structure
+
+```text
+src/
+├── app/
+│   ├── page.tsx                  # Main app shell (EN / AR RTL + Offline Demo toggle)
+│   └── api/
+│       ├── forecast/route.ts     # Live Open-Meteo + CAMS 48h feed with cached fallback
+│       └── schedule/route.ts     # Machine-readable relay JSON (nada.relay.v2)
+├── components/
+│   ├── AlDhafraAtlasView.tsx     # Tab 1: Map, Fleet Sizer, CAPEX/m² math & Impact
+│   ├── ForecastWorkspace.tsx     # Tab 2: 48h scheduler, solar/battery sim & fail-safe test
+│   ├── ForecastChart.tsx         # Interactive 48h solar/RH/PM10 SVG chart
+│   ├── MethodologyView.tsx       # Tab 3: Backtest, coil sensitivity & Ma Hawa cross-check
+│   └── InfoTip.tsx               # Mobile-friendly plain-English glossary popovers
+├── data/
+│   ├── alDhafraAtlas.json        # 20 sites × 8,760h ERA5 + CAMS + H2 2025 forecast archive
+│   └── cachedForecast.json       # Offline fallback snapshot (Mezaira'a)
+└── lib/
+    ├── psychrometrics.ts         # ASHRAE Magnus-Tetens condensation & smooth ramp model
+    ├── solarSizing.ts            # Off-grid PV/LiFePO4 sizing, m² footprint & dispatch
+    ├── economics.ts              # Straight-line LCOW, 5-gal benchmarks & coil sensitivity
+    ├── scheduler.ts              # Equal-energy fractional knapsack + dust lockout
+    ├── awgModels.ts              # Ma Hawa / Watergen unit specs & published std benchmarks
+    ├── automationExport.ts       # Relay JSON builder + fail-safe policy
+    └── exportSchedule.ts         # CSV and PDF audit report exporters
 ```
 
 ---
 
-## Target Market Fit, Financial Exclusions & Disclosures
+## Benchmarks, Limitations & User Testing
 
-- **Target Segment:** **Remote off-grid locations without municipal grid power or regular 5-gallon delivery** — specifically seasonal Liwa/Tal Moreeb desert camps, remote off-grid farms and outposts without grid access, outer Gulf islands, and remote environmental/field outposts currently relying on retail bottled water (`AED 1.00–2.00/L`). Wherever grid power (`AED 0.22–0.54/L`) or Abu Dhabi 18.9 L 5-gallon dispenser delivery (`AED 0.42–0.63/L`, Al Ain `alainwater.com` AED 8–11, Oasis `ouroasis.com` AED 11, Mai Dubai AED 10–12 per 18.9 L jug, checked 15 Dec 2026) reaches, inland solar-battery AWGs (`AED 0.76–1.03/L`) are not cost-competitive.
-- **LCOW Exclusions & Physics Calibration:** LCOW uses straight-line amortization (`0%` discount rate) and indicative AWG estimates (**Ma Hawa performance curve: requested, pending**). Beyond a generic `4%/yr` O&M allowance, LCOW excludes dedicated cartridge replacements, remineralization media, lab water-quality testing, and remote technician labor, as well as dust-lockout yield losses (`0` lockout hours in baseline LCOW).
-- **Spatial Resolution & Licensing:** ERA5 (`~25 km`) and CAMS (`~40 km`) smooth coastal microclimates and local road plumes; the filter-life benefit of dust lockouts is unquantified and framed strictly as a storm safety option. Uses Open-Meteo non-commercial `CC-BY 4.0` APIs for prototyping; deployment upgrades to Open-Meteo Commercial or UAE NCM feeds.
-
----
-
-## User Testing & Finals Iteration (Milestone 3 → v5.0)
-
-Two external reviewers tested the live Vercel app ahead of the December 19 finals:
-1. **Non-Technical Reviewer (2nd-Year Pharmacy University Student):** Grasped the siting + solar cost goal immediately and flagged three front-page trust gaps — unexplained acronyms (`AWG`, `LCOW`, `ERA5`), missing inline CAPEX/cost breakdown, and the question *"Is desert-air water safe to drink?"*
-2. **Engineering / Technical Reviewer:** Validated pre-feasibility usefulness for AWG vendors and remote desert operators while requesting clearer sizing math (`4.5 kWp + 18 kWh`), solar panel space (`m²`), 40–50°C summer heat & electricity stress sensitivity, PV dust/battery assumptions, and front-page exclusion notes.
-
-**What v5.0 shipped directly in response:**
-- **Plain-English Glossary, Water-Safety & UAE Heat Drawer** + tap/click `?` `InfoTip` popovers on `AWG`, `LCOW`, `ERA5`, energy budgets, and dust lockouts.
-- **Inline CAPEX & Sizing Math Card** on Tab 1 showing exact AED and `%` shares (`AWG Unit`, `Solar PV` + `~m²` footprint, `LiFePO₄ Battery`) and annualized math (`0%` discount, excluding cartridges, lab water testing, PV dust washing & storm lockouts).
-- **Interactive Power Draw Stress Toggle (`0.20 / 0.30 / 0.40 kWh/L`)** and **Simple View vs. Engineering** table mode on Tab 1, **Published Ma Hawa / Watergen Spec Cross-Check (`26.7°C, 60% RH`: `-15.3%` conservative GEN-L yield, `0.30 Field` SEC within `-3.5%` to `+10.3%` of published `0.35–0.40 kWh/L`)**, an **interactive Offline Fail-Safe Relay simulator** in Tab 2, plus 10 core/UI bug fixes.
+- **Published datasheet cross-check (`26.7°C, 60% RH`):** Compared against `mahawa.ae` / `watergen.com` standard specs, NADA's yield is conservative (`-15.3%` on GEN-L vs. `3,600 L/d`), and the `0.30 kWh/L` Field toggle matches published `0.35–0.40 kWh/L` energy draw within `-3.5%` to `+10.3%`. Full multi-point Ma Hawa chamber curves: *requested, pending*.
+- **Abu Dhabi 5-gallon water benchmark (AED 0.42–0.63/L, checked 15 Dec 2026):** Al Ain Water (`alainwater.com`, AED 8–11), Oasis (`ouroasis.com`, AED 11), and Mai Dubai (AED 10–12) per 18.9 L jug.
+- **Cost scope:** LCOW uses straight-line amortization (10 yr AWG/PV, 7 yr battery, 0% discount) + 4%/yr O&M. It excludes dedicated filter/UV/mineral cartridge swaps, lab water testing, PV dust washing, remote labor, and dust-lockout yield losses.
+- **User testing (Milestone 3 → Finals):** Tested on the live Vercel deployment by a non-technical university student and an engineering reviewer. Their feedback directly shaped the plain-English glossary, desert water-safety guide, inline CAPEX & `m²` footprint breakdown, and `0.30 / 0.40 kWh/L` power-draw stress controls.
+- **Licensing:** Uses Open-Meteo `CC-BY 4.0` non-commercial APIs for prototyping; production rollout transitions to Open-Meteo Commercial or UAE NCM feeds.
