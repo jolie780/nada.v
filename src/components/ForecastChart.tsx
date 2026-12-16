@@ -147,10 +147,13 @@ export default function ForecastChart({
         </span>
       </div>
 
+      <div className="sm:hidden text-[10.5px] text-gray-500 mb-1.5">
+        {isAr ? "اسحب الرسم ↔ • انقر أي عمود للتفاصيل" : "Swipe chart ↔ • Tap any bar for telemetry"}
+      </div>
       <div className="w-full overflow-x-auto">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full min-w-[640px] h-[285px] block select-none"
+          className="w-full min-w-[640px] h-[245px] sm:h-[285px] block select-none"
           onMouseLeave={() => setHoveredIdx(null)}
         >
           <defs>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { HelpCircle } from "lucide-react";
 
 interface InfoTipProps {
@@ -11,7 +12,8 @@ interface InfoTipProps {
 }
 
 /**
- * Tap-and-click glossary popover so both mobile testers and desktop judges can inspect plain-English definitions.
+ * Tap-and-click glossary popover: desktop anchored tooltip + mobile bottom card via portal
+ * so ancestor blur/overflow containers never clip text on narrow phones.
  */
 export default function InfoTip({
   text,
@@ -21,11 +23,15 @@ export default function InfoTip({
 }: InfoTipProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLSpanElement>(null);
+  const mobileCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const handleOutside = (ev: MouseEvent | TouchEvent) => {
-      if (rootRef.current && !rootRef.current.contains(ev.target as Node)) {
+      const target = ev.target as Node;
+      const inRoot = rootRef.current && rootRef.current.contains(target);
+      const inMobileCard = mobileCardRef.current && mobileCardRef.current.contains(target);
+      if (!inRoot && !inMobileCard) {
         setOpen(false);
       }
     };
@@ -70,13 +76,39 @@ export default function InfoTip({
       </button>
 
       {open && (
-        <span
-          role="tooltip"
-          onClick={(e) => e.stopPropagation()}
-          className={`absolute top-full mt-1.5 z-40 ${alignClass} w-60 sm:w-64 max-w-[calc(100vw-2rem)] rounded-xl bg-white text-gray-700 border border-[#E5E3DC] shadow-lg p-2.5 text-[11px] leading-relaxed font-normal text-start normal-case tracking-normal whitespace-normal`}
-        >
-          {text}
-        </span>
+        <>
+          <span
+            role="tooltip"
+            onClick={(e) => e.stopPropagation()}
+            className={`hidden sm:block absolute top-full mt-1.5 z-40 ${alignClass} w-64 rounded-xl bg-white text-gray-700 border border-[#E5E3DC] shadow-lg p-2.5 text-[11px] leading-relaxed font-normal text-start normal-case tracking-normal whitespace-normal`}
+          >
+            {text}
+          </span>
+
+          {typeof document !== "undefined" &&
+            createPortal(
+              <div
+                ref={mobileCardRef}
+                role="dialog"
+                aria-label={label}
+                onClick={(e) => e.stopPropagation()}
+                className="sm:hidden fixed inset-x-3 bottom-3 z-50 rounded-2xl bg-white text-gray-800 border border-[#E5E3DC] shadow-2xl p-3.5 text-xs leading-relaxed"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="font-normal">{text}</span>
+                  <button
+                    type="button"
+                    onClick={() => setOpen(false)}
+                    aria-label="Close"
+                    className="shrink-0 w-7 h-7 rounded-lg bg-[#F4F2EC] text-gray-700 font-bold text-sm flex items-center justify-center"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>,
+              document.body
+            )}
+        </>
       )}
     </span>
   );

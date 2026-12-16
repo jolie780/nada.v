@@ -124,8 +124,11 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
               : "Equal AED 281,100 fleet CAPEX: 4× GEN-M1 PV-Only (19.09 kWp, 0 bat — absorbs daytime solar) vs. 3× GEN-M1 + 13.5 kWp + 54 kWh Battery + Dumb 00–06 Timer."}
           </p>
         </div>
+        <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+          {isAr ? "اسحب الجدول ↔" : "Swipe table horizontally ↔"}
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums border-collapse">
+          <table className="w-full min-w-[560px] text-xs tabular-nums border-collapse">
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500">
                 <th className="py-2.5 px-4 text-start font-medium">{isAr ? "الموقع" : "Al Dhafra Site"}</th>
@@ -214,8 +217,11 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
               : "Distinguishes uniform SEC/CAPEX scaling (where rank preservation is trivially expected) from non-uniform coil temperature shifts (T_coil = 6°C, 9°C) that hit arid desert sites harder than humid islands."}
           </p>
         </div>
+        <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+          {isAr ? "اسحب الجدول ↔" : "Swipe table horizontally ↔"}
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums border-collapse">
+          <table className="w-full min-w-[560px] text-xs tabular-nums border-collapse">
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500">
                 <th className="py-2.5 px-4 text-start font-medium">{isAr ? "السيناريو" : "Scenario"}</th>
@@ -271,8 +277,11 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
               : "Evaluates NADA's psychrometric model directly at Watergen / Ma Hawa's standard published rating point (26.7°C, 60% RH, 0 m ASL)."}
           </p>
         </div>
+        <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+          {isAr ? "اسحب الجدول ↔" : "Swipe table horizontally ↔"}
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums border-collapse">
+          <table className="w-full min-w-[560px] text-xs tabular-nums border-collapse">
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500">
                 <th className="py-2.5 px-4 text-start font-medium">{isAr ? "الوحدة" : "Unit Model"}</th>
@@ -361,8 +370,11 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
               : "Abu Dhabi benchmarks: 18.9 L 5-gallon refills (Al Ain / Oasis / Mai Dubai, AED 8–12/jug = 0.42–0.63/L, checked 15 Dec 2026) & ADDC AED 0.294/kWh. Off-grid LCOW reflects full 8,760h simulations."}
           </p>
         </div>
+        <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+          {isAr ? "اسحب الجدول ↔" : "Swipe table horizontally ↔"}
+        </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-xs tabular-nums border-collapse">
+          <table className="w-full min-w-[560px] text-xs tabular-nums border-collapse">
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500">
                 <th className="py-2.5 px-4 text-start font-medium">

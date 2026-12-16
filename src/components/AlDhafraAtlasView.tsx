@@ -332,59 +332,80 @@ export default function AlDhafraAtlasView({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3 shrink-0 tabular-nums">
-            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
-                {isAr ? "تفاوت المواقع" : "Site Spread"}
-              </span>
-              <span className="text-lg sm:text-xl font-bold font-mono text-white">
-                {executiveSummary.ratio}×
-              </span>
-              <span className="text-[10.5px] text-teal-100/80 block">
-                {executiveSummary.best.annualAvgDailyLiters} vs {executiveSummary.lowest.annualAvgDailyLiters} L/d
-              </span>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 w-full lg:w-auto shrink-0 tabular-nums">
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 flex sm:block items-center justify-between gap-2">
+              <div>
+                <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
+                  {isAr ? "تفاوت المواقع" : "Site Spread"}
+                </span>
+                <span className="sm:hidden text-[10.5px] text-teal-100/80 block">
+                  {executiveSummary.best.annualAvgDailyLiters} vs {executiveSummary.lowest.annualAvgDailyLiters} L/d
+                </span>
+              </div>
+              <div className="text-end sm:text-start">
+                <span className="text-lg sm:text-xl font-bold font-mono text-white block">
+                  {executiveSummary.ratio}×
+                </span>
+                <span className="hidden sm:block text-[10.5px] text-teal-100/80">
+                  {executiveSummary.best.annualAvgDailyLiters} vs {executiveSummary.lowest.annualAvgDailyLiters} L/d
+                </span>
+              </div>
             </div>
 
-            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 flex items-center gap-1">
-                {isAr ? "تكلفة اللتر (٨,٧٦٠ ساعة)" : "8,760h Solar LCOW"}
-                <InfoTip
-                  dark
-                  align="end"
-                  label="What is LCOW?"
-                  text={
-                    isAr
-                      ? "LCOW = التكلفة الشاملة لإنتاج لتر واحد من الماء بالدرهم (تشمل ثمن الجهاز والألواح والبطارية والصيانة السنوية موزعة على ٧–١٠ سنوات)."
-                      : "LCOW = Levelized Cost of Water: all-in cost per liter (AED/L) spreading AWG, solar PV, battery, and 4%/yr O&M over 7–10 years."
-                  }
-                />
-              </span>
-              <span className="text-lg sm:text-xl font-bold font-mono text-[#D4B483]">
-                {executiveSummary.minLcow}–{executiveSummary.maxLcow}
-              </span>
-              <span className="text-[10.5px] text-teal-100/80 block">
-                {isAr
-                  ? `درهم/لتر (مقابل ${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} للـ٥ جالون / ١–٢ للعبوات)`
-                  : `AED/L (vs ${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} 5-gal / 1–2 retail)`}
-              </span>
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 flex sm:block items-center justify-between gap-2">
+              <div>
+                <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 flex items-center gap-1">
+                  {isAr ? "تكلفة اللتر (٨,٧٦٠ ساعة)" : "8,760h Solar LCOW"}
+                  <InfoTip
+                    dark
+                    align="end"
+                    label="What is LCOW?"
+                    text={
+                      isAr
+                        ? "LCOW = التكلفة الشاملة لإنتاج لتر واحد من الماء بالدرهم (تشمل ثمن الجهاز والألواح والبطارية والصيانة السنوية موزعة على ٧–١٠ سنوات)."
+                        : "LCOW = Levelized Cost of Water: all-in cost per liter (AED/L) spreading AWG, solar PV, battery, and 4%/yr O&M over 7–10 years."
+                    }
+                  />
+                </span>
+                <span className="sm:hidden text-[10px] text-teal-100/80 block">
+                  {isAr
+                    ? `درهم/لتر (${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} للـ٥ جالون)`
+                    : `AED/L (${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} 5-gal)`}
+                </span>
+              </div>
+              <div className="text-end sm:text-start">
+                <span className="text-lg sm:text-xl font-bold font-mono text-[#D4B483] block">
+                  {executiveSummary.minLcow}–{executiveSummary.maxLcow}
+                </span>
+                <span className="hidden sm:block text-[10.5px] text-teal-100/80">
+                  {isAr
+                    ? `درهم/لتر (مقابل ${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} للـ٥ جالون / ١–٢ للعبوات)`
+                    : `AED/L (vs ${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMin.toFixed(2)}–${WATER_BENCHMARKS_AED_PER_L.dispenser5GalMax.toFixed(2)} 5-gal / 1–2 retail)`}
+                </span>
+              </div>
             </div>
 
-            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 flex items-center gap-1">
-                {isAr ? "بيانات ٢٠٢٥ حقيقية" : "2025 ERA5 Dataset"}
-                <InfoTip
-                  dark
-                  align="end"
-                  label="What is ERA5?"
-                  text={
-                    isAr
-                      ? "ERA5 = أرشيف إعادة التحليل المناخي الساعي الحقيقي لعام ٢٠٢٥ (٨,٧٦٠ ساعة × ٢٠ موقعاً حقيقياً في الظفرة)."
-                      : "ERA5 = European Copernicus hourly historical climate reanalysis covering all 8,760 hours of 2025 across 20 real Al Dhafra coordinates."
-                  }
-                />
-              </span>
-              <span className="text-lg sm:text-xl font-bold font-mono text-white">175,200h</span>
-              <span className="text-[10.5px] text-teal-100/80 block">20 Sites × 8,760 hrs</span>
+            <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 flex sm:block items-center justify-between gap-2">
+              <div>
+                <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 flex items-center gap-1">
+                  {isAr ? "بيانات ٢٠٢٥ حقيقية" : "2025 ERA5 Dataset"}
+                  <InfoTip
+                    dark
+                    align="end"
+                    label="What is ERA5?"
+                    text={
+                      isAr
+                        ? "ERA5 = أرشيف إعادة التحليل المناخي الساعي الحقيقي لعام ٢٠٢٥ (٨,٧٦٠ ساعة × ٢٠ موقعاً حقيقياً في الظفرة)."
+                        : "ERA5 = European Copernicus hourly historical climate reanalysis covering all 8,760 hours of 2025 across 20 real Al Dhafra coordinates."
+                    }
+                  />
+                </span>
+                <span className="sm:hidden text-[10.5px] text-teal-100/80 block">20 Sites × 8,760 hrs</span>
+              </div>
+              <div className="text-end sm:text-start">
+                <span className="text-lg sm:text-xl font-bold font-mono text-white block">175,200h</span>
+                <span className="hidden sm:block text-[10.5px] text-teal-100/80">20 Sites × 8,760 hrs</span>
+              </div>
             </div>
           </div>
         </div>
@@ -670,12 +691,12 @@ export default function AlDhafraAtlasView({
         </div>
 
         {/* 5 KPI CARDS */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-1 tabular-nums">
-          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#111827]">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5 sm:gap-3 pt-1 tabular-nums">
+          <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#111827]">
             <span className="text-[11px] font-medium text-gray-500 block">
               {isAr ? "عدد الوحدات المطلوبة" : "Fleet Sizing"}
             </span>
-            <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
+            <span className="text-lg sm:text-xl font-bold font-mono text-[#111827] block mt-0.5">
               {fleetPlan.unitsNeeded}× {plannerModel.name.replace("Ma Hawa ", "")}
             </span>
             <span className="text-[11px] text-gray-600 block">
@@ -686,12 +707,12 @@ export default function AlDhafraAtlasView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-amber-500">
+          <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-amber-500">
             <span className="text-[11px] font-medium text-gray-500 flex items-center gap-1">
               <Sun className="w-3.5 h-3.5 text-amber-600" />
               {isAr ? "قدرة الألواح الشمسية" : "Solar PV Array"}
             </span>
-            <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
+            <span className="text-lg sm:text-xl font-bold font-mono text-[#111827] block mt-0.5">
               {fleetPlan.recommendedPvKwp} kWp
             </span>
             <span className="text-[11px] text-gray-600 block">
@@ -700,12 +721,12 @@ export default function AlDhafraAtlasView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#0F766E]">
+          <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#0F766E]">
             <span className="text-[11px] font-medium text-gray-500 flex items-center gap-1">
               <BatteryCharging className="w-3.5 h-3.5 text-[#0F766E]" />
               {isAr ? "بطارية العمل الليلي" : "LiFePO₄ Storage"}
             </span>
-            <span className="text-xl font-bold font-mono text-[#0F766E] block mt-0.5">
+            <span className="text-lg sm:text-xl font-bold font-mono text-[#0F766E] block mt-0.5">
               {fleetPlan.recommendedBatteryKwh} kWh
             </span>
             <span className="text-[11px] text-gray-600 block">
@@ -714,11 +735,11 @@ export default function AlDhafraAtlasView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#0369A1]">
+          <div className="p-3 sm:p-3.5 rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] border-t-2 border-t-[#0369A1]">
             <span className="text-[11px] font-medium text-gray-500 block">
               {isAr ? "التكلفة الرأسمالية التقديرية" : "Est. System CAPEX"}
             </span>
-            <span className="text-xl font-bold font-mono text-[#111827] block mt-0.5">
+            <span className="text-lg sm:text-xl font-bold font-mono text-[#111827] block mt-0.5">
               AED {fleetPlan.estimatedCapexAed.toLocaleString()}
             </span>
             <span
@@ -741,7 +762,7 @@ export default function AlDhafraAtlasView({
             </span>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 border-t-2 border-t-[#0F766E]">
+          <div className="col-span-2 lg:col-span-1 p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 border-t-2 border-t-[#0F766E]">
             <span className="text-[11px] font-semibold text-teal-900 flex items-center gap-1">
               {isAr ? "تكلفة اللتر السنوية (شتاء / صيف)" : "Seasonal LCOW (Winter / Summer)"}
               <InfoTip
@@ -798,8 +819,8 @@ export default function AlDhafraAtlasView({
             />
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums text-gray-700">
-            <div className="flex flex-wrap items-center gap-3.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 tabular-nums text-gray-700">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-3.5">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#111827] inline-block" />
                 {isAr ? "جهاز AWG:" : "AWG Unit:"}{" "}
@@ -844,7 +865,7 @@ export default function AlDhafraAtlasView({
             </span>
           </div>
 
-          <div className="relative h-7 rounded-lg bg-white border border-[#E5E3DC] overflow-visible">
+          <div dir="ltr" className="relative h-7 my-3.5 rounded-lg bg-white border border-[#E5E3DC] overflow-visible">
             {/* Shaded cost zones */}
             <div
               className="absolute top-0 bottom-0 left-[1%] w-[2.5%] bg-sky-100 border-x border-sky-300"
@@ -863,7 +884,8 @@ export default function AlDhafraAtlasView({
               title="UAE Retail Bottled Water (AED 1.00–2.00/L)"
             />
             <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-medium text-rose-800">
-              Retail Bottles (1.00–2.00)
+              <span className="sm:hidden">Retail 1–2</span>
+              <span className="hidden sm:inline">Retail Bottles (1.00–2.00)</span>
             </span>
 
             {/* Grid Pin */}
@@ -872,7 +894,15 @@ export default function AlDhafraAtlasView({
               style={{ left: `${gridPinPct}%` }}
               title={`Grid-Connected AWG: AED ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L`}
             >
-              <span className="absolute -top-2 -translate-x-1/2 px-1 py-0.2 rounded bg-[#0369A1] text-white text-[9px] font-mono font-semibold whitespace-nowrap">
+              <span
+                className={`absolute -top-2.5 px-1.5 py-0.2 rounded bg-[#0369A1] text-white text-[9px] font-mono font-semibold whitespace-nowrap ${
+                  gridPinPct < 14
+                    ? "left-0 translate-x-0"
+                    : gridPinPct > 86
+                    ? "right-0 translate-x-0"
+                    : "-translate-x-1/2"
+                }`}
+              >
                 Grid {fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}
               </span>
             </div>
@@ -883,13 +913,21 @@ export default function AlDhafraAtlasView({
               style={{ left: `${offGridPinPct}%` }}
               title={`Off-Grid Solar AWG: AED ${fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L`}
             >
-              <span className="absolute -bottom-2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-[#0C2D2B] text-white text-[9.5px] font-mono font-bold whitespace-nowrap shadow-sm">
+              <span
+                className={`absolute -bottom-2.5 px-1.5 py-0.2 rounded bg-[#0C2D2B] text-white text-[9.5px] font-mono font-bold whitespace-nowrap shadow-sm ${
+                  offGridPinPct < 14
+                    ? "left-0 translate-x-0"
+                    : offGridPinPct > 86
+                    ? "right-0 translate-x-0"
+                    : "-translate-x-1/2"
+                }`}
+              >
                 Solar {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-gray-500 pt-1">
+          <div dir="ltr" className="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-gray-500 pt-1">
             <span>AED 0.00</span>
             <span className="inline-flex flex-wrap items-center gap-2.5 font-sans text-gray-600">
               <span className="inline-flex items-center gap-1">
@@ -1054,8 +1092,14 @@ export default function AlDhafraAtlasView({
             </div>
           </div>
 
+          <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+            {isAr
+              ? "اسحب الخريطة ↔ • انقر أي نقطة لعرض التفاصيل"
+              : "Swipe map ↔ • Tap any dot to inspect settlement"}
+          </div>
+
           <div className="relative flex-1 bg-[#F4F0E6] overflow-x-auto">
-            <svg viewBox="0 0 780 355" className="w-full min-w-[560px] h-[340px] block select-none">
+            <svg viewBox="0 0 780 355" className="w-full min-w-[560px] h-[255px] sm:h-[340px] block select-none">
               <defs>
                 <radialGradient id="nadaOptimalHalo" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#0F766E" stopOpacity="0.24" />
@@ -1196,9 +1240,9 @@ export default function AlDhafraAtlasView({
               })}
             </svg>
 
-            {/* Interactive Hover Card inside Map Frame */}
+            {/* Interactive Hover Card inside Map Frame (desktop only so phone taps don't stick) */}
             {hoveredSite && (
-              <div className="pointer-events-none absolute bottom-3 left-3 bg-[#0C2D2B]/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-[#1E5954] backdrop-blur-sm tabular-nums">
+              <div className="hidden sm:block pointer-events-none absolute bottom-3 left-3 bg-[#0C2D2B]/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-[#1E5954] backdrop-blur-sm tabular-nums">
                 <div className="font-bold">
                   {isAr ? hoveredSite.nameAr : hoveredSite.nameEn}{" "}
                   <span className="text-[#D4B483] font-normal">
@@ -1457,7 +1501,111 @@ export default function AlDhafraAtlasView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        {/* Mobile Card View (< md) so phone users browse all 20 sites without tiny horizontal scrolling */}
+        <div className="md:hidden divide-y divide-[#EFECE6]">
+          {sortedSites.map((s, idx) => {
+            const m = getSiteMetric(s);
+            const sitePlan = recommendOffGridSystem(
+              targetLitersDay,
+              s,
+              plannerModel,
+              secStressKwhPerL
+            );
+            const single = toPerUnitSizing(
+              sitePlan.unitsNeeded,
+              sitePlan.recommendedPvKwp,
+              sitePlan.recommendedBatteryKwh
+            );
+            const rowLcow =
+              secStressKwhPerL === 0.2 && plannerModelId === "gen-m1" && s.offGridAnnual8760
+                ? s.offGridAnnual8760.annualOffGridLcowAedPerL
+                : sitePlan.estimatedOffGridLcowAedPerL;
+            const rowVerdict = getSiteVerdict(rowLcow);
+            const active = s.id === inspectedSite.id;
+            return (
+              <div
+                key={`mob-${s.id}`}
+                onClick={() => setInspectedId(s.id)}
+                className={`p-3.5 space-y-2.5 cursor-pointer transition tabular-nums ${
+                  active ? "bg-teal-50/75" : "bg-white hover:bg-[#FAF9F6]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-mono text-[11px] text-gray-400">#{idx + 1}</span>
+                      <span className="font-bold text-sm text-[#111827] truncate">
+                        {isAr ? s.nameAr : s.nameEn}
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-medium ${zoneBadgeStyle(
+                          s.zone
+                        )}`}
+                      >
+                        {isAr ? s.zoneAr : s.zone}
+                      </span>
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-medium ${rowVerdict.tone}`}
+                      >
+                        {isAr
+                          ? rowLcow <= 0.65
+                            ? "ممتاز"
+                            : rowLcow <= 0.95
+                            ? "مواقع نائية"
+                            : "مكلف"
+                          : rowLcow <= 0.65
+                          ? "Best Fit"
+                          : rowLcow <= 0.95
+                          ? "Remote Niche"
+                          : "Last Resort"}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={(ev) => {
+                      ev.stopPropagation();
+                      onLoadSiteInForecast(s, plannerModelId, single.pvKwp, single.batteryKwh);
+                    }}
+                    className="shrink-0 px-2.5 py-1.5 rounded-lg bg-[#0F766E] text-white text-[11px] font-semibold"
+                  >
+                    {isAr ? "تشغيل ←" : "Simulate →"}
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2 rounded-lg bg-[#FAF9F6] border border-[#EFECE6] p-2 text-[11px]">
+                  <div>
+                    <span className="text-gray-500 text-[10px] block">{isAr ? "الإنتاج" : "Yield"}</span>
+                    <span className="font-mono font-bold text-[#0F766E]">{m.dailyLiters} L/d</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 text-[10px] block">{isAr ? "شمس + بطارية" : "1× Solar+Bat"}</span>
+                    <span className="font-mono font-semibold text-gray-800">
+                      {single.pvKwp}kW / {single.batteryKwh}kWh
+                    </span>
+                  </div>
+                  <div className="text-end">
+                    <span className="text-gray-500 text-[10px] block">{isAr ? "التكلفة" : "Off-Grid"}</span>
+                    <span className="font-mono font-bold text-[#111827]">AED {rowLcow.toFixed(2)}/L</span>
+                  </div>
+                </div>
+
+                {showFullTable && (
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] font-mono text-gray-600">
+                    <span>{m.eff} L/kWh</span>
+                    <span>• RH {s.daytimeMeanRhPct}%/{s.nighttimeMeanRhPct}%</span>
+                    <span>• Noise {s.backtest.oracleCapturePct}%</span>
+                    {s.dustStats && <span>• Dust {s.dustStats.hoursAbove150}h</span>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-xs tabular-nums border-collapse">
             <thead>
               <tr className="border-b border-[#EFECE6] text-gray-500 bg-[#FCFBF9]">

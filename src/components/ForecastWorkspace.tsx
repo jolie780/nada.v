@@ -570,7 +570,7 @@ export default function ForecastWorkspace({
                   8,760h LCOW: AED {selectedSite.offGridAnnual8760.annualOffGridLcowAedPerL.toFixed(2)}/L
                 </span>
               </div>
-              <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px]">
                 <div className="bg-white/10 rounded-lg p-2">
                   <span className="text-teal-200/80 block">
                     {selectedSite.offGridAnnual8760.pvOnlyUnits}× PV-Only (0 bat)
@@ -652,7 +652,7 @@ export default function ForecastWorkspace({
           </div>
 
           {/* Live editable UAE CAPEX unit cost inputs */}
-          <div className="grid grid-cols-2 gap-3 text-xs bg-[#FAF9F6] border border-[#EFECE6] rounded-lg p-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#FAF9F6] border border-[#EFECE6] rounded-lg p-2.5">
             <label className="flex items-center justify-between gap-2">
               <span className="text-gray-600">{isAr ? "سعر PV (درهم/kWp)" : "PV Cost (AED/kWp)"}</span>
               <input
@@ -950,7 +950,7 @@ export default function ForecastWorkspace({
 
           {/* IoT / Smart-Plug REST API Endpoint Preview */}
           <div className="rounded-lg bg-[#F8F7F4] border border-[#E5E3DC] p-3 text-xs space-y-1.5">
-            <div className="flex items-center justify-between font-semibold text-gray-700">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-gray-700">
               <span className="flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5 text-[#0F766E]" />
                 {isAr ? "واجهة الأتمتة للمفاتيح الذكية (JSON API)" : "Smart-Relay / PLC Polling Endpoint"}
@@ -1088,8 +1088,11 @@ export default function ForecastWorkspace({
                 : "Apples-to-Apples Audit: NADA vs. Fixed Night Timer & Daytime Same-kWh"}
             </h3>
           </div>
+          <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+            {isAr ? "اسحب الجدول ↔" : "Swipe table horizontally ↔"}
+          </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-xs tabular-nums border-collapse">
+            <table className="w-full min-w-[440px] text-xs tabular-nums border-collapse">
               <thead>
                 <tr className="border-b border-[#EFECE6] text-gray-500">
                   <th className="py-2.5 px-3 text-start font-medium">

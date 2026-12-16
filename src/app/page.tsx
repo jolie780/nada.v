@@ -128,109 +128,146 @@ export default function NadaAppPage() {
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
       {/* CLEAN ADAPTIVE HEADER */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E3DC] shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            {/* Geometric Dew-Drop + Solar Arc Brand Emblem */}
-            <div className="w-9 h-9 rounded-xl bg-[#0C2D2B] border border-[#164945] flex items-center justify-center shrink-0 shadow-sm">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4.5 14.5C6 10.2 9 7.8 12 7.8C15 7.8 18 10.2 19.5 14.5"
-                  stroke="#D4B483"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M12 4.2C12 4.2 16.5 9.6 16.5 13.6C16.5 16.1 14.48 18.2 12 18.2C9.52 18.2 7.5 16.1 7.5 13.6C7.5 9.6 12 4.2 12 4.2Z"
-                  fill="#0F766E"
-                  stroke="#FFFFFF"
-                  strokeWidth="1.5"
-                />
-                <circle cx="10.4" cy="13.4" r="1.1" fill="#A7F3D0" />
-              </svg>
-            </div>
-            <div>
-              <div className="flex items-baseline gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-[#111827]">
-                  NADA <span className="text-[#0F766E] font-semibold">ندى</span>
-                </h1>
-                <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
-                  <span className="w-1 h-1 rounded-full bg-[#0F766E]" />
-                  {isAr
-                    ? "أطلس مواقع ندى، الطاقة الشمسية والاقتصاد المائي"
-                    : "Al Dhafra AWG Siting, Solar Sizing & Economics"}
-                </span>
+      <header className="sm:sticky sm:top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E3DC] shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-3">
+          <div className="flex items-center justify-between gap-2 w-full lg:w-auto">
+            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              {/* Geometric Dew-Drop + Solar Arc Brand Emblem */}
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#0C2D2B] border border-[#164945] flex items-center justify-center shrink-0 shadow-sm">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M4.5 14.5C6 10.2 9 7.8 12 7.8C15 7.8 18 10.2 19.5 14.5"
+                    stroke="#D4B483"
+                    strokeWidth="1.7"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M12 4.2C12 4.2 16.5 9.6 16.5 13.6C16.5 16.1 14.48 18.2 12 18.2C9.52 18.2 7.5 16.1 7.5 13.6C7.5 9.6 12 4.2 12 4.2Z"
+                    fill="#0F766E"
+                    stroke="#FFFFFF"
+                    strokeWidth="1.5"
+                  />
+                  <circle cx="10.4" cy="13.4" r="1.1" fill="#A7F3D0" />
+                </svg>
               </div>
-              <p className="text-[11px] text-gray-500">
-                {isAr
-                  ? "أطلس مواقع الظفرة، تحجيم الطاقة الشمسية والبطاريات بتكلفة متساوية، وتكلفة اللتر السنوية"
-                  : "Where to deploy AWGs, equal-CAPEX solar + battery sizing, and true AED/L costs"}
-              </p>
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2">
+                  <h1 className="text-sm sm:text-base font-extrabold tracking-tight text-[#111827] truncate">
+                    NADA <span className="text-[#0F766E] font-semibold">ندى</span>
+                  </h1>
+                  <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
+                    <span className="w-1 h-1 rounded-full bg-[#0F766E]" />
+                    {isAr
+                      ? "أطلس مواقع ندى، الطاقة الشمسية والاقتصاد المائي"
+                      : "Al Dhafra AWG Siting, Solar Sizing & Economics"}
+                  </span>
+                </div>
+                <p className="hidden sm:block text-[11px] text-gray-500">
+                  {isAr
+                    ? "أطلس مواقع الظفرة، تحجيم الطاقة الشمسية والبطاريات بتكلفة متساوية، وتكلفة اللتر السنوية"
+                    : "Where to deploy AWGs, equal-CAPEX solar + battery sizing, and true AED/L costs"}
+                </p>
+              </div>
+            </div>
+
+            {/* Compact mobile controls (Live/Offline + Language) */}
+            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+              <button
+                onClick={toggleOfflineDemoMode}
+                title={
+                  isAr
+                    ? "تبديل وضع العرض دون اتصال بالاعتماد على لقطة مزيرعة المخزنة"
+                    : "Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
+                }
+                className={`inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border text-[11px] font-medium transition ${
+                  offlineDemoMode
+                    ? "border-amber-300 bg-amber-50 text-amber-900"
+                    : "border-teal-200 bg-teal-50/80 text-[#0F766E]"
+                }`}
+              >
+                {offlineDemoMode ? (
+                  <WifiOff className="w-3 h-3" />
+                ) : (
+                  <Wifi className="w-3 h-3" />
+                )}
+                {offlineDemoMode ? (isAr ? "مخزن" : "Offline") : isAr ? "حي" : "Live"}
+              </button>
+
+              <button
+                onClick={() => setLang((l) => (l === "en" ? "ar" : "en"))}
+                className="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#E5E3DC] bg-white text-[11px] font-medium text-[#111827]"
+              >
+                <Languages className="w-3 h-3 text-gray-500" />
+                {isAr ? "EN" : "عربي"}
+              </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <nav className="flex items-center bg-[#F4F2EC] border border-[#E5E3DC] rounded-xl p-1 text-xs">
+          <div className="flex items-center gap-2 w-full lg:w-auto">
+            <nav className="grid grid-cols-3 lg:flex w-full lg:w-auto items-center bg-[#F4F2EC] border border-[#E5E3DC] rounded-xl p-1 text-[11px] sm:text-xs">
               {(
                 [
-                  ["atlas", isAr ? "١. الأطلس والجدوى" : "1. Deployment Atlas", Compass],
-                  ["forecast", isAr ? "٢. التوقعات والشمس" : "2. Forecast, Solar & Control", Activity],
-                  ["methodology", isAr ? "٣. التحقق والاقتصاد" : "3. Validation & Economics", ShieldCheck],
+                  ["atlas", isAr ? "١. الأطلس" : "1. Atlas", isAr ? "١. الأطلس والجدوى" : "1. Deployment Atlas", Compass],
+                  ["forecast", isAr ? "٢. الشمس" : "2. Solar", isAr ? "٢. التوقعات والشمس" : "2. Forecast, Solar & Control", Activity],
+                  ["methodology", isAr ? "٣. التحقق" : "3. Proof", isAr ? "٣. التحقق والاقتصاد" : "3. Validation & Economics", ShieldCheck],
                 ] as const
-              ).map(([tabKey, label, Icon]) => (
+              ).map(([tabKey, shortLabel, fullLabel, Icon]) => (
                 <button
                   key={tabKey}
                   onClick={() => setActiveTab(tabKey)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all whitespace-nowrap ${
+                  className={`inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 py-2 sm:py-1.5 rounded-lg font-medium transition-all whitespace-nowrap ${
                     activeTab === tabKey
                       ? "bg-white text-[#0C2D2B] shadow-sm font-semibold"
                       : "text-gray-600 hover:text-[#111827]"
                   }`}
                 >
                   <Icon
-                    className={`w-3.5 h-3.5 ${
+                    className={`w-3.5 h-3.5 shrink-0 ${
                       activeTab === tabKey ? "text-[#0F766E]" : "text-gray-400"
                     }`}
                   />
-                  {label}
+                  <span className="sm:hidden">{shortLabel}</span>
+                  <span className="hidden sm:inline">{fullLabel}</span>
                 </button>
               ))}
             </nav>
 
-            <button
-              onClick={toggleOfflineDemoMode}
-              title={
-                isAr
-                  ? "تبديل وضع العرض دون اتصال بالاعتماد على لقطة مزيرعة المخزنة"
-                  : "Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
-              }
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ${
-                offlineDemoMode
-                  ? "border-amber-300 bg-amber-50 text-amber-900"
-                  : "border-teal-200 bg-teal-50/80 text-[#0F766E] hover:bg-teal-50"
-              }`}
-            >
-              {offlineDemoMode ? (
-                <WifiOff className="w-3.5 h-3.5" />
-              ) : (
-                <Wifi className="w-3.5 h-3.5" />
-              )}
-              {offlineDemoMode
-                ? isAr
-                  ? "وضع عدم الاتصال"
-                  : "Offline Demo"
-                : isAr
-                ? "بيانات حية"
-                : "Live API"}
-            </button>
+            <div className="hidden lg:flex items-center gap-2 shrink-0">
+              <button
+                onClick={toggleOfflineDemoMode}
+                title={
+                  isAr
+                    ? "تبديل وضع العرض دون اتصال بالاعتماد على لقطة مزيرعة المخزنة"
+                    : "Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
+                }
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ${
+                  offlineDemoMode
+                    ? "border-amber-300 bg-amber-50 text-amber-900"
+                    : "border-teal-200 bg-teal-50/80 text-[#0F766E] hover:bg-teal-50"
+                }`}
+              >
+                {offlineDemoMode ? (
+                  <WifiOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Wifi className="w-3.5 h-3.5" />
+                )}
+                {offlineDemoMode
+                  ? isAr
+                    ? "وضع عدم الاتصال"
+                    : "Offline Demo"
+                  : isAr
+                  ? "بيانات حية"
+                  : "Live API"}
+              </button>
 
-            <button
-              onClick={() => setLang((l) => (l === "en" ? "ar" : "en"))}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5E3DC] bg-white hover:bg-[#FAF9F6] text-xs font-medium text-[#111827] transition"
-            >
-              <Languages className="w-3.5 h-3.5 text-gray-500" />
-              {isAr ? "EN" : "العربية"}
-            </button>
+              <button
+                onClick={() => setLang((l) => (l === "en" ? "ar" : "en"))}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#E5E3DC] bg-white hover:bg-[#FAF9F6] text-xs font-medium text-[#111827] transition"
+              >
+                <Languages className="w-3.5 h-3.5 text-gray-500" />
+                {isAr ? "EN" : "العربية"}
+              </button>
+            </div>
           </div>
         </div>
       </header>

@@ -14,6 +14,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  overflow-x: clip;
   background-color: #f8f7f4;
   color: #111827;
   font-family: "Plus Jakarta Sans", "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont,
@@ -89,4 +90,15 @@ input[type="range"].nada-slider::-webkit-slider-thumb {
 input[type="range"].nada-slider:hover::-webkit-slider-thumb {
   transform: scale(1.1);
   box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
+}
+
+@media (pointer: coarse) {
+  input[type="range"].nada-slider {
+    height: 26px;
+  }
+  input[type="range"].nada-slider::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -7.5px;
+  }
 }
