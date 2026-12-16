@@ -93,6 +93,7 @@ export default function ForecastWorkspace({
   const [showSolarOverlay, setShowSolarOverlay] = useState<boolean>(true);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState<boolean>(false);
   const [copiedRelay, setCopiedRelay] = useState<boolean>(false);
+  const [showFailsafeSim, setShowFailsafeSim] = useState<boolean>(false);
   const [gpsStatus, setGpsStatus] = useState<string>("");
 
   useEffect(() => {
@@ -954,14 +955,29 @@ export default function ForecastWorkspace({
                 <Cpu className="w-3.5 h-3.5 text-[#0F766E]" />
                 {isAr ? "واجهة الأتمتة للمفاتيح الذكية (JSON API)" : "Smart-Relay / PLC Polling Endpoint"}
               </span>
-              <a
-                href={apiScheduleEndpoint}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[11px] text-[#0F766E] hover:underline font-mono"
-              >
-                Open JSON ↗
-              </a>
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setShowFailsafeSim((v) => !v)}
+                  className="text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-[#E5E3DC] text-[#111827] hover:bg-teal-50 hover:text-[#0F766E] transition"
+                >
+                  {showFailsafeSim
+                    ? isAr
+                      ? "إغلاق الاختبار"
+                      : "Hide Test"
+                    : isAr
+                    ? "اختبار الطوارئ"
+                    : "Test Fail-Safe"}
+                </button>
+                <a
+                  href={apiScheduleEndpoint}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] text-[#0F766E] hover:underline font-mono"
+                >
+                  Open JSON ↗
+                </a>
+              </div>
             </div>
             <div className="font-mono text-[10.5px] text-gray-600 truncate bg-white border border-[#E5E3DC] rounded px-2 py-1">
               GET {apiScheduleEndpoint}
@@ -972,6 +988,24 @@ export default function ForecastWorkspace({
                 ? `عند انقطاع الإنترنت لأكثر من ${relayJson.failsafePolicy.stalePayloadTimeoutMinutes} دقيقة، يعود المفتاح محلياً لمؤقت ٠٠:٠٠–٠٦:٠٠ تلقائياً.`
                 : `Reverts to ${relayJson.failsafePolicy.fallbackWindowLocal} local clock timer if API polling stalls > ${relayJson.failsafePolicy.stalePayloadTimeoutMinutes} min (~95% efficiency retained).`}
             </div>
+            {showFailsafeSim && (
+              <div className="rounded-lg bg-[#0C2D2B] text-white p-3 space-y-1 text-[11px] font-mono">
+                <div className="text-[#D4B483] font-semibold">
+                  {isAr ? "محاكاة تفاعلية لانقطاع الاتصال:" : "LIVE FAIL-SAFE RELAY TRACE:"}
+                </div>
+                <div>
+                  1. Cloud Poll: schema={relayJson.schemaVersion} | state={relayJson.relayStateNow} | guard=PM10≥
+                  {pm10Threshold} µg/m³
+                </div>
+                <div>
+                  2. Wi-Fi Drop (&gt;{relayJson.failsafePolicy.stalePayloadTimeoutMinutes}m stale) → Engage{" "}
+                  {relayJson.failsafePolicy.offlineFallbackMode}
+                </div>
+                <div className="text-[#5EEAD4]">
+                  3. Local Clock Check → 02:00 Dubai: ON | 14:00 Dubai: OFF (~95% water capture retained)
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Actions */}

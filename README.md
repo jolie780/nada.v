@@ -14,8 +14,8 @@
 
 ## What NADA Does
 
-1. **Al Dhafra Deployment Atlas (`20 Sites × 8,760h ERA5`):**
-   - Ranks coastal, island, oasis, and desert locations by full-year `2025` yield (`Dalma` → `Shah`), seasonal Winter/Summer off-grid LCOW (`AED 0.58–1.03/L` for 1× `GEN-M1 + 4.5 kWp PV + 18 kWh` battery, pre-lockout), and ADDC grid LCOW (`AED 0.22–0.54/L`).
+1. **Dual Grid & Off-Grid Al Dhafra Atlas (`20 Sites × 8,760h ERA5`):**
+   - Ranks coastal, island, oasis, and desert locations by full-year `2025` yield (`Dalma` → `Shah`), **ADDC grid LCOW (`AED 0.22–0.54/L` — beating or matching 5-gal delivery trucks with zero RO brine)**, and seasonal Winter/Summer off-grid solar LCOW (`AED 0.58–1.03/L` for 1× `GEN-M1 + 4.5 kWp PV + 18 kWh` battery, pre-lockout) alongside annual plastic PET bottle & RO brine displacement metrics.
 2. **Full-Year 8,760h Fair Counterfactual Simulator:**
    - Compares identical community fleet CAPEX (`AED 281,100`) across three strategies:
      - **`4× GEN-M1 + 19.09 kWp PV-Only (0 kWh battery)`**
@@ -67,4 +67,4 @@ Two external reviewers tested the live Vercel app ahead of the December 19 final
 **What v5.0 shipped directly in response:**
 - **Plain-English Glossary, Water-Safety & UAE Heat Drawer** + tap/click `?` `InfoTip` popovers on `AWG`, `LCOW`, `ERA5`, energy budgets, and dust lockouts.
 - **Inline CAPEX & Sizing Math Card** on Tab 1 showing exact AED and `%` shares (`AWG Unit`, `Solar PV` + `~m²` footprint, `LiFePO₄ Battery`) and annualized math (`0%` discount, excluding cartridges, lab water testing, PV dust washing & storm lockouts).
-- **Interactive Electricity Stress Toggle (`0.20 / 0.30 / 0.40 kWh/L`)** and **Simple View vs. Engineering** table mode on Tab 1, plus 10 core/UI bug fixes (API fetch sequence race protection, GPS elevation sync, editable CAPEX inputs, mobile touch bars, and aligned `150 µg/m³` / `~95%` defaults).
+- **Interactive Power Draw Stress Toggle (`0.20 / 0.30 / 0.40 kWh/L`)** and **Simple View vs. Engineering** table mode on Tab 1, **Published Ma Hawa / Watergen Spec Cross-Check (`26.7°C, 60% RH`: `-15.3%` conservative GEN-L yield, `0.30 Field` SEC within `-3.5%` to `+10.3%` of published `0.35–0.40 kWh/L`)**, an **interactive Offline Fail-Safe Relay simulator** in Tab 2, plus 10 core/UI bug fixes.

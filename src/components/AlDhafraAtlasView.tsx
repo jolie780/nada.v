@@ -260,6 +260,13 @@ export default function AlDhafraAtlasView({
     .map((id) => atlas.sites.find((s) => s.id === id))
     .filter((s): s is AtlasSite => Boolean(s));
 
+  const dalmaSite = atlas.sites.find((s) => s.id === "dalma");
+  const mezairaaSite = atlas.sites.find((s) => s.id === "mezairaa");
+
+  const annualTargetLiters = targetLitersDay * 365;
+  const annualBottles500ml = annualTargetLiters * 2;
+  const annualPlasticKg = Math.round(annualBottles500ml * 0.012);
+
   // Visual LCOW Horizontal Track positions (0.00 -> 2.00 AED/L)
   const clampPct = (val: number) => Math.max(1, Math.min(98, (val / 2.0) * 100));
   const offGridPinPct = clampPct(fleetPlan.estimatedOffGridLcowAedPerL);
@@ -287,18 +294,18 @@ export default function AlDhafraAtlasView({
             <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-[#D4B483]">
               <Droplets className="w-3.5 h-3.5" />
               {isAr
-                ? "أداة تخطيط نشر ماء الهوا وتكلفة اللتر في الظفرة"
-                : "Al Dhafra AWG Siting Atlas, Solar Sizing & Full-Year Economics"}
+                ? "خارطة نشر ماء الهوا في الظفرة — حماية المياه وتقليل البلاستيك الصحراوي"
+                : "Al Dhafra Atmospheric Water Blueprint — Protecting Water & Cutting Desert Plastic"}
             </div>
             <h2 className="text-base sm:text-lg font-bold leading-snug text-white">
               {isAr
-                ? "نخبر الظفرة أين تضع الأجهزة، وكم تحتاج من الطاقة الشمسية والبطاريات، وكم يكلف اللتر فعلياً."
-                : "NADA tells Al Dhafra where to put AWGs, how much solar and battery they need, and what a liter will really cost."}
+                ? "تحديد مواقع نجاح أجهزة ماء الهوا في الظفرة — سواء على شبكة الكهرباء أو بالطاقة الشمسية المستقلة."
+                : "Pinpointing where atmospheric water generators win across Al Dhafra — on grid power or off-grid solar."}
             </h2>
             <p className="text-[11.5px] sm:text-xs text-teal-100/90 leading-relaxed">
               {isAr
-                ? "اختبرنا جدوى التنبؤ الجوي مقابل مؤقت ليلي ثابت (٠٠:٠٠–٠٦:٠٠) فوجدنا أن الفارق ضئيل (~٠–٢٪)، لذلك ركزنا ندى على اختيار المواقع، التحجيم متساوي التكلفة، والاقتصاد السنوي."
-                : "We tested whether weather forecasting beats a simple 00:00–06:00 night timer, and found it barely does — so we built NADA around siting, equal-CAPEX sizing, and economics instead."}
+                ? "مساران ناجحان: على الشبكة (0.22–0.54 درهم/لتر) تنافس توصيل ٥ جالون دون مخلفات محاليل مالحة (RO)، وبالطاقة الشمسية (0.58–1.03 درهم/لتر) تستبدل العبوات الصغيرة (١–٢ درهم) في الجزر ومخيمات ليوا. (اختبرنا التنبؤ قبل ٢٤ ساعة فوجدناه يضيف +٢.٤٪ فقط عن المؤقت الليلي — فالقيمة الكبرى في اختيار الموقع والتحجيم)."
+                : "Two winning pathways: Grid AWGs (AED 0.22–0.54/L) beat or match 5-gal delivery trucks across towns with zero RO brine; Off-grid solar AWGs (AED 0.58–1.03/L) replace AED 1–2/L plastic bottles at remote islands, Liwa camps & field outposts. (24h weather forecasting adds just +2.4% over a 00–06 timer — siting & sizing drive impact.)"}
             </p>
             {/* 1-click climate contrast presets */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -442,8 +449,8 @@ export default function AlDhafraAtlasView({
               </div>
               <p className="text-[11.5px]">
                 {isAr
-                  ? "نعم مع الصيانة الدورية: تمرر الأجهزة التجارية الهواء عبر فلاتر غبار قبل التبريد، ثم تعالج الماء بفلاتر الرواسب والكربون النشط والأشعة فوق البنفسجية (UV) وتضيف المعادن (الكالسيوم والمغنيسيوم) لتطابق معايير الصحة الإماراتية. يجب استبدال الفلاتر ومصباح UV بانتظام وفحص الماء مخبرياً."
-                  : "Yes when maintained: commercial AWGs draw air through dust pre-filters, condense onto food-grade coils, then run sediment + activated-carbon filtration, UV sterilization, and Ca/Mg remineralization to meet UAE/WHO drinking standards. Scheduled filter/UV swaps and periodic lab tests remain essential."}
+                  ? "نعم مع الصيانة الدورية: تمرر وحدات ماء الهوا/واترجن الهواء عبر مرشح غبار دون ميكروني (<2.5 µm)، ثم تعالج الماء بترشيح متعدد المراحل (0.2 µm وكربون نشط)، وتعقيم بأشعة UV-C، وتوازن المعادن (Ca/Mg) لتطابق معايير WHO والإمارات. يجب استبدال الفلاتر ومصباح UV بانتظام وفحص الماء مخبرياً."
+                  : "Yes when maintained: Ma Hawa / Watergen units pass intake air through a <2.5 µm sub-micron dust barrier, then multi-stage water filtration (down to 0.2 µm + activated carbon), germicidal UV-C, and Ca/Mg mineral balancing for WHO/UAE drinking standards. Scheduled filter/UV swaps and lab testing remain essential."}
               </p>
             </div>
 
@@ -460,6 +467,80 @@ export default function AlDhafraAtlasView({
           </div>
         )}
       </div>
+
+      {/* SIGNATURE COMPARISON: DALMA ISLAND VS MEZAIRA'A (LIWA FINALS VENUE) */}
+      {dalmaSite && mezairaaSite && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+          <button
+            type="button"
+            onClick={() => setInspectedId(dalmaSite.id)}
+            className={`text-start nada-card rounded-2xl p-4 transition border-s-4 ${
+              inspectedSite.id === dalmaSite.id
+                ? "border-s-[#0F766E] ring-1 ring-[#0F766E]/30 bg-teal-50/35"
+                : "border-s-[#0F766E]/50 hover:bg-[#FAF9F6]"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-[#111827]">
+                {isAr ? "جزيرة دلما (ساحل الخليج)" : "Dalma Island (Humid Gulf Island)"}
+              </span>
+              <span className="font-mono text-[11px] font-bold text-[#0F766E] bg-teal-50 border border-teal-200 px-2 py-0.5 rounded-full">
+                {dalmaSite.annualAvgDailyLiters} L/d • Solar AED{" "}
+                {dalmaSite.offGridAnnual8760?.annualOffGridLcowAedPerL.toFixed(2)}/L
+              </span>
+            </div>
+            <p className="text-[11.5px] text-gray-600 mt-1.5 leading-relaxed">
+              {isAr ? (
+                <>
+                  <strong>كهرباء الشبكة: AED {dalmaSite.offGridAnnual8760?.annualGridLcowAedPerL.toFixed(2)}/لتر</strong>{" "}
+                  (أرخص من عبوات ٥ جالون!). رطوبة النهار ٦٧٪، لذا <strong>٤ وحدات شمسية نهارية بلا بطاريات تتفوق بـ+١٥.٢٪</strong>{" "}
+                  على شراء البطاريات بنفس الميزانية.
+                </>
+              ) : (
+                <>
+                  <strong>Grid AWG: AED {dalmaSite.offGridAnnual8760?.annualGridLcowAedPerL.toFixed(2)}/L</strong>{" "}
+                  (cheaper than 5-gal delivery!). Daytime RH stays ~{dalmaSite.daytimeMeanRhPct}%, so{" "}
+                  <strong>4× PV-Only beats batteries by +15.2%</strong> at equal CAPEX.
+                </>
+              )}
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setInspectedId(mezairaaSite.id)}
+            className={`text-start nada-card rounded-2xl p-4 transition border-s-4 ${
+              inspectedSite.id === mezairaaSite.id
+                ? "border-s-[#D97706] ring-1 ring-amber-400/50 bg-amber-50/35"
+                : "border-s-[#D97706]/50 hover:bg-[#FAF9F6]"
+            }`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-bold text-[#111827]">
+                {isAr ? "مزيرعة، ليوا (مقر النهائيات — داخلي)" : "Mezaira'a, Liwa (Inland Oasis — Finals Venue)"}
+              </span>
+              <span className="font-mono text-[11px] font-bold text-[#B45309] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                {mezairaaSite.annualAvgDailyLiters} L/d • Solar AED{" "}
+                {mezairaaSite.offGridAnnual8760?.annualOffGridLcowAedPerL.toFixed(2)}/L
+              </span>
+            </div>
+            <p className="text-[11.5px] text-gray-600 mt-1.5 leading-relaxed">
+              {isAr ? (
+                <>
+                  <strong>كهرباء الشبكة: AED {mezairaaSite.offGridAnnual8760?.annualGridLcowAedPerL.toFixed(2)}/لتر</strong>{" "}
+                  (ضمن نطاق ٥ جالون). جفاف النهار (٢٦٪) مقابل الليل (٥٥٪) يجعل <strong>البطارية + مؤقت ٠٠–٠٦ تضاعف الإنتاج (+١٠٤.٣٪)</strong>؛ والطاقة الشمسية للمخيمات خارج التوصيل فقط.
+                </>
+              ) : (
+                <>
+                  <strong>Grid AWG: AED {mezairaaSite.offGridAnnual8760?.annualGridLcowAedPerL.toFixed(2)}/L</strong>{" "}
+                  (matches 5-gal). Dry days ({mezairaaSite.daytimeMeanRhPct}%) vs humid nights ({mezairaaSite.nighttimeMeanRhPct}%) mean{" "}
+                  <strong>Batteries + 00–06 Timer double output (+104.3%)</strong>; solar only beats AED 1–2 retail bottles.
+                </>
+              )}
+            </p>
+          </button>
+        </div>
+      )}
 
       {/* EXECUTIVE FLEET & OFF-GRID SITING PLANNER */}
       <div className="nada-card rounded-2xl p-4 sm:p-5 space-y-4">
@@ -599,6 +680,9 @@ export default function AlDhafraAtlasView({
             </span>
             <span className="text-[11px] text-gray-600 block">
               ~{fleetPlan.expectedDailyLitersPerUnit} L/d {isAr ? "لكل وحدة" : "avg per unit"}
+            </span>
+            <span className="text-[10px] font-mono text-gray-500 block mt-0.5">
+              {plannerModel.dimensionsCm} • {plannerModel.weightKg.toLocaleString()} kg
             </span>
           </div>
 
@@ -865,6 +949,67 @@ export default function AlDhafraAtlasView({
                 {fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}/L) remains cheaper wherever power exists.
               </>
             )}
+          </div>
+        </div>
+
+        {/* TRACK 1 ENVIRONMENTAL IMPACT SUMMARY (SCOPE-HONEST HARM REDUCTION) */}
+        <div className="rounded-xl bg-teal-50/45 border border-teal-200 px-4 py-3 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span className="font-bold text-[#0C2D2B]">
+              {isAr
+                ? `الأثر البيئي السنوي لتلبية ${targetLitersDay} لتر/يوم شرباً (دون ري زراعي)`
+                : `Annual Environmental Impact at ${targetLitersDay} L/day Potable Supply`}
+            </span>
+            <span className="text-[10.5px] text-[#0F766E] font-medium">
+              {isAr
+                ? "مياه شرب فقط — يستبدل العبوات البلاستيكية أو التناضح العكسي المالح"
+                : "Potable drinking water only — no groundwater extraction, zero RO brine"}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs tabular-nums">
+            <div className="bg-white/90 rounded-lg border border-teal-100 p-2.5">
+              <span className="text-[10.5px] text-gray-500 block">
+                {isAr ? "البلاستيك البعيد (عند استبدال العبوات)" : "Single-Use PET Displaced"}
+              </span>
+              <span className="font-mono font-bold text-[#0F766E] text-sm">
+                {annualBottles500ml.toLocaleString()} {isAr ? "عبوة/سنة" : "bottles/yr"}
+              </span>
+              <span className="text-[10.5px] text-gray-600 block">
+                ~{annualPlasticKg.toLocaleString()} kg PET/yr (500 mL @ 12 g)
+              </span>
+            </div>
+
+            <div className="bg-white/90 rounded-lg border border-teal-100 p-2.5">
+              <span className="text-[10.5px] text-gray-500 block">
+                {isAr ? "المحلول الملحي المالح المُتجنب" : "Aquifer & RO Brine Avoided"}
+              </span>
+              <span className="font-mono font-bold text-[#0369A1] text-sm">
+                {annualTargetLiters.toLocaleString()} L/yr (0 L brine)
+              </span>
+              <span className="text-[10.5px] text-gray-600 block">
+                {isAr
+                  ? "صفر تصريف ملحي إلى التربة أو مياه الخليج"
+                  : "Zero brine discharge into soil or Gulf coast"}
+              </span>
+            </div>
+
+            <div className="bg-white/90 rounded-lg border border-teal-100 p-2.5">
+              <span className="text-[10.5px] text-gray-500 block">
+                {isAr ? "تفادي سوء التموضع وهدر البطاريات" : "Hardware Waste Avoided by Siting"}
+              </span>
+              <span className="font-mono font-bold text-[#111827] text-sm">
+                {inspectedSite.offGridAnnual8760
+                  ? inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct >= 0
+                    ? `+${inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct}% via night battery`
+                    : "Avoids 54 kWh unused bat"
+                  : `${executiveSummary.ratio}× site spread`}
+              </span>
+              <span className="text-[10.5px] text-gray-600 block">
+                {isAr
+                  ? `توجيه الاستثمار مقابل تفاوت ${executiveSummary.ratio}×`
+                  : `Avoids ${executiveSummary.ratio}× desert mis-siting loss`}
+              </span>
+            </div>
           </div>
         </div>
       </div>

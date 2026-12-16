@@ -1,3 +1,9 @@
+export interface PublishedStdBenchmark {
+  yieldLitersPerDay?: number;
+  secKwhPerL: number;
+  sourceLabel: string;
+}
+
 export interface AwgModelSpec {
   id: string;
   name: string;
@@ -8,6 +14,9 @@ export interface AwgModelSpec {
   minRhPct: number;
   ratedSecKwhPerL: number; // 0.20 kWh/L = 5.0 L/kWh at 30°C, 80% RH
   recommendedDailyEnergyKwh: number;
+  dimensionsCm: string;
+  weightKg: number;
+  publishedStd267C60Rh?: PublishedStdBenchmark;
   sourceNote: string;
 }
 
@@ -22,6 +31,13 @@ export const MA_HAWA_MODELS: AwgModelSpec[] = [
     minRhPct: 40,
     ratedSecKwhPerL: 0.2,
     recommendedDailyEnergyKwh: 3.5,
+    dimensionsCm: "54 × 42 × 130 cm",
+    weightKg: 80,
+    publishedStd267C60Rh: {
+      yieldLitersPerDay: 19.7,
+      secKwhPerL: 0.4,
+      sourceLabel: "mahawa.ae / watergen.com",
+    },
     sourceNote: "Published Ma Hawa spec: up to 30 L/day, cutoff >=20°C & >=40% RH",
   },
   {
@@ -34,6 +50,12 @@ export const MA_HAWA_MODELS: AwgModelSpec[] = [
     minRhPct: 20,
     ratedSecKwhPerL: 0.2,
     recommendedDailyEnergyKwh: 20,
+    dimensionsCm: "159 × 84 × 130 cm",
+    weightKg: 350,
+    publishedStd267C60Rh: {
+      secKwhPerL: 0.35,
+      sourceLabel: "watergen.com",
+    },
     sourceNote: "Published Ma Hawa spec: up to 220 L/day, cutoff >=15°C & >=20% RH",
   },
   {
@@ -46,6 +68,12 @@ export const MA_HAWA_MODELS: AwgModelSpec[] = [
     minRhPct: 20,
     ratedSecKwhPerL: 0.2,
     recommendedDailyEnergyKwh: 85,
+    dimensionsCm: "160 × 100 × 165 cm (est.)",
+    weightKg: 780,
+    publishedStd267C60Rh: {
+      secKwhPerL: 0.35,
+      sourceLabel: "watergen.com GEN-M series",
+    },
     sourceNote: "Published Ma Hawa spec: up to 900 L/day, cutoff >=15°C & >=20% RH",
   },
   {
@@ -58,7 +86,14 @@ export const MA_HAWA_MODELS: AwgModelSpec[] = [
     minRhPct: 20,
     ratedSecKwhPerL: 0.2,
     recommendedDailyEnergyKwh: 540,
-    sourceNote: "Published Ma Hawa spec: up to 6,000 L/day, ~1 kWh per 5 L optimal",
+    dimensionsCm: "285 × 223 × 264 cm",
+    weightKg: 2630,
+    publishedStd267C60Rh: {
+      yieldLitersPerDay: 3600,
+      secKwhPerL: 0.35,
+      sourceLabel: "watergen.com",
+    },
+    sourceNote: "Published Ma Hawa spec: up to 6,000 L/day, 3,600 L/d std (26.7°C, 60% RH)",
   },
 ];
 

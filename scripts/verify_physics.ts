@@ -174,8 +174,23 @@ assert.ok(
   "Expected 0.40 kWh/L power stress to strictly increase PV, battery, and LCOW"
 );
 
-console.log("ALL V5.0 VERIFICATION TESTS PASSED:");
+// 7. Cross-check against published Ma Hawa / Watergen standard test point (26.7°C, 60% RH, 0m ASL)
+const genL = getAwgModel("gen-l");
+const stdGenL = estimateHourlyAwgPerformance(26.7, 60, 0, genL);
+const stdGenLDaily = Math.round(stdGenL.litersPerHour * 24);
+assert.ok(
+  stdGenLDaily > 2700 && stdGenLDaily < 4200,
+  `Expected conservative GEN-L yield near 3,600 L/d at 26.7C/60% RH, got ${stdGenLDaily}`
+);
+const fieldSecGenL = Math.round(stdGenL.secKwhPerLiter * 1.5 * 1000) / 1000;
+assert.ok(
+  fieldSecGenL > 0.3 && fieldSecGenL < 0.41,
+  `Expected 0.30 Field SEC near published 0.35 kWh/L at 26.7C/60% RH, got ${fieldSecGenL}`
+);
+
+console.log("ALL V5.1 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
+console.log(`  Published Std Cross-Check GEN-L (26.7C, 60% RH): ${stdGenLDaily} L/d vs 3,600 L/d published | Field SEC=${fieldSecGenL} kWh/L vs 0.350 published`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);
 console.log(
   `  48h Solar Dispatch (4.5kWp+18kWh): PV-Only=${solarRes.equalCapexPvOnlyLiters}L | Bat+Timer=${solarRes.batteryFixedTimerLiters}L | Bat+NADA=${solarRes.nightShiftLiters}L (${solarRes.forecastVsTimerOnBatteryPct}% vs Timer)`
