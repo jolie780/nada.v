@@ -112,6 +112,7 @@ const relayPayload = buildSmartRelayPayload(
 );
 assert.equal(relayPayload.schemaVersion, "nada.relay.v2");
 assert.equal(relayPayload.failsafePolicy.offlineFallbackMode, "LOCAL_FIXED_NIGHT_TIMER");
+assert.ok(relayPayload.failsafePolicy.rationale.includes("~95%"));
 
 // 6. Verify 20-site Atlas Backtest, 8,760h Fair Counterfactuals, Dust Quantification & Sensitivity
 const atlas = JSON.parse(
@@ -154,11 +155,33 @@ for (const row of sensMatrix) {
   );
 }
 
-console.log("ALL V4.1 VERIFICATION TESTS PASSED:");
+const mez = atlas.sites.find((s) => s.id === "mezairaa")!;
+const dal = atlas.sites.find((s) => s.id === "dalma")!;
+const fleet02 = recommendOffGridSystem(150, mez, genM1, 0.2);
+const fleet04 = recommendOffGridSystem(150, mez, genM1, 0.4);
+assert.ok(
+  Math.abs(
+    fleet02.awgCapexAed + fleet02.pvCapexAed + fleet02.batteryCapexAed - fleet02.estimatedCapexAed
+  ) <= 3,
+  "Expected CAPEX breakdown components to sum cleanly to total CAPEX"
+);
+assert.ok(fleet02.pvAreaM2 > 0, "Expected positive solar array m2 footprint");
+assert.ok(
+  fleet04.recommendedPvKwp > fleet02.recommendedPvKwp &&
+    fleet04.recommendedBatteryKwh > fleet02.recommendedBatteryKwh &&
+    fleet04.estimatedOffGridLcowAedPerL > fleet02.estimatedOffGridLcowAedPerL &&
+    fleet04.estimatedGridLcowAedPerL > fleet02.estimatedGridLcowAedPerL,
+  "Expected 0.40 kWh/L power stress to strictly increase PV, battery, and LCOW"
+);
+
+console.log("ALL V5.0 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);
 console.log(
   `  48h Solar Dispatch (4.5kWp+18kWh): PV-Only=${solarRes.equalCapexPvOnlyLiters}L | Bat+Timer=${solarRes.batteryFixedTimerLiters}L | Bat+NADA=${solarRes.nightShiftLiters}L (${solarRes.forecastVsTimerOnBatteryPct}% vs Timer)`
+);
+console.log(
+  `  Mezaira'a 150 L/d Stress (0.20->0.40 kWh/L): PV ${fleet02.recommendedPvKwp}->${fleet04.recommendedPvKwp} kWp (~${fleet04.pvAreaM2} m2), Bat ${fleet02.recommendedBatteryKwh}->${fleet04.recommendedBatteryKwh} kWh, LCOW AED ${fleet02.estimatedOffGridLcowAedPerL.toFixed(2)}->${fleet04.estimatedOffGridLcowAedPerL.toFixed(2)}/L`
 );
 console.log(
   `  Atlas 20-site 8,760h Off-Grid GEN-M1 LCOW range: AED ${Math.min(...lcows8760).toFixed(2)} - AED ${Math.max(...lcows8760).toFixed(2)} / L`
@@ -175,8 +198,6 @@ if (atlas.archivedForecastBacktest) {
     `  Truth-Scored ${hf.leadTimeLabel} (${hf.period}, ${hf.daysEvaluated}d @ ${hf.budgetKwhPerDay} kWh/d): RealFC=${hf.realForecastCapturePct}% vs Timer=${hf.fixedTimerCapturePct}% (+${hf.gainVsFixedTimerPct}% vs Timer, +${hf.gainVsNaiveDaytimePct}% vs Day)`
   );
 }
-const mez = atlas.sites.find((s) => s.id === "mezairaa")!;
-const dal = atlas.sites.find((s) => s.id === "dalma")!;
 console.log(
   `  8,760h Multi-Unit Fair Counterfactual: Dalma Bat+Timer=${dal.offGridAnnual8760?.batteryFixedTimerLiters}L vs 4xPV=${dal.offGridAnnual8760?.equalCapexMultiUnitPvOnlyLiters}L (${dal.offGridAnnual8760?.batteryVsMultiUnitPvPct}%) | Mezaira'a Bat+Timer=${mez.offGridAnnual8760?.batteryFixedTimerLiters}L vs 4xPV=${mez.offGridAnnual8760?.equalCapexMultiUnitPvOnlyLiters}L (+${mez.offGridAnnual8760?.batteryVsMultiUnitPvPct}%)`
 );

@@ -82,7 +82,7 @@ export function buildSmartRelayPayload(
       fallbackWindowLocal: "00:00-06:00 Asia/Dubai",
       stalePayloadTimeoutMinutes: 180,
       rationale:
-        "If Wi-Fi or API polling fails for >180 min, relay firmware reverts to a local 00:00-06:00 night schedule (retaining ~98% of optimal humidity efficiency offline).",
+        "If Wi-Fi or API polling fails for >180 min, relay firmware reverts to a local 00:00-06:00 night schedule (retaining ~95% of optimal humidity efficiency offline).",
     },
     currentHourSummary: firstHour
       ? {

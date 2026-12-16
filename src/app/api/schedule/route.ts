@@ -13,13 +13,13 @@ export async function GET(req: NextRequest) {
   const rawBudget = parseFloat(
     searchParams.get("budget") || String(model.recommendedDailyEnergyKwh)
   );
-  const rawPm10 = parseFloat(searchParams.get("pm10") || "100");
+  const rawPm10 = parseFloat(searchParams.get("pm10") || "150");
   const name = searchParams.get("name") || "Al Dhafra Site";
 
   const lat = Number.isFinite(rawLat) ? Math.max(22.4, Math.min(25.0, rawLat)) : 23.1435;
   const lon = Number.isFinite(rawLon) ? Math.max(51.4, Math.min(55.0, rawLon)) : 53.7881;
   const budgetKwh = Number.isFinite(rawBudget) ? Math.max(0.5, rawBudget) : model.recommendedDailyEnergyKwh;
-  const pm10Threshold = Number.isFinite(rawPm10) ? Math.max(20, rawPm10) : 100;
+  const pm10Threshold = Number.isFinite(rawPm10) ? Math.max(20, rawPm10) : 150;
 
   let hours: RawForecastHour[] = cachedForecast.hours as RawForecastHour[];
   let elevationM = cachedForecast.elevationM;

@@ -54,5 +54,17 @@ npm run build
 
 - **Target Segment:** **Remote off-grid locations without municipal grid power or regular 5-gallon delivery** — specifically seasonal Liwa/Tal Moreeb desert camps, remote off-grid farms and outposts without grid access, outer Gulf islands, and remote environmental/field outposts currently relying on retail bottled water (`AED 1.00–2.00/L`). Wherever grid power (`AED 0.22–0.54/L`) or Abu Dhabi 18.9 L 5-gallon dispenser delivery (`AED 0.42–0.63/L`, Al Ain `alainwater.com` AED 8–11, Oasis `ouroasis.com` AED 11, Mai Dubai AED 10–12 per 18.9 L jug, checked 15 Dec 2026) reaches, inland solar-battery AWGs (`AED 0.76–1.03/L`) are not cost-competitive.
 - **LCOW Exclusions & Physics Calibration:** LCOW uses straight-line amortization (`0%` discount rate) and indicative AWG estimates (**Ma Hawa performance curve: requested, pending**). Beyond a generic `4%/yr` O&M allowance, LCOW excludes dedicated cartridge replacements, remineralization media, lab water-quality testing, and remote technician labor, as well as dust-lockout yield losses (`0` lockout hours in baseline LCOW).
-- **Dust & Spatial Caveats:** ERA5 (`~25 km`) and CAMS (`~40 km`) smooth coastal microclimates and local road plumes; the filter-life benefit of dust lockouts is unquantified and framed strictly as a storm safety option.
-- **Licensing:** Uses Open-Meteo non-commercial `CC-BY 4.0` APIs for prototyping; deployment upgrades to Open-Meteo Commercial or UAE NCM feeds.
+- **Spatial Resolution & Licensing:** ERA5 (`~25 km`) and CAMS (`~40 km`) smooth coastal microclimates and local road plumes; the filter-life benefit of dust lockouts is unquantified and framed strictly as a storm safety option. Uses Open-Meteo non-commercial `CC-BY 4.0` APIs for prototyping; deployment upgrades to Open-Meteo Commercial or UAE NCM feeds.
+
+---
+
+## User Testing & Finals Iteration (Milestone 3 → v5.0)
+
+Two external reviewers tested the live Vercel app ahead of the December 19 finals:
+1. **Non-Technical Reviewer (2nd-Year Pharmacy University Student):** Grasped the siting + solar cost goal immediately and flagged three front-page trust gaps — unexplained acronyms (`AWG`, `LCOW`, `ERA5`), missing inline CAPEX/cost breakdown, and the question *"Is desert-air water safe to drink?"*
+2. **Engineering / Technical Reviewer:** Validated pre-feasibility usefulness for AWG vendors and remote desert operators while requesting clearer sizing math (`4.5 kWp + 18 kWh`), solar panel space (`m²`), 40–50°C summer heat & electricity stress sensitivity, PV dust/battery assumptions, and front-page exclusion notes.
+
+**What v5.0 shipped directly in response:**
+- **Plain-English Glossary, Water-Safety & UAE Heat Drawer** + tap/click `?` `InfoTip` popovers on `AWG`, `LCOW`, `ERA5`, energy budgets, and dust lockouts.
+- **Inline CAPEX & Sizing Math Card** on Tab 1 showing exact AED and `%` shares (`AWG Unit`, `Solar PV` + `~m²` footprint, `LiFePO₄ Battery`) and annualized math (`0%` discount, excluding cartridges, lab water testing, PV dust washing & storm lockouts).
+- **Interactive Electricity Stress Toggle (`0.20 / 0.30 / 0.40 kWh/L`)** and **Simple View vs. Engineering** table mode on Tab 1, plus 10 core/UI bug fixes (API fetch sequence race protection, GPS elevation sync, editable CAPEX inputs, mobile touch bars, and aligned `150 µg/m³` / `~95%` defaults).

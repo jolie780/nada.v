@@ -1,11 +1,22 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
-import { ArrowRight, BatteryCharging, Droplets, Layers, MapPin, Sun } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  BatteryCharging,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  Droplets,
+  Layers,
+  MapPin,
+  Sun,
+} from "lucide-react";
 import { MA_HAWA_MODELS, getAwgModel } from "@/lib/awgModels";
 import { WATER_BENCHMARKS_AED_PER_L } from "@/lib/economics";
 import { recommendOffGridSystem } from "@/lib/solarSizing";
 import type { AtlasDataset, AtlasSite } from "@/lib/types";
+import InfoTip from "./InfoTip";
 
 interface AlDhafraAtlasViewProps {
   atlas: AtlasDataset;
@@ -123,8 +134,17 @@ export default function AlDhafraAtlasView({
   const [inspectedId, setInspectedId] = useState<string>(selectedSiteId);
   const [hoveredSiteId, setHoveredSiteId] = useState<string | null>(null);
   const [zoneFilter, setZoneFilter] = useState<ZoneFilter>("all");
-  const [targetLitersDay, setTargetLitersDay] = useState<number>(400);
+  const [targetLitersDay, setTargetLitersDay] = useState<number>(150);
   const [plannerModelId, setPlannerModelId] = useState<string>("gen-m1");
+  const [secStressKwhPerL, setSecStressKwhPerL] = useState<0.2 | 0.3 | 0.4>(0.2);
+  const [showPlainGuide, setShowPlainGuide] = useState<boolean>(false);
+  const [showFullTable, setShowFullTable] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (atlas.sites.some((s) => s.id === selectedSiteId)) {
+      setInspectedId(selectedSiteId);
+    }
+  }, [selectedSiteId, atlas.sites]);
 
   const isAr = lang === "ar";
   const plannerModel = useMemo(() => getAwgModel(plannerModelId), [plannerModelId]);
@@ -140,9 +160,37 @@ export default function AlDhafraAtlasView({
   );
 
   const fleetPlan = useMemo(
-    () => recommendOffGridSystem(targetLitersDay, inspectedSite, plannerModel),
-    [targetLitersDay, inspectedSite, plannerModel]
+    () => recommendOffGridSystem(targetLitersDay, inspectedSite, plannerModel, secStressKwhPerL),
+    [targetLitersDay, inspectedSite, plannerModel, secStressKwhPerL]
   );
+
+  const totalCapexSafe = Math.max(1, fleetPlan.estimatedCapexAed);
+  const awgCapexPct = Math.round((fleetPlan.awgCapexAed / totalCapexSafe) * 100);
+  const pvCapexPct = Math.round((fleetPlan.pvCapexAed / totalCapexSafe) * 100);
+  const batCapexPct = Math.max(0, 100 - awgCapexPct - pvCapexPct);
+
+  const getSiteVerdict = (offGridLcow: number) => {
+    if (offGridLcow <= 0.65) {
+      return {
+        tone: "bg-teal-50 text-[#0F766E] border-teal-200",
+        en: "Best Off-Grid Fit (Humid Coastal)",
+        ar: "أفضل ملاءمة مستقلة (ساحلي رطب)",
+      };
+    }
+    if (offGridLcow <= 0.95) {
+      return {
+        tone: "bg-amber-50 text-amber-900 border-amber-200",
+        en: "Off-Grid Niche Only (Needs Battery Night-Shift)",
+        ar: "مناسب للمواقع النائية فقط (يحتاج بطارية ليلية)",
+      };
+    }
+    return {
+      tone: "bg-stone-100 text-stone-800 border-stone-300",
+      en: "High Cost — Only Where Zero Delivery Reaches",
+      ar: "تكلفة مرتفعة — فقط عند انعدام التوصيل",
+    };
+  };
+  const inspectedVerdict = getSiteVerdict(fleetPlan.estimatedOffGridLcowAedPerL);
 
   const executiveSummary = useMemo(() => {
     const genM1 = getAwgModel("gen-m1");
@@ -220,18 +268,19 @@ export default function AlDhafraAtlasView({
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
       {/* ARCHITECTURAL EXECUTIVE INSIGHT BANNER */}
-      <section className="relative overflow-hidden rounded-2xl bg-[#0C2D2B] text-white border border-[#164945] px-5 py-5 sm:px-7 sm:py-6 shadow-sm">
-        {/* Subtle topographic contour lines */}
-        <svg
-          viewBox="0 0 900 180"
-          preserveAspectRatio="none"
-          className="absolute inset-0 w-full h-full opacity-[0.09] pointer-events-none"
-          aria-hidden="true"
-        >
-          <path d="M-20,140 Q180,85 380,125 T780,95 T940,120" fill="none" stroke="#D4B483" strokeWidth="1.5" />
-          <path d="M-20,110 Q210,55 420,95 T810,60 T940,85" fill="none" stroke="#D4B483" strokeWidth="1.2" />
-          <path d="M-20,168 Q160,120 350,152 T760,130 T940,150" fill="none" stroke="#5EEAD4" strokeWidth="1.2" />
-        </svg>
+      <section className="relative rounded-2xl bg-[#0C2D2B] text-white border border-[#164945] px-5 py-5 sm:px-7 sm:py-6 shadow-sm">
+        {/* Subtle topographic contour lines clipped safely inside inner layer */}
+        <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none" aria-hidden="true">
+          <svg
+            viewBox="0 0 900 180"
+            preserveAspectRatio="none"
+            className="w-full h-full opacity-[0.09]"
+          >
+            <path d="M-20,140 Q180,85 380,125 T780,95 T940,120" fill="none" stroke="#D4B483" strokeWidth="1.5" />
+            <path d="M-20,110 Q210,55 420,95 T810,60 T940,85" fill="none" stroke="#D4B483" strokeWidth="1.2" />
+            <path d="M-20,168 Q160,120 350,152 T760,130 T940,150" fill="none" stroke="#5EEAD4" strokeWidth="1.2" />
+          </svg>
+        </div>
 
         <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
@@ -290,8 +339,18 @@ export default function AlDhafraAtlasView({
             </div>
 
             <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
+              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 flex items-center gap-1">
                 {isAr ? "تكلفة اللتر (٨,٧٦٠ ساعة)" : "8,760h Solar LCOW"}
+                <InfoTip
+                  dark
+                  align="end"
+                  label="What is LCOW?"
+                  text={
+                    isAr
+                      ? "LCOW = التكلفة الشاملة لإنتاج لتر واحد من الماء بالدرهم (تشمل ثمن الجهاز والألواح والبطارية والصيانة السنوية موزعة على ٧–١٠ سنوات)."
+                      : "LCOW = Levelized Cost of Water: all-in cost per liter (AED/L) spreading AWG, solar PV, battery, and 4%/yr O&M over 7–10 years."
+                  }
+                />
               </span>
               <span className="text-lg sm:text-xl font-bold font-mono text-[#D4B483]">
                 {executiveSummary.minLcow}–{executiveSummary.maxLcow}
@@ -304,8 +363,18 @@ export default function AlDhafraAtlasView({
             </div>
 
             <div className="rounded-xl bg-white/10 border border-white/10 px-3.5 py-2.5 backdrop-blur-sm">
-              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 block">
+              <span className="text-[10.5px] uppercase tracking-wide text-teal-200/80 flex items-center gap-1">
                 {isAr ? "بيانات ٢٠٢٥ حقيقية" : "2025 ERA5 Dataset"}
+                <InfoTip
+                  dark
+                  align="end"
+                  label="What is ERA5?"
+                  text={
+                    isAr
+                      ? "ERA5 = أرشيف إعادة التحليل المناخي الساعي الحقيقي لعام ٢٠٢٥ (٨,٧٦٠ ساعة × ٢٠ موقعاً حقيقياً في الظفرة)."
+                      : "ERA5 = European Copernicus hourly historical climate reanalysis covering all 8,760 hours of 2025 across 20 real Al Dhafra coordinates."
+                  }
+                />
               </span>
               <span className="text-lg sm:text-xl font-bold font-mono text-white">175,200h</span>
               <span className="text-[10.5px] text-teal-100/80 block">20 Sites × 8,760 hrs</span>
@@ -314,38 +383,146 @@ export default function AlDhafraAtlasView({
         </div>
       </section>
 
+      {/* PLAIN-ENGLISH BEGINNER GUIDE, WATER SAFETY & UAE 40-50C FIELD REALITIES */}
+      <div className="nada-card rounded-2xl px-4 py-3 sm:px-5">
+        <button
+          type="button"
+          onClick={() => setShowPlainGuide((v) => !v)}
+          className="w-full flex items-center justify-between gap-3 text-start"
+        >
+          <span className="flex items-center gap-2 text-xs sm:text-[13px] font-semibold text-[#111827]">
+            <BookOpen className="w-4 h-4 text-[#0F766E] shrink-0" />
+            {isAr
+              ? "جديد على أجهزة ماء الهوا؟ دليل مبسط: شرح المصطلحات، سلامة مياه الشرب، وحرارة الصيف ٤٠–٥٠°م"
+              : "New to AWGs? Plain-English Guide: Terms, Desert Water Safety & UAE 40–50°C Field Realities"}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full shrink-0">
+            {showPlainGuide
+              ? isAr
+                ? "إخفاء"
+                : "Hide"
+              : isAr
+              ? "اقرأ الشرح"
+              : "Explain Terms"}
+            {showPlainGuide ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+          </span>
+        </button>
+
+        {showPlainGuide && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 mt-3 pt-3 border-t border-[#EFECE6] text-xs leading-relaxed text-gray-700">
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-3 space-y-1.5">
+              <div className="font-bold text-[#111827]">
+                {isAr ? "١. المصطلحات ببساطة" : "1. Key Terms in Plain English"}
+              </div>
+              <ul className="space-y-1 text-[11.5px]">
+                <li>
+                  <strong>AWG:</strong>{" "}
+                  {isAr
+                    ? "جهاز يبرد الهواء الرطب ليكثف منه مياه شرب نقية (Atmospheric Water Generator)."
+                    : "Atmospheric Water Generator — pulls drinking water from humid air using a cooling coil."}
+                </li>
+                <li>
+                  <strong>LCOW (AED/L):</strong>{" "}
+                  {isAr
+                    ? "التكلفة الفعلية لكل لتر بالدرهم شاملة الجهاز والشمس والبطارية."
+                    : "Levelized Cost of Water — all-in cost per liter in AED over the system's 7–10 yr life."}
+                </li>
+                <li>
+                  <strong>ERA5 &amp; kWp / kWh:</strong>{" "}
+                  {isAr
+                    ? "ERA5 بيانات مناخ عام ٢٠٢٥؛ kWp حجم الألواح الشمسية؛ kWh سعة تخزين البطارية."
+                    : "ERA5 is 2025 hourly weather data; kWp is solar panel capacity; kWh is battery storage."}
+                </li>
+              </ul>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-3 space-y-1.5">
+              <div className="font-bold text-[#0F766E]">
+                {isAr ? "٢. هل ماء الهواء الصحراوي آمن للشرب؟" : "2. Is Desert-Air Water Safe to Drink?"}
+              </div>
+              <p className="text-[11.5px]">
+                {isAr
+                  ? "نعم مع الصيانة الدورية: تمرر الأجهزة التجارية الهواء عبر فلاتر غبار قبل التبريد، ثم تعالج الماء بفلاتر الرواسب والكربون النشط والأشعة فوق البنفسجية (UV) وتضيف المعادن (الكالسيوم والمغنيسيوم) لتطابق معايير الصحة الإماراتية. يجب استبدال الفلاتر ومصباح UV بانتظام وفحص الماء مخبرياً."
+                  : "Yes when maintained: commercial AWGs draw air through dust pre-filters, condense onto food-grade coils, then run sediment + activated-carbon filtration, UV sterilization, and Ca/Mg remineralization to meet UAE/WHO drinking standards. Scheduled filter/UV swaps and periodic lab tests remain essential."}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-3 space-y-1.5">
+              <div className="font-bold text-[#B45309]">
+                {isAr ? "٣. حرارة ٤٠–٥٠°م والغبار والصيانة" : "3. UAE 40–50°C Heat, Dust & Care"}
+              </div>
+              <p className="text-[11.5px]">
+                {isAr
+                  ? "حرارة الصيف المرتفعة تقلل كفاءة التبريد وترفع استهلاك الكهرباء (اختبر ذلك أدناه عبر زر 0.30 أو 0.40 kWh/L). يفترض التحجيم معامل أداء شمسياً PR=0.78 (مع ضرورة غسل الألواح من الغبار)، بينما تستثني تكلفة اللتر الأساسية تبديل الفلاتر وعمالة الصيانة الميدانية."
+                  : "40–50°C ambient heat reduces chiller efficiency and raises electricity use (stress-test 0.30 or 0.40 kWh/L right below). Solar sizing uses desert PR = 0.78 assuming regular panel washing to avoid 15–30% dust soiling losses; baseline AED/L excludes filter swaps & field labor."}
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* EXECUTIVE FLEET & OFF-GRID SITING PLANNER */}
       <div className="nada-card rounded-2xl p-4 sm:p-5 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div>
-            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#0F766E] mb-0.5">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
               {isAr
                 ? "مخطط الأسطول والتكلفة الإقليمي"
                 : "Fleet Sizer & Economics Calculator"}
             </span>
-            <h3 className="text-base sm:text-lg font-bold text-[#111827]">
-              {isAr
-                ? `تخصيص النظام لموقع: ${inspectedSite.nameAr}`
-                : `Sizing & Cost Profile — ${inspectedSite.nameEn}`}
-            </h3>
-            <p className="text-xs text-gray-500 mt-0.5">{atlas.dataSource}</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-[#111827]">
+                {isAr
+                  ? `تخصيص النظام لموقع: ${inspectedSite.nameAr}`
+                  : `Sizing & Cost Profile — ${inspectedSite.nameEn}`}
+              </h3>
+              <span
+                className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${inspectedVerdict.tone}`}
+              >
+                {isAr ? inspectedVerdict.ar : inspectedVerdict.en}
+              </span>
+            </div>
+            <p className="text-xs text-gray-500">{atlas.dataSource}</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[540px]">
-            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2">
-              <div className="flex justify-between text-xs font-semibold mb-1">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full lg:w-auto lg:min-w-[580px]">
+            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2 space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
                 <span className="text-gray-700">{isAr ? "الاحتياج اليومي" : "Target Demand"}</span>
                 <span className="font-mono text-[#0F766E]">{targetLitersDay} L/d</span>
               </div>
               <input
                 type="range"
-                min={50}
+                min={30}
                 max={3000}
-                step={50}
+                step={10}
                 value={targetLitersDay}
                 onChange={(e) => setTargetLitersDay(parseInt(e.target.value, 10))}
                 className="w-full nada-slider"
               />
+              <div className="flex flex-wrap gap-1">
+                {(
+                  [
+                    [50, isAr ? "مخيم ٥٠" : "50 Camp"],
+                    [150, isAr ? "مزرعة ١٥٠" : "150 Farm"],
+                    [400, isAr ? "نقطة ٤٠٠" : "400 Post"],
+                    [1000, isAr ? "مركز ١٠٠٠" : "1k Hub"],
+                  ] as const
+                ).map(([val, lbl]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setTargetLitersDay(val)}
+                    className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition ${
+                      targetLitersDay === val
+                        ? "bg-[#0F766E] text-white"
+                        : "bg-white border border-[#E5E3DC] text-gray-600 hover:bg-teal-50"
+                    }`}
+                  >
+                    {lbl}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2">
@@ -363,24 +540,50 @@ export default function AlDhafraAtlasView({
                   </option>
                 ))}
               </select>
+              <span className="text-[10px] text-gray-500 block mt-1">
+                {isAr ? "اختبر ١ وحدة ← أسطول متعدد" : "Auto-scales units + solar + battery"}
+              </span>
             </div>
 
-            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2">
-              <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="text-gray-700">{isAr ? "الموسم / الشهر" : "Season"}</span>
-                <span className="text-[#0F766E] font-semibold">
-                  {isAr ? MONTH_NAMES_AR[monthIdx] : MONTH_NAMES_EN[monthIdx]}
+            <div className="bg-[#FAF9F6] border border-[#EFECE6] rounded-xl px-3 py-2 space-y-1.5">
+              <div className="flex justify-between items-center text-xs font-semibold">
+                <span className="text-gray-700 flex items-center gap-1">
+                  {isAr ? "اختبار استهلاك الكهرباء" : "Power Draw Test"}
+                  <InfoTip
+                    align="end"
+                    label="Electricity sensitivity explanation"
+                    text={
+                      isAr
+                        ? "٠.٢٠ ك.و.س/لتر هي نقطة الكتالوج المثالية. في صيف الإمارات ٤٠–٥٠°م قد يرتفع الاستهلاك نحو ٠.٣٠–٠.٤٠ ك.و.س/لتر — اضغط لاختبار أثره على الألواح والتكلفة."
+                        : "0.20 kWh/L is the catalog optimum. Real 40–50°C UAE heat & fan losses can push power draw to 0.30–0.40 kWh/L — click to test impact on PV size & LCOW."
+                    }
+                  />
                 </span>
+                <span className="font-mono text-[#B45309]">{secStressKwhPerL.toFixed(2)}</span>
               </div>
-              <input
-                type="range"
-                min={0}
-                max={12}
-                step={1}
-                value={monthIdx}
-                onChange={(e) => setMonthIdx(parseInt(e.target.value, 10))}
-                className="w-full nada-slider"
-              />
+              <div className="grid grid-cols-3 gap-1">
+                {(
+                  [
+                    [0.2, "0.20", isAr ? "كتالوج" : "Catalog"],
+                    [0.3, "0.30", isAr ? "ميداني" : "Field"],
+                    [0.4, "0.40", isAr ? "حر ٤٥°" : "45°C Hot"],
+                  ] as const
+                ).map(([secVal, code, sub]) => (
+                  <button
+                    key={secVal}
+                    type="button"
+                    onClick={() => setSecStressKwhPerL(secVal)}
+                    className={`rounded-lg py-1 px-1 text-center border transition ${
+                      secStressKwhPerL === secVal
+                        ? "bg-[#0C2D2B] text-white border-[#0C2D2B]"
+                        : "bg-white text-gray-700 border-[#E5E3DC] hover:bg-teal-50"
+                    }`}
+                  >
+                    <span className="block font-mono text-[10.5px] font-bold leading-tight">{code}</span>
+                    <span className="block text-[9px] opacity-80 leading-tight">{sub}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -408,7 +611,8 @@ export default function AlDhafraAtlasView({
               {fleetPlan.recommendedPvKwp} kWp
             </span>
             <span className="text-[11px] text-gray-600 block">
-              {inspectedSite.meanPeakSunHours} {isAr ? "ساعة ذروة/يوم" : "peak sun hrs/day"}
+              ~{fleetPlan.pvAreaM2} m² • {inspectedSite.meanPeakSunHours}{" "}
+              {isAr ? "س ذروة/يوم" : "sun h/day"}
             </span>
           </div>
 
@@ -421,9 +625,8 @@ export default function AlDhafraAtlasView({
               {fleetPlan.recommendedBatteryKwh} kWh
             </span>
             <span className="text-[11px] text-gray-600 block">
-              {isAr
-                ? `نهار ${inspectedSite.daytimeMeanRhPct}% ← ليل ${inspectedSite.nighttimeMeanRhPct}%`
-                : `Day RH ${inspectedSite.daytimeMeanRhPct}% → Night ${inspectedSite.nighttimeMeanRhPct}%`}
+              {fleetPlan.nightSharePct}% {isAr ? "تشغيل ليلي" : "night shift"} ({inspectedSite.daytimeMeanRhPct}%→
+              {inspectedSite.nighttimeMeanRhPct}% RH)
             </span>
           </div>
 
@@ -455,8 +658,17 @@ export default function AlDhafraAtlasView({
           </div>
 
           <div className="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 border-t-2 border-t-[#0F766E]">
-            <span className="text-[11px] font-semibold text-teal-900 block">
+            <span className="text-[11px] font-semibold text-teal-900 flex items-center gap-1">
               {isAr ? "تكلفة اللتر السنوية (شتاء / صيف)" : "Seasonal LCOW (Winter / Summer)"}
+              <InfoTip
+                align="end"
+                label="LCOW formula details"
+                text={
+                  isAr
+                    ? "التكلفة السنوية الإجمالية ÷ لترات السنة. تستثني فلاتر الصيانة وإغلاق العواصف الغبارية."
+                    : "Total annualized equipment + O&M cost divided by annual liters. Excludes cartridge swaps, lab water tests, and dust pauses."
+                }
+              />
             </span>
             <span className="text-xl font-bold font-mono text-[#0F766E] block mt-0.5">
               AED {fleetPlan.estimatedOffGridLcowAedPerL.toFixed(2)}/L
@@ -467,6 +679,70 @@ export default function AlDhafraAtlasView({
                 : `W: ${fleetPlan.winterLcowAedPerL.toFixed(2)} / S: ${fleetPlan.summerLcowAedPerL.toFixed(2)} • Grid ${fleetPlan.estimatedGridLcowAedPerL.toFixed(2)}`}
             </span>
           </div>
+        </div>
+
+        {/* INLINE CAPEX & SIZING MATH BREAKDOWN (ANSWERS USER TESTER TRUST GAP) */}
+        <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] px-4 py-3 space-y-2 text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-semibold text-gray-800">
+              {isAr
+                ? "مكونات التكلفة وكيفية حساب التحجيم:"
+                : "How This System & Cost Are Calculated:"}
+            </span>
+            <span className="font-mono text-gray-600 tabular-nums">
+              {isAr
+                ? `التكلفة السنوية: AED ${fleetPlan.annualizedCostAed.toLocaleString()}/سنة`
+                : `Annualized: AED ${fleetPlan.annualizedCostAed.toLocaleString()}/yr (${(targetLitersDay * 365).toLocaleString()} L/yr)`}
+            </span>
+          </div>
+
+          <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-gray-200">
+            <div
+              className="h-full bg-[#111827] transition-all"
+              style={{ width: `${awgCapexPct}%` }}
+              title={`AWG Hardware: ${awgCapexPct}%`}
+            />
+            <div
+              className="h-full bg-amber-500 transition-all"
+              style={{ width: `${pvCapexPct}%` }}
+              title={`Solar PV: ${pvCapexPct}%`}
+            />
+            <div
+              className="h-full bg-[#0F766E] transition-all"
+              style={{ width: `${batCapexPct}%` }}
+              title={`LiFePO4 Battery: ${batCapexPct}%`}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 tabular-nums text-gray-700">
+            <div className="flex flex-wrap items-center gap-3.5">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#111827] inline-block" />
+                {isAr ? "جهاز AWG:" : "AWG Unit:"}{" "}
+                <strong className="font-mono">AED {fleetPlan.awgCapexAed.toLocaleString()}</strong> ({awgCapexPct}%)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block" />
+                {isAr ? "ألواح شمسية:" : "Solar PV:"}{" "}
+                <strong className="font-mono">AED {fleetPlan.pvCapexAed.toLocaleString()}</strong> (~{fleetPlan.pvAreaM2}{" "}
+                m², {pvCapexPct}%)
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-sm bg-[#0F766E] inline-block" />
+                {isAr ? "بطارية LiFePO₄:" : "Battery:"}{" "}
+                <strong className="font-mono">AED {fleetPlan.batteryCapexAed.toLocaleString()}</strong> ({batCapexPct}%)
+              </span>
+            </div>
+            <span className="text-[10.5px] text-gray-500 font-mono">
+              PV PR=0.78 • DoD=85% • RTE=90% • {fleetPlan.totalDailyKwhNeeded} kWh/d
+            </span>
+          </div>
+
+          <p className="text-[10.5px] text-gray-600 leading-relaxed pt-0.5 border-t border-[#EAE7DF]">
+            {isAr
+              ? `معادلة التحجيم والافتراضات: الألواح = (${fleetPlan.totalDailyKwhNeeded} ك.و.س/يوم ÷ [${inspectedSite.meanPeakSunHours} س ذروة × 0.78 PR × 0.90 RTE])؛ البطارية = (${fleetPlan.nightSharePct}٪ حصة الليل ÷ [0.85 DoD × 0.90 RTE]). الاستهلاك: 10 سنوات للألواح والجهاز، 7 سنوات للبطارية، و4٪/سنة صيانة عامة — لا يشمل غسيل الألواح أو الفلاتر الدورية أو إغلاق العواصف الترابية.`
+              : `Sizing & Cost Basis: PV kWp = ${fleetPlan.totalDailyKwhNeeded} kWh/d ÷ (${inspectedSite.meanPeakSunHours} sun h × 0.78 PR × 0.90 RTE); Battery kWh = ${fleetPlan.nightSharePct}% night load ÷ (0.85 DoD × 0.90 RTE); ~5.5 m²/kWp array footprint. Straight-line 10yr AWG/PV, 7yr Battery, 0% discount, +4%/yr base O&M — excludes filter/UV swaps, lab tests, PV dust washing & storm lockouts.`}
+          </p>
         </div>
 
         {/* VISUAL HORIZONTAL LCOW BENCHMARK BAR (0 -> 2.00 AED/L) */}
@@ -601,9 +877,23 @@ export default function AlDhafraAtlasView({
               <Layers className="w-3.5 h-3.5 text-[#0F766E]" />
               {isAr
                 ? "خريطة مواقع الظفرة — انقر أو مرر للمقارنة"
-                : "Al Dhafra Suitability Atlas — Hover or click any settlement"}
+                : "Al Dhafra Suitability Atlas — Click any settlement"}
             </span>
-            <div className="flex items-center gap-3 text-[11px] text-gray-600">
+            <div className="flex flex-wrap items-center gap-3 text-[11px] text-gray-600">
+              <label className="inline-flex items-center gap-1.5 bg-white border border-[#E5E3DC] rounded-lg px-2 py-0.5 text-[11px]">
+                <span className="text-gray-500 font-medium">{isAr ? "الموسم:" : "Season:"}</span>
+                <select
+                  value={monthIdx}
+                  onChange={(e) => setMonthIdx(parseInt(e.target.value, 10))}
+                  className="bg-transparent font-semibold text-[#0F766E] focus:outline-none"
+                >
+                  {(isAr ? MONTH_NAMES_AR : MONTH_NAMES_EN).map((mName, idx) => (
+                    <option key={mName} value={idx}>
+                      {mName}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#0F766E] inline-block" /> ≥140 L/d
               </span>
@@ -614,13 +904,13 @@ export default function AlDhafraAtlasView({
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D97706] inline-block" /> ≥65 L/d
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#6B7280] inline-block" /> Desert
+                <span className="w-2.5 h-2.5 rounded-full bg-[#6B7280] inline-block" /> {isAr ? "صحراء" : "Desert"}
               </span>
             </div>
           </div>
 
-          <div className="relative flex-1 bg-[#F4F0E6]">
-            <svg viewBox="0 0 780 355" className="w-full h-[340px] block select-none">
+          <div className="relative flex-1 bg-[#F4F0E6] overflow-x-auto">
+            <svg viewBox="0 0 780 355" className="w-full min-w-[560px] h-[340px] block select-none">
               <defs>
                 <radialGradient id="nadaOptimalHalo" cx="50%" cy="50%" r="50%">
                   <stop offset="0%" stopColor="#0F766E" stopOpacity="0.24" />
@@ -766,7 +1056,9 @@ export default function AlDhafraAtlasView({
               <div className="pointer-events-none absolute bottom-3 left-3 bg-[#0C2D2B]/95 text-white rounded-xl px-3.5 py-2.5 text-xs shadow-lg border border-[#1E5954] backdrop-blur-sm tabular-nums">
                 <div className="font-bold">
                   {isAr ? hoveredSite.nameAr : hoveredSite.nameEn}{" "}
-                  <span className="text-[#D4B483] font-normal">({hoveredSite.zone})</span>
+                  <span className="text-[#D4B483] font-normal">
+                    ({isAr ? hoveredSite.zoneAr : hoveredSite.zone})
+                  </span>
                 </div>
                 <div className="flex items-center gap-3 text-[11px] font-mono text-teal-100 mt-1">
                   <span>{getSiteMetric(hoveredSite).dailyLiters} L/d</span>
@@ -912,8 +1204,8 @@ export default function AlDhafraAtlasView({
                   return (
                     <div
                       key={m.month}
-                      title={`${MONTH_NAMES_EN[m.month]}: ${m.avgDailyLiters} L/d | ${m.avgLitersPerKwh} L/kWh | Mean RH ${m.meanRhPct}%`}
-                      onClick={() => setMonthIdx(m.month)}
+                      title={`${isAr ? MONTH_NAMES_AR[m.month] : MONTH_NAMES_EN[m.month]}: ${m.avgDailyLiters} L/d | ${m.avgLitersPerKwh} L/kWh | Mean RH ${m.meanRhPct}%`}
+                      onClick={() => setMonthIdx(monthIdx === m.month ? 0 : m.month)}
                       className="flex-1 flex flex-col items-center justify-end h-full cursor-pointer group"
                     >
                       <div
@@ -928,11 +1220,11 @@ export default function AlDhafraAtlasView({
                 })}
               </div>
               <div className="flex justify-between text-[10px] font-mono text-gray-500 mt-1 px-1">
-                <span>Jan</span>
-                <span>Apr</span>
-                <span>Jul</span>
-                <span>Oct</span>
-                <span>Dec</span>
+                <span>{isAr ? "يناير" : "Jan"}</span>
+                <span>{isAr ? "أبريل" : "Apr"}</span>
+                <span>{isAr ? "يوليو" : "Jul"}</span>
+                <span>{isAr ? "أكتوبر" : "Oct"}</span>
+                <span>{isAr ? "ديسمبر" : "Dec"}</span>
               </div>
             </div>
           </div>
@@ -950,14 +1242,14 @@ export default function AlDhafraAtlasView({
           >
             <MapPin className="w-4 h-4" />
             {isAr
-              ? `تشغيل محاكاة الـ 48 ساعة + الطاقة الشمسية لـ ${inspectedSite.nameAr}`
-              : `Open 48h Forecast & Solar Simulator for ${inspectedSite.nameEn.split("(")[0].trim()}`}
+              ? `محاكاة ٤٨ ساعة للوحدة (1×) — ${inspectedSite.nameAr}`
+              : `Open 48h Forecast & Solar Sim (1× unit) — ${inspectedSite.nameEn.split("(")[0].trim()}`}
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* 20-SITE RANKED TABLE WITH ZONE FILTERS & INLINE PROPORTIONAL BARS */}
+      {/* 20-SITE RANKED TABLE WITH SIMPLE VS ENGINEERING VIEW TOGGLE */}
       <div className="nada-card rounded-2xl overflow-hidden">
         <div className="px-4 py-3 border-b border-[#E5E3DC] bg-[#FAF9F6] flex flex-wrap justify-between items-center gap-3 text-xs">
           <div>
@@ -968,32 +1260,55 @@ export default function AlDhafraAtlasView({
             </span>
             <span className="text-[11px] text-gray-500">
               {isAr
-                ? "تحليل 2025 (٨,٧٦٠ ساعة/موقع) + تكلفة اللتر التقديرية"
-                : "2025 ERA5 (8,760h/site) + Fixed Night Timer Comparison + Indicative Off-Grid LCOW"}
+                ? `تحليل 2025 (٨,٧٦٠ ساعة/موقع) • حساسية الطاقة ${secStressKwhPerL.toFixed(2)} ك.و.س/لتر`
+                : `2025 ERA5 (8,760h/site) • Power assumptions @ ${secStressKwhPerL.toFixed(2)} kWh/L`}
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1 bg-white border border-[#E5E3DC] rounded-xl p-1">
-            {(
-              [
-                ["all", isAr ? "الكل (٢٠)" : "All (20)"],
-                ["coastal", isAr ? "ساحلي وجزر" : "Island & Coastal"],
-                ["inland", isAr ? "داخلي" : "Inland"],
-                ["desert", isAr ? "واحات وصحراء" : "Oasis & Desert"],
-              ] as const
-            ).map(([zKey, zLabel]) => (
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center bg-white border border-[#E5E3DC] rounded-xl p-1">
               <button
-                key={zKey}
-                onClick={() => setZoneFilter(zKey)}
+                type="button"
+                onClick={() => setShowFullTable(false)}
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${
-                  zoneFilter === zKey
-                    ? "bg-[#0C2D2B] text-white"
-                    : "text-gray-600 hover:bg-[#F8F7F4]"
+                  !showFullTable ? "bg-[#0F766E] text-white" : "text-gray-600 hover:bg-[#F8F7F4]"
                 }`}
               >
-                {zLabel}
+                {isAr ? "عرض مبسط" : "Simple View"}
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setShowFullTable(true)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${
+                  showFullTable ? "bg-[#0F766E] text-white" : "text-gray-600 hover:bg-[#F8F7F4]"
+                }`}
+              >
+                {isAr ? "تفاصيل هندسية" : "Engineering"}
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1 bg-white border border-[#E5E3DC] rounded-xl p-1">
+              {(
+                [
+                  ["all", isAr ? "الكل (٢٠)" : "All (20)"],
+                  ["coastal", isAr ? "ساحلي وجزر" : "Island & Coastal"],
+                  ["inland", isAr ? "داخلي" : "Inland"],
+                  ["desert", isAr ? "واحات وصحراء" : "Oasis & Desert"],
+                ] as const
+              ).map(([zKey, zLabel]) => (
+                <button
+                  key={zKey}
+                  onClick={() => setZoneFilter(zKey)}
+                  className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${
+                    zoneFilter === zKey
+                      ? "bg-[#0C2D2B] text-white"
+                      : "text-gray-600 hover:bg-[#F8F7F4]"
+                  }`}
+                >
+                  {zLabel}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -1011,31 +1326,47 @@ export default function AlDhafraAtlasView({
                 <th className="py-2.5 px-4 text-end font-medium">
                   {isAr ? "الإنتاج اليومي" : "Daily Yield"}
                 </th>
-                <th className="py-2.5 px-3 text-end font-medium">
-                  {isAr ? "كفاءة الطاقة" : "Efficiency"}
-                </th>
-                <th className="py-2.5 px-3 text-end font-medium">
-                  {isAr ? "نهار / ليل RH" : "Day / Night RH"}
-                </th>
-                <th
-                  className="py-2.5 px-3 text-end font-medium"
-                  title={
-                    isAr
-                      ? "اختبار حقن ضوضاء اصطناعية عبر بيانات 2025 ERA5؛ الاختبار الحقيقي لتوقعات ٢٤ ساعة (97.1٪) يغطي مزيرعة فقط في النصف الثاني 2025"
-                      : "Synthetic noise-injection test across 2025 ERA5; real 24h archived-forecast backtest (97.1%) covers Mezaira'a H2 2025 only"
-                  }
-                >
-                  {isAr ? "التقاط الذروة (اختبار ضوضاء)" : "Oracle Capture (noise test)"}
-                </th>
-                <th className="py-2.5 px-3 text-end font-medium">
-                  {isAr ? "مؤقت ١٠ ك.و.س" : "Timer 10kWh"}
-                </th>
-                <th className="py-2.5 px-3 text-end font-medium">
-                  {isAr ? "غبار ≥١٥٠" : "Dust ≥150h"}
-                </th>
-                <th className="py-2.5 px-4 text-end font-medium">
-                  {isAr ? "تكلفة ٨,٧٦٠ س" : "8,760h LCOW (1×)"}
-                </th>
+                {!showFullTable ? (
+                  <>
+                    <th className="py-2.5 px-3 text-end font-medium">
+                      {isAr ? "شمس وبطارية (١ وحدة)" : "1× Solar + Bat"}
+                    </th>
+                    <th className="py-2.5 px-4 text-end font-medium">
+                      {isAr ? "التكلفة بالدرهم/لتر" : "Off-Grid Cost"}
+                    </th>
+                    <th className="py-2.5 px-3 text-start font-medium">
+                      {isAr ? "الملاءمة" : "Suitability"}
+                    </th>
+                  </>
+                ) : (
+                  <>
+                    <th className="py-2.5 px-3 text-end font-medium">
+                      {isAr ? "كفاءة الطاقة" : "Efficiency"}
+                    </th>
+                    <th className="py-2.5 px-3 text-end font-medium">
+                      {isAr ? "نهار / ليل RH" : "Day / Night RH"}
+                    </th>
+                    <th
+                      className="py-2.5 px-3 text-end font-medium"
+                      title={
+                        isAr
+                          ? "اختبار حقن ضوضاء اصطناعية عبر بيانات 2025 ERA5؛ الاختبار الحقيقي لتوقعات ٢٤ ساعة (97.1٪) يغطي مزيرعة فقط في النصف الثاني 2025"
+                          : "Synthetic noise-injection test across 2025 ERA5; real 24h archived-forecast backtest (97.1%) covers Mezaira'a H2 2025 only"
+                      }
+                    >
+                      {isAr ? "التقاط الذروة (اختبار ضوضاء)" : "Oracle Capture (noise test)"}
+                    </th>
+                    <th className="py-2.5 px-3 text-end font-medium">
+                      {isAr ? "مؤقت ١٠ ك.و.س" : "Timer 10kWh"}
+                    </th>
+                    <th className="py-2.5 px-3 text-end font-medium">
+                      {isAr ? "غبار ≥١٥٠" : "Dust ≥150h"}
+                    </th>
+                    <th className="py-2.5 px-4 text-end font-medium">
+                      {isAr ? "تكلفة ٨,٧٦٠ س" : "8,760h LCOW (1×)"}
+                    </th>
+                  </>
+                )}
                 <th className="py-2.5 px-4 text-end font-medium">
                   {isAr ? "محاكاة" : "Action"}
                 </th>
@@ -1044,7 +1375,22 @@ export default function AlDhafraAtlasView({
             <tbody className="divide-y divide-[#F2F0EA]">
               {sortedSites.map((s, idx) => {
                 const m = getSiteMetric(s);
-                const sitePlan = recommendOffGridSystem(targetLitersDay, s, plannerModel);
+                const sitePlan = recommendOffGridSystem(
+                  targetLitersDay,
+                  s,
+                  plannerModel,
+                  secStressKwhPerL
+                );
+                const single = toPerUnitSizing(
+                  sitePlan.unitsNeeded,
+                  sitePlan.recommendedPvKwp,
+                  sitePlan.recommendedBatteryKwh
+                );
+                const rowLcow =
+                  secStressKwhPerL === 0.2 && plannerModelId === "gen-m1" && s.offGridAnnual8760
+                    ? s.offGridAnnual8760.annualOffGridLcowAedPerL
+                    : sitePlan.estimatedOffGridLcowAedPerL;
+                const rowVerdict = getSiteVerdict(rowLcow);
                 const barPct = Math.max(8, Math.round((m.dailyLiters / maxMetricDailyLiters) * 100));
                 return (
                   <tr
@@ -1081,38 +1427,58 @@ export default function AlDhafraAtlasView({
                         <span>{m.dailyLiters} L/d</span>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-end font-mono text-gray-800">
-                      {m.eff} L/kWh
-                    </td>
-                    <td className="py-2.5 px-3 text-end font-mono text-[#0369A1]">
-                      {s.daytimeMeanRhPct}% / {s.nighttimeMeanRhPct}%
-                    </td>
-                    <td className="py-2.5 px-3 text-end font-mono text-gray-800">
-                      {s.backtest.oracleCapturePct}%
-                    </td>
-                    <td className="py-2.5 px-3 text-end font-mono text-gray-700">
-                      {s.backtest.fixedTimerOracleCapturePct}%
-                    </td>
-                    <td className="py-2.5 px-3 text-end font-mono text-[#B45309]">
-                      {s.dustStats ? `${s.dustStats.hoursAbove150}h` : "—"}
-                    </td>
-                    <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
-                      AED{" "}
-                      {(
-                        s.offGridAnnual8760?.annualOffGridLcowAedPerL ??
-                        sitePlan.estimatedOffGridLcowAedPerL
-                      ).toFixed(2)}
-                      /L
-                    </td>
+                    {!showFullTable ? (
+                      <>
+                        <td className="py-2.5 px-3 text-end font-mono text-gray-800">
+                          {single.pvKwp} kWp + {single.batteryKwh} kWh
+                        </td>
+                        <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
+                          AED {rowLcow.toFixed(2)}/L
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <span
+                            className={`inline-block px-2 py-0.5 rounded-full border text-[10px] font-medium whitespace-nowrap ${rowVerdict.tone}`}
+                          >
+                            {isAr
+                              ? rowLcow <= 0.65
+                                ? "ممتاز"
+                                : rowLcow <= 0.95
+                                ? "مواقع نائية"
+                                : "مكلف"
+                              : rowLcow <= 0.65
+                              ? "Best Fit"
+                              : rowLcow <= 0.95
+                              ? "Remote Niche"
+                              : "Last Resort"}
+                          </span>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="py-2.5 px-3 text-end font-mono text-gray-800">
+                          {m.eff} L/kWh
+                        </td>
+                        <td className="py-2.5 px-3 text-end font-mono text-[#0369A1]">
+                          {s.daytimeMeanRhPct}% / {s.nighttimeMeanRhPct}%
+                        </td>
+                        <td className="py-2.5 px-3 text-end font-mono text-gray-800">
+                          {s.backtest.oracleCapturePct}%
+                        </td>
+                        <td className="py-2.5 px-3 text-end font-mono text-gray-700">
+                          {s.backtest.fixedTimerOracleCapturePct}%
+                        </td>
+                        <td className="py-2.5 px-3 text-end font-mono text-[#B45309]">
+                          {s.dustStats ? `${s.dustStats.hoursAbove150}h` : "—"}
+                        </td>
+                        <td className="py-2.5 px-4 text-end font-mono font-semibold text-[#111827]">
+                          AED {rowLcow.toFixed(2)}/L
+                        </td>
+                      </>
+                    )}
                     <td className="py-2.5 px-4 text-end">
                       <button
                         onClick={(ev) => {
                           ev.stopPropagation();
-                          const single = toPerUnitSizing(
-                            sitePlan.unitsNeeded,
-                            sitePlan.recommendedPvKwp,
-                            sitePlan.recommendedBatteryKwh
-                          );
                           onLoadSiteInForecast(s, plannerModelId, single.pvKwp, single.batteryKwh);
                         }}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F2EC] hover:bg-[#0F766E] hover:text-white text-[#0F766E] font-medium transition"

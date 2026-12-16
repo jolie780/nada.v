@@ -27,9 +27,10 @@ import {
   runOptimalAwgSchedule,
   type RawForecastHour,
 } from "@/lib/scheduler";
-import { simulateOffGridSolarVsNightShift } from "@/lib/solarSizing";
+import { PV_AREA_M2_PER_KWP, simulateOffGridSolarVsNightShift } from "@/lib/solarSizing";
 import type { AtlasSite } from "@/lib/types";
 import ForecastChart from "./ForecastChart";
+import InfoTip from "./InfoTip";
 
 interface ForecastWorkspaceProps {
   sites: AtlasSite[];
@@ -75,11 +76,19 @@ export default function ForecastWorkspace({
   const [batteryCapacityKwh, setBatteryCapacityKwh] = useState<number>(
     initialBatteryKwh || 18
   );
-  const [pvCostAedPerKwp, setPvCostAedPerKwp] = useState<number>(
-    DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp
+  const [pvCostInput, setPvCostInput] = useState<string>(
+    String(DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp)
   );
-  const [batteryCostAedPerKwh, setBatteryCostAedPerKwh] = useState<number>(
-    DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh
+  const [batteryCostInput, setBatteryCostInput] = useState<string>(
+    String(DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh)
+  );
+  const pvCostAedPerKwp = Math.max(
+    500,
+    Math.min(15000, parseInt(pvCostInput, 10) || DEFAULT_UAE_ECONOMICS.pvCostAedPerKwp)
+  );
+  const batteryCostAedPerKwh = Math.max(
+    200,
+    Math.min(10000, parseInt(batteryCostInput, 10) || DEFAULT_UAE_ECONOMICS.batteryCostAedPerKwh)
   );
   const [showSolarOverlay, setShowSolarOverlay] = useState<boolean>(true);
   const [copiedWhatsApp, setCopiedWhatsApp] = useState<boolean>(false);
@@ -366,8 +375,16 @@ export default function ForecastWorkspace({
 
         <div>
           <div className="flex justify-between items-baseline mb-1">
-            <label className="text-xs font-semibold text-gray-700">
+            <label className="text-xs font-semibold text-gray-700 inline-flex items-center gap-1">
               {isAr ? "٣. ميزانية الطاقة اليومية" : "3. Daily Energy Budget"}
+              <InfoTip
+                label="Daily energy budget info"
+                text={
+                  isAr
+                    ? "يوزع ندى هذه الميزانية على أكثر الساعات رطوبةً لتعظيم عدد اللترات لكل كيلوواط ساعة."
+                    : "NADA concentrates your daily electricity budget into the highest L/kWh night hours rather than burning power evenly during hot dry afternoons."
+                }
+              />
             </label>
             <span className="font-mono text-xs font-semibold text-[#0F766E] tabular-nums">
               {dailyEnergyBudgetKwh} kWh/d
@@ -391,8 +408,17 @@ export default function ForecastWorkspace({
 
         <div>
           <div className="flex justify-between items-baseline mb-1">
-            <label className="text-xs font-semibold text-gray-700">
+            <label className="text-xs font-semibold text-gray-700 inline-flex items-center gap-1">
               {isAr ? "٤. حد حماية الفلاتر (PM₁₀)" : "4. Filter Dust Lockout (PM₁₀)"}
+              <InfoTip
+                align="end"
+                label="Dust lockout info"
+                text={
+                  isAr
+                    ? "يوقف التشغيل مؤقتاً خلال ساعات العواصف الترابية لتقليل انسداد فلاتر الهواء المسبقة (تحسين عملي للفلتر وليس بديلاً عن تنقية المياه)."
+                    : "Pauses intake during heavy dust storms to reduce avoidable air pre-filter loading (protection option; post-coil filtration & UV still treat potable water)."
+                }
+              />
             </label>
             <span className="font-mono text-xs font-semibold text-[#B45309] tabular-nums">
               {pm10Threshold} µg/m³
@@ -589,7 +615,9 @@ export default function ForecastWorkspace({
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
                 <span className="text-gray-700">{isAr ? "قدرة الألواح (PV)" : "Solar Array (PV)"}</span>
-                <span className="font-mono text-amber-700">{pvArrayKwp} kWp</span>
+                <span className="font-mono text-amber-700">
+                  {pvArrayKwp} kWp (~{Math.round(pvArrayKwp * PV_AREA_M2_PER_KWP)} m²)
+                </span>
               </div>
               <input
                 type="range"
@@ -628,13 +656,12 @@ export default function ForecastWorkspace({
               <span className="text-gray-600">{isAr ? "سعر PV (درهم/kWp)" : "PV Cost (AED/kWp)"}</span>
               <input
                 type="number"
-                min={1000}
-                max={10000}
+                min={500}
+                max={15000}
                 step={100}
-                value={pvCostAedPerKwp}
-                onChange={(e) =>
-                  setPvCostAedPerKwp(Math.max(500, parseInt(e.target.value, 10) || 3200))
-                }
+                value={pvCostInput}
+                onChange={(e) => setPvCostInput(e.target.value)}
+                onBlur={() => setPvCostInput(String(pvCostAedPerKwp))}
                 className="w-20 font-mono text-end bg-white border border-[#E5E3DC] rounded px-1.5 py-1"
               />
             </label>
@@ -644,13 +671,12 @@ export default function ForecastWorkspace({
               </span>
               <input
                 type="number"
-                min={500}
-                max={5000}
+                min={200}
+                max={10000}
                 step={50}
-                value={batteryCostAedPerKwh}
-                onChange={(e) =>
-                  setBatteryCostAedPerKwh(Math.max(200, parseInt(e.target.value, 10) || 1350))
-                }
+                value={batteryCostInput}
+                onChange={(e) => setBatteryCostInput(e.target.value)}
+                onBlur={() => setBatteryCostInput(String(batteryCostAedPerKwh))}
                 className="w-20 font-mono text-end bg-white border border-[#E5E3DC] rounded px-1.5 py-1"
               />
             </label>
@@ -787,8 +813,8 @@ export default function ForecastWorkspace({
 
           <p className="text-[11px] text-gray-500 leading-relaxed">
             {isAr
-              ? `مقارنة مرجعية: تشغيل نهاري بنفس الألواح (${pvArrayKwp} kWp بدون بطارية) ينتج ${solarSim.directMiddayLiters} L فقط. معامل أداء الألواح PR=0.78، عمق تفريغ DoD=85%، كفاءة بطارية RTE=90%.`
-              : `Ref: Direct Same-PV (${pvArrayKwp} kWp, 0 bat) = ${solarSim.directMiddayLiters} L. Constants: PV PR=0.78, DoD=85%, RTE=90%; AWG + PV 10yr / Battery 7yr life + 4%/yr O&M.`}
+              ? `معادلة التحجيم والمساحة: ~${Math.round(pvArrayKwp * PV_AREA_M2_PER_KWP)} م² مساحة الألواح (5.5 م²/kWp). تشغيل نهاري بنفس الألواح (${pvArrayKwp} kWp بدون بطارية) ينتج ${solarSim.directMiddayLiters} L فقط. الثوابت: PR=0.78، DoD=85%، RTE=90%؛ عمر 10 سنوات للألواح/الجهاز و7 سنوات للبطارية + 4%/سنة صيانة عامة.`
+              : `Sizing & Space Basis (~${Math.round(pvArrayKwp * PV_AREA_M2_PER_KWP)} m² PV @ 5.5 m²/kWp): Direct Same-PV (${pvArrayKwp} kWp, 0 bat) = ${solarSim.directMiddayLiters} L. Constants: PV = kWh/d ÷ (Sun hrs × 0.78 PR × 0.90 RTE); DoD=85%; 10yr AWG/PV, 7yr Battery, 0% discount + 4%/yr O&M.`}
           </p>
         </div>
 
@@ -1006,7 +1032,9 @@ export default function ForecastWorkspace({
                   model,
                   result,
                   dataSourceLabel,
-                  solarSim
+                  solarSim,
+                  pvCostAedPerKwp,
+                  batteryCostAedPerKwh
                 )
               }
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"
@@ -1138,8 +1166,8 @@ export default function ForecastWorkspace({
           </div>
           <div className="px-4 py-3 bg-[#FAF9F6] border-t border-[#EFECE6] text-[11px] text-gray-600">
             {isAr
-              ? "ملاحظة: يلتقط المؤقت الليلي الثابت (٠٠–٠٦) نحو ٩٨٪ من كفاءة الرطوبة في الليالي الصافية، لكنه لا يتجنب عواصف الغبار ولا يوازن حجم البطارية مقابل الألواح."
-              : "Transparency: A fixed 00:00–06:00 night timer already captures ~98% of optimal humidity on clear nights; NADA's edge is siting, equal-CAPEX PV/battery sizing, and locking out high-PM₁₀ dust hours."}
+              ? "ملاحظة: يلتقط المؤقت الليلي الثابت (٠٠–٠٦) نحو ٩٥٪ من كفاءة الرطوبة في الليالي الصافية، لكنه لا يتجنب عواصف الغبار ولا يوازن حجم البطارية مقابل الألواح."
+              : "Transparency: A fixed 00:00–06:00 night timer already captures ~95% of optimal humidity on clear nights; NADA's edge is siting, equal-CAPEX PV/battery sizing, and locking out high-PM₁₀ dust hours."}
           </div>
         </div>
       </div>

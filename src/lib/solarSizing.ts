@@ -12,6 +12,7 @@ type HourlyAwgPerformance = ReturnType<typeof estimateHourlyAwgPerformance>;
  * whereas ambient humidity peaks overnight/pre-dawn (22:00–07:00, ~55–90% RH).
  */
 export const DESERT_PV_PERFORMANCE_RATIO = 0.78;
+export const PV_AREA_M2_PER_KWP = 5.5;
 export const BATTERY_USABLE_DOD = 0.85;
 export const BATTERY_ROUND_TRIP_EFF = 0.9;
 
@@ -296,9 +297,16 @@ export interface FleetSizingRecommendation {
   expectedDailyLitersPerUnit: number;
   totalDailyKwhNeeded: number;
   recommendedPvKwp: number;
+  pvAreaM2: number;
   recommendedBatteryKwh: number;
+  nightSharePct: number;
+  secAnchorKwhPerL: number;
   nightShiftGainPct: number;
+  awgCapexAed: number;
+  pvCapexAed: number;
+  batteryCapexAed: number;
   estimatedCapexAed: number;
+  annualizedCostAed: number;
   estimatedOffGridLcowAedPerL: number;
   estimatedGridLcowAedPerL: number;
   winterLcowAedPerL: number;
@@ -313,7 +321,8 @@ export interface FleetSizingRecommendation {
 export function recommendOffGridSystem(
   targetLitersPerDay: number,
   site: AtlasSite,
-  model: AwgModelSpec
+  model: AwgModelSpec,
+  secAnchorKwhPerL: number = model.ratedSecKwhPerL
 ): FleetSizingRecommendation {
   const scaleFactor = model.ratedLitersPerDay / 220.0;
   const expectedDailyLitersPerUnit = Math.max(
@@ -321,7 +330,8 @@ export function recommendOffGridSystem(
     Math.round(site.annualAvgDailyLiters * scaleFactor * 10) / 10
   );
   const unitsNeeded = Math.max(1, Math.ceil(targetLitersPerDay / expectedDailyLitersPerUnit));
-  const eff = Math.max(1.5, site.annualAvgLitersPerKwh);
+  const secMult = Math.max(0.5, secAnchorKwhPerL / Math.max(0.05, model.ratedSecKwhPerL));
+  const eff = Math.max(1.0, site.annualAvgLitersPerKwh / secMult);
   const totalDailyKwhNeeded = Math.round((targetLitersPerDay / eff) * 10) / 10;
 
   const peakSun = Math.max(4.5, site.meanPeakSunHours || 5.8);
@@ -330,9 +340,11 @@ export function recommendOffGridSystem(
       (totalDailyKwhNeeded / (peakSun * DESERT_PV_PERFORMANCE_RATIO * BATTERY_ROUND_TRIP_EFF)) *
         10
     ) / 10;
+  const pvAreaM2 = Math.max(5, Math.round(recommendedPvKwp * PV_AREA_M2_PER_KWP));
 
   const rhRatio = site.nighttimeMeanRhPct / Math.max(15, site.daytimeMeanRhPct);
   const nightShare = rhRatio > 1.3 ? 0.85 : 0.45;
+  const nightSharePct = Math.round(nightShare * 100);
   const recommendedBatteryKwh = Math.ceil(
     (totalDailyKwhNeeded * nightShare) / (BATTERY_USABLE_DOD * BATTERY_ROUND_TRIP_EFF)
   );
@@ -360,9 +372,16 @@ export function recommendOffGridSystem(
     expectedDailyLitersPerUnit,
     totalDailyKwhNeeded,
     recommendedPvKwp,
+    pvAreaM2,
     recommendedBatteryKwh,
+    nightSharePct,
+    secAnchorKwhPerL,
     nightShiftGainPct: site.backtest?.gainVsNaiveEqualEnergyPct ?? 0,
+    awgCapexAed: econ.awgCapexAed,
+    pvCapexAed: econ.pvCapexAed,
+    batteryCapexAed: econ.batteryCapexAed,
     estimatedCapexAed: econ.totalCapexAed,
+    annualizedCostAed: econ.annualizedCostAed,
     estimatedOffGridLcowAedPerL: econ.offGridLcowAedPerL,
     estimatedGridLcowAedPerL: econ.gridLcowAedPerL,
     winterLcowAedPerL: Math.round(econ.offGridLcowAedPerL * winterRatio * 100) / 100,

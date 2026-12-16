@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Activity, Compass, Languages, ShieldCheck, Wifi, WifiOff } from "lucide-react";
 import atlasJson from "@/data/alDhafraAtlas.json";
 import cachedForecastJson from "@/data/cachedForecast.json";
@@ -33,6 +33,7 @@ export default function NadaAppPage() {
   );
   const [isLoadingForecast, setIsLoadingForecast] = useState<boolean>(false);
   const [offlineDemoMode, setOfflineDemoMode] = useState<boolean>(false);
+  const fetchSeqRef = useRef<number>(0);
 
   const isAr = lang === "ar";
 
@@ -49,6 +50,7 @@ export default function NadaAppPage() {
 
   const fetchSiteForecast = useCallback(
     async (site: AtlasSite) => {
+      const reqId = ++fetchSeqRef.current;
       if (offlineDemoMode) {
         applyCachedOfflineSnapshot(" (Offline Demo Rehearsal)");
         return;
@@ -60,17 +62,26 @@ export default function NadaAppPage() {
         );
         if (res.ok) {
           const data = await res.json();
+          if (reqId !== fetchSeqRef.current) return;
           if (Array.isArray(data.hours) && data.hours.length > 0) {
             setForecastHours(data.hours);
             setForecastSource(data.source === "live" ? "live" : "cached-offline");
             setFetchedAt(data.fetchedAt || "");
             setDataSourceLabel(data.dataSource || "Open-Meteo + CAMS");
           }
+          if (typeof data.elevationM === "number" && site.id.startsWith("gps-")) {
+            setSelectedSite((prev) =>
+              prev.id === site.id ? { ...prev, elevationM: data.elevationM } : prev
+            );
+          }
         }
       } catch {
+        if (reqId !== fetchSeqRef.current) return;
         applyCachedOfflineSnapshot();
       } finally {
-        setIsLoadingForecast(false);
+        if (reqId === fetchSeqRef.current) {
+          setIsLoadingForecast(false);
+        }
       }
     },
     [offlineDemoMode, applyCachedOfflineSnapshot]
@@ -85,6 +96,7 @@ export default function NadaAppPage() {
     setOfflineDemoMode((prev) => {
       const next = !prev;
       if (next) {
+        fetchSeqRef.current++;
         applyCachedOfflineSnapshot(" (Offline Demo Rehearsal)");
       }
       return next;
@@ -106,13 +118,15 @@ export default function NadaAppPage() {
       zoneAr: "موقع GPS",
       lat,
       lon,
+      offGridAnnual8760: undefined,
+      dustStats: undefined,
     };
     setSelectedSite(customSite);
     fetchSiteForecast(customSite);
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
+    <div dir={isAr ? "rtl" : "ltr"} className="min-h-screen flex flex-col bg-[#F8F7F4] text-[#111827]">
       {/* CLEAN ADAPTIVE HEADER */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E5E3DC] shadow-[0_1px_3px_rgba(17,24,39,0.03)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -142,7 +156,9 @@ export default function NadaAppPage() {
                 </h1>
                 <span className="hidden md:inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-500">
                   <span className="w-1 h-1 rounded-full bg-[#0F766E]" />
-                  Al Dhafra AWG Siting, Solar Sizing &amp; Economics
+                  {isAr
+                    ? "أطلس مواقع ندى، الطاقة الشمسية والاقتصاد المائي"
+                    : "Al Dhafra AWG Siting, Solar Sizing & Economics"}
                 </span>
               </div>
               <p className="text-[11px] text-gray-500">
@@ -183,7 +199,11 @@ export default function NadaAppPage() {
 
             <button
               onClick={toggleOfflineDemoMode}
-              title="Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
+              title={
+                isAr
+                  ? "تبديل وضع العرض دون اتصال بالاعتماد على لقطة مزيرعة المخزنة"
+                  : "Toggle guaranteed offline cached Mezaira'a snapshot for live stage rehearsal"
+              }
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-medium transition ${
                 offlineDemoMode
                   ? "border-amber-300 bg-amber-50 text-amber-900"
@@ -258,10 +278,14 @@ export default function NadaAppPage() {
       <footer className="border-t border-[#E5E3DC] bg-white px-4 sm:px-6 py-3 text-[11px] text-gray-500">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
           <span>
-            NADA (ندى) • Tatweer Hackathon 2026 (Mezaira&apos;a, Liwa) • Open-Meteo Prototype (CC-BY 4.0; Commercial / NCM license for municipal rollout)
+            {isAr
+              ? "ندى (NADA) • هاكاثون تطوير الظفرة ٢٠٢٦ (مزيرعة، ليوا) • نموذج Open-Meteo (رخصة CC-BY 4.0؛ يتطلب ترخيصاً تجارياً أو بيانات NCM عند التشغيل البلدي)"
+              : "NADA (ندى) • Tatweer Hackathon 2026 (Mezaira'a, Liwa) • Open-Meteo Prototype (CC-BY 4.0; Commercial / NCM license for municipal rollout)"}
           </span>
-          <span>
-            ±15% uncalibrated yield uncertainty band • Automation API: GET /api/schedule
+          <span dir="ltr">
+            {isAr
+              ? "نطاق عدم يقين ±١٥٪ غير معاير مخبرياً • واجهة الأتمتة: GET /api/schedule"
+              : "±15% uncalibrated yield uncertainty band • Automation API: GET /api/schedule"}
           </span>
         </div>
       </footer>

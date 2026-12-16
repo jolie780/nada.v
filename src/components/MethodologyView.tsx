@@ -133,7 +133,16 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 <th className="py-2.5 px-3 text-end font-medium">{isAr ? "فرق البطارية" : "Battery Shift"}</th>
                 <th className="py-2.5 px-3 text-end font-medium">{isAr ? "موسمي (شتاء/صيف)" : "1× LCOW (W / S)"}</th>
                 <th className="py-2.5 px-3 text-end font-medium">{isAr ? "غبار ≥١٥٠ (س/٪)" : "Dust ≥150 (h / %L)"}</th>
-                <th className="py-2.5 px-4 text-end font-medium">{isAr ? "التنبؤ vs مؤقت" : "24h Forecast vs Timer"}</th>
+                <th
+                  className="py-2.5 px-4 text-end font-medium"
+                  title={
+                    isAr
+                      ? "نتيجة اختبار حقن الضوضاء الاصطناعية عبر 2025؛ راجع القسم ٠ أعلاه للاختبار الحقيقي لتوقعات ٢٤ ساعة في مزيرعة النصف الثاني 2025 (+٢.٤٪)"
+                      : "Synthetic noise-injection result across 2025 ERA5; see Section 0 above for the real 24h archived-forecast backtest (Mezaira'a H2 2025, +2.4%)"
+                  }
+                >
+                  {isAr ? "اختبار الضوضاء vs مؤقت" : "Noise Test vs Timer"}
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#F2F0EA]">

@@ -58,7 +58,9 @@ export function exportSchedulePdf(
   model: AwgModelSpec,
   result: SchedulerResult,
   dataSourceLabel: string,
-  solarSim?: SolarSizingResult
+  solarSim?: SolarSizingResult,
+  pvCostAedPerKwp = 3200,
+  batteryCostAedPerKwh = 1350
 ): void {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = 210;
@@ -71,7 +73,7 @@ export function exportSchedulePdf(
   doc.setTextColor(255, 255, 255);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(15);
-  doc.text("NADA — ATMOSPHERIC WATER RUN SCHEDULE & AUDIT", 14, 13);
+  doc.text("NADA - ATMOSPHERIC WATER RUN SCHEDULE & AUDIT", 14, 13);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.8);
@@ -149,7 +151,7 @@ export function exportSchedulePdf(
       "Optimal",
       `${result.fixedNightTimer.deltaVsFixedTimerPct >= 0 ? "+" : ""}${result.fixedNightTimer.deltaVsFixedTimerPct}%`,
       `+${result.naiveEqualEnergy.extraWaterPct}%`,
-      "—",
+      "-",
     ],
     [
       "High-PM10 Filter Wear Hrs",
@@ -195,7 +197,7 @@ export function exportSchedulePdf(
     doc.setTextColor(17, 24, 39);
     const eqSign = solarSim.gainVsEqualCapexPvOnlyPct >= 0 ? "+" : "";
     doc.text(
-      `Identical System CAPEX: AED ${solarSim.totalCapexAed.toLocaleString()} (UAE defaults: PV 3,200/kWp, LiFePO4 1,350/kWh)`,
+      `Identical System CAPEX: AED ${solarSim.totalCapexAed.toLocaleString()} (Solar ${pvCostAedPerKwp.toLocaleString()}/kWp, LiFePO4 ${batteryCostAedPerKwh.toLocaleString()}/kWh)`,
       18,
       y + 6.2
     );

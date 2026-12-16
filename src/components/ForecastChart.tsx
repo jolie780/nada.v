@@ -143,7 +143,7 @@ export default function ForecastChart({
           </span>
         </div>
         <span className="text-[11px] text-gray-500">
-          {isAr ? "مرر المؤشر على أي ساعة للتفاصيل" : "Hover any hour for live telemetry"}
+          {isAr ? "مرر أو انقر على أي ساعة للتفاصيل" : "Hover or tap any hour for live telemetry"}
         </span>
       </div>
 
@@ -269,7 +269,12 @@ export default function ForecastChart({
             const isHovered = hoveredIdx === i;
 
             return (
-              <g key={h.time} onMouseEnter={() => setHoveredIdx(i)} className="cursor-pointer">
+              <g
+                key={h.time}
+                onMouseEnter={() => setHoveredIdx(i)}
+                onClick={() => setHoveredIdx((prev) => (prev === i ? null : i))}
+                className="cursor-pointer"
+              >
                 {isHovered && (
                   <>
                     <rect
@@ -372,8 +377,8 @@ export default function ForecastChart({
         ) : (
           <span>
             {isAr
-              ? "حرك المؤشر فوق أي ساعة لمعاينة التناقض بين ذروة الشمس ظهراً وذروة الرطوبة ليلاً."
-              : "Hover any hour bar to inspect solar irradiance, humidity, PM₁₀ dust level, and modeled water efficiency."}
+              ? "مرر أو انقر فوق أي ساعة لمعاينة التناقض بين ذروة الشمس ظهراً وذروة الرطوبة ليلاً."
+              : "Hover or tap any hour bar to inspect solar irradiance, humidity, PM₁₀ dust level, and modeled water efficiency."}
           </span>
         )}
       </div>
