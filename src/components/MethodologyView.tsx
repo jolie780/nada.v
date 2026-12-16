@@ -449,7 +449,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
           {isAr ? (
             <>
               <p>
-                <strong>نطاق النموذج المالي والاستثناءات:</strong> يعتمد حساب LCOW على استهلاك خطي بسيط (معدل خصم 0٪)، وتقديرات استرشادية لتكلفة جهاز AWG (منحنى أداء ماء الهوا الفعلي: <em>تم طلبه، بانتظار الرد</em>). <strong>يستثني النموذج</strong> فوق نسبة الصيانة العامة (٤٪/سنة): فلاتر الهواء/الماء الدورية، وسائط إعادة التمعدن، فحوصات جودة المياه المخبرية، وتكاليف العمالة الميدانية.
+                <strong>نطاق النموذج المالي والاستثناءات:</strong> يعتمد حساب LCOW على استهلاك خطي بسيط (معدل خصم 0٪)، وتقديرات استرشادية لتكلفة جهاز AWG (محاكاة مستقلة بانتظار منحنيات الأداء المعملية من المصنع). <strong>يستثني النموذج</strong> فوق نسبة الصيانة العامة (٤٪/سنة): فلاتر الهواء/الماء الدورية، وسائط إعادة التمعدن، فحوصات جودة المياه المخبرية، وتكاليف العمالة الميدانية.
               </p>
               <p>
                 <strong>مصادر أسعار عبوات ٥ جالون (١٨.٩ لتر — تحقق ١٥ ديسمبر ٢٠٢٦):</strong> مياه العين (
@@ -464,7 +464,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
           ) : (
             <>
               <p>
-                <strong>LCOW Simplifications &amp; Exclusions:</strong> Straight-line amortization (0% discount rate) with indicative AWG CAPEX (Ma Hawa performance curve: <em>requested, pending</em>). Beyond a generic 4%/yr O&amp;M allowance, figures <strong>exclude</strong> dedicated air/water filter cartridge replacement schedules, remineralization media, periodic lab water-quality testing, and remote site technician labor.
+                <strong>LCOW Simplifications &amp; Exclusions:</strong> Straight-line amortization (0% discount rate) with indicative AWG CAPEX (independent simulation pending manufacturer chamber curves). Beyond a generic 4%/yr O&amp;M allowance, figures <strong>exclude</strong> dedicated air/water filter cartridge replacement schedules, remineralization media, periodic lab water-quality testing, and remote site technician labor.
               </p>
               <p>
                 <strong>5-Gallon (18.9 L) Sources (checked 15 Dec 2026):</strong> Al Ain Water promo bundle 20+5 for AED 200 = AED 8.00/jug (AED 0.42/L), standard AED 10.00/jug (AED 0.53/L), Zero AED 11.00/jug (AED 0.58/L) via <em>alainwater.com</em>; Oasis Water standard refill AED 11.00/jug (AED 0.58/L; coupon books lower) via <em>ouroasis.com</em> / <em>oasisdirect.ae</em>; Mai Dubai 5-gal UAE delivery AED 10–12/jug (AED 0.53–0.63/L) → benchmark range <strong>AED 0.42–0.63/L</strong>. (Note: Masafi sells a 4-gal / 15.14 L dispenser jug at AED 13.50–18.50 via <em>masafi.com</em> / UAE retailers = AED 0.89–1.22/L, excluded from 5-gal range.)

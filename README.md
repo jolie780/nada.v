@@ -94,8 +94,10 @@ src/
 
 ## Benchmarks, Limitations & User Testing
 
-- **Published datasheet cross-check (`26.7°C, 60% RH`):** Compared against `mahawa.ae` / `watergen.com` standard specs, NADA's yield is conservative (`-15.3%` on GEN-L vs. `3,600 L/d`), and the `0.30 kWh/L` Field toggle matches published `0.35–0.40 kWh/L` energy draw within `-3.5%` to `+10.3%`. Full multi-point Ma Hawa chamber curves: *requested, pending*.
+- **Published datasheet cross-check (`26.7°C, 60% RH`):** Compared against `mahawa.ae` / `watergen.com` standard specs, NADA's yield is conservative (`-15.3%` on GEN-L vs. `3,600 L/d`), and the `0.30 kWh/L` Field toggle matches published `0.35–0.40 kWh/L` energy draw within `-3.5%` to `+10.3%`. Full multi-point chamber curves are pending manufacturer calibration.
 - **Abu Dhabi 5-gallon water benchmark (AED 0.42–0.63/L, checked 15 Dec 2026):** Al Ain Water (`alainwater.com`, AED 8–11), Oasis (`ouroasis.com`, AED 11), and Mai Dubai (AED 10–12) per 18.9 L jug.
 - **Cost scope:** LCOW uses straight-line amortization (10 yr AWG/PV, 7 yr battery, 0% discount) + 4%/yr O&M. It excludes dedicated filter/UV/mineral cartridge swaps, lab water testing, PV dust washing, remote labor, and dust-lockout yield losses.
 - **User testing (Milestone 3 → Finals):** Tested on the live Vercel deployment by a non-technical university student and an engineering reviewer. Their feedback directly shaped the plain-English glossary, desert water-safety guide, inline CAPEX & `m²` footprint breakdown, and `0.30 / 0.40 kWh/L` power-draw stress controls.
 - **Licensing:** Uses Open-Meteo `CC-BY 4.0` non-commercial APIs for prototyping; production rollout transitions to Open-Meteo Commercial or UAE NCM feeds.
+
+> **Disclaimer:** Independent student prototype built for Tatweer Hackathon 2026; not affiliated with or endorsed by Ma Hawa, Watergen, ADDC, or cited water suppliers. All trademarks and published specifications belong to their respective owners.
