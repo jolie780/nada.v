@@ -556,29 +556,29 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
           <div>
             <h3 className="text-sm sm:text-base font-bold text-[#111827]">
               {isAr
-                ? "٧. اختبارات المستخدمين الحقيقية — ما تعلمناه وما غيّرناه في التطبيق (١٥ ديسمبر ٢٠٢٦)"
-                : "7. Evidence from Real Users — What We Learned & Changed (15 Dec 2026)"}
+                ? "٧. اختبارات المستخدمين الحقيقية (جولتان) — ما تعلمناه وما غيّرناه (١٥ و١٨ ديسمبر ٢٠٢٦)"
+                : "7. Evidence from Real Users (2 Rounds) — What We Learned & Changed (15 & 18 Dec 2026)"}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
               {isAr
-                ? "اختبر شخصان خارج الفريق النسخة الحية على https://nada-v.vercel.app عبر ٥ أسئلة منظمة؛ وقد قاد كل عائق كشفاه إلى تعديل برمجي فوري."
-                : "Two outside testers independently evaluated https://nada-v.vercel.app using 5 structured usability questions; every friction point triggered concrete v5.0–v5.3 product changes."}
+                ? "اختبر ٣ مستخدمين خارج الفريق النسخة الحية على https://nada-v.vercel.app عبر جولتين؛ وقد قاد كل عائق كشفوه إلى تعديل برمجي فوري في v5.0–v5.4."
+                : "Three outside testers independently evaluated https://nada-v.vercel.app across 2 rounds; every friction point drove concrete v5.0–v5.4 product changes."}
             </p>
           </div>
           <span className="font-mono text-[11px] bg-teal-50 text-[#0F766E] border border-teal-200 px-2.5 py-0.5 rounded-full">
-            {isAr ? "٢ مختبرين مستقلين • docs/USER_TESTING.md" : "2 External Testers • docs/USER_TESTING.md"}
+            {isAr ? "٣ مختبرين مستقلين • جولتان • docs/USER_TESTING.md" : "3 External Testers (2 Rounds) • docs/USER_TESTING.md"}
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs leading-relaxed">
           <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-4 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-[#111827]">
                 {isAr
-                  ? "المختبر ١ — طالبة صيدلة سنة ثانية (غير تقنية)"
-                  : "Tester 1 — 2nd-Year Pharmacy Student (Non-Technical)"}
+                  ? "الجولة ١ — طالبة صيدلة سنة ثانية (غير تقنية)"
+                  : "Round 1 — 2nd-Year Pharmacy Student (Non-Technical)"}
               </span>
-              <span className="text-[10.5px] font-mono text-gray-500">15 Dec 2026</span>
+              <span className="text-[10.5px] font-mono text-gray-500">15 Dec</span>
             </div>
             <p className="text-gray-700">
               <strong>{isAr ? "ما نجح:" : "What worked:"}</strong>{" "}
@@ -593,10 +593,10 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 : "Unexplained acronyms (AWG, LCOW, ERA5) on the first screen, missing cost breakdown, and asked: \"is water made of dusty desert air safe to drink?\""}
             </p>
             <p className="text-[#0F766E]">
-              <strong>{isAr ? "التعديلات المنفذة (v5.0–v5.2):" : "What we changed (v5.0–v5.2):"}</strong>{" "}
+              <strong>{isAr ? "التعديلات (v5.0–v5.2):" : "Changed (v5.0–v5.2):"}</strong>{" "}
               {isAr
                 ? "أضفنا نوافذ شرح مبسطة (InfoTip)، ودليل المبتدئين مع بطاقة سلامة مياه الشرب (ترشيح دون ميكروني + كربون نشط + UV-C + معادن WHO)، وشريط تفصيل CAPEX، وبطاقات متوافقة كلياً مع الهاتف."
-                : "Shipped tap-friendly InfoTip glossary popovers, the Plain-English Beginner Guide with multi-stage WHO/UAE filtration & UV safety card on Tab 1, inline 3-part CAPEX stacked bar, and full mobile card layout."}
+                : "Shipped InfoTip glossaries, Plain-English Beginner Guide with multi-stage WHO/UAE filtration & UV safety card on Tab 1, inline CAPEX bar, and mobile site cards."}
             </p>
           </div>
 
@@ -604,10 +604,10 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-[#111827]">
                 {isAr
-                  ? "المختبر ٢ — مراجعة هندسية خارجية"
-                  : "Tester 2 — External Engineering Reviewer"}
+                  ? "الجولة ١ — مراجعة هندسية خارجية"
+                  : "Round 1 — External Engineering Reviewer"}
               </span>
-              <span className="text-[10.5px] font-mono text-gray-500">15 Dec 2026</span>
+              <span className="text-[10.5px] font-mono text-gray-500">15 Dec</span>
             </div>
             <p className="text-gray-700">
               <strong>{isAr ? "ما نجح:" : "What worked:"}</strong>{" "}
@@ -622,10 +622,39 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 : "Unclear derivation of 4.5 kWp solar / 18 kWh battery numbers, hidden battery/soiling assumptions, and noticing filter/dust exclusions only later in Tab 3."}
             </p>
             <p className="text-[#0F766E]">
-              <strong>{isAr ? "التعديلات المنفذة (v5.0–v5.3):" : "What we changed (v5.0–v5.3):"}</strong>{" "}
+              <strong>{isAr ? "التعديلات (v5.0–v5.3):" : "Changed (v5.0–v5.3):"}</strong>{" "}
               {isAr
                 ? "عرضنا معادلات التحجيم ومساحة الألواح (5.5 م²/kWp، PR=0.78، DoD=85%، RTE=90%) أمام التكلفة مباشرة، نقلنا الاستثناءات الخمسة للشاشة الأولى، وأضفنا اختبار الإجهاد 0.20 / 0.30 / 0.40 kWh/L."
-                : "Exposed inline sizing math & 5.5 m²/kWp footprint (PR=0.78, DoD=85%, RTE=90%), moved the 5-item LCOW exclusions beside the price, and added live 0.20 / 0.30 / 0.40 kWh/L UAE 40–50°C heat stress controls."}
+                : "Exposed sizing math & 5.5 m²/kWp footprint (PR=0.78, DoD=85%, RTE=90%), moved the 5-item LCOW exclusions beside the price, and added 0.20 / 0.30 / 0.40 kWh/L heat stress controls."}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-teal-50/50 border border-teal-200 p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-[#0C2D2B]">
+                {isAr
+                  ? "الجولة ٢ — مستشار قانوني (مراجعة غير تقنية)"
+                  : "Round 2 — Legal Counsel (Non-Technical Check)"}
+              </span>
+              <span className="text-[10.5px] font-mono text-[#0F766E]">18 Dec</span>
+            </div>
+            <p className="text-gray-700">
+              <strong>{isAr ? "ما نجح:" : "What worked:"}</strong>{" "}
+              {isAr
+                ? "أكد فهمه لمعظم الموقع فوراً بعد تحسينات الجولة الأولى — ما أثبت نجاح الشرح المبسط وتفادي المصطلحات للمستخدم غير الهندسي."
+                : "Confirmed he understood most of the redesigned site immediately — validating Round-1 plain-English explanations for non-engineering readers."}
+            </p>
+            <p className="text-amber-900">
+              <strong>{isAr ? "ما أربكه:" : "What confused them:"}</strong>{" "}
+              {isAr
+                ? "لاحظ أن «شريط الأدوات العلوي بكل تلك الأرقام الهندسية يظل مربكاً لمن لا يملك خلفية في الرياضيات والفيزياء حتى مع وجود الشرح»."
+                : "Flagged that \"the toolbar with all those numbers, even when explained, is confusing for someone with no math and physics background.\""}
+            </p>
+            <p className="text-[#0F766E]">
+              <strong>{isAr ? "التعديلات (v5.4):" : "Changed (v5.4):"}</strong>{" "}
+              {isAr
+                ? "أطلقنا وضع «عرض مبسط | هندسي ومعادلات» الموحّد أعلى التبويب الأول: يفتح افتراضياً على شريط احتياج بشري و٣ بطاقات صافية، مع إبقاء معادلات kWp/kWh/PR بضغطة واحدة، وتبسيط التسميات."
+                : "Shipped a unified Simple View | Engineering & Math toggle at the top of Tab 1 (defaults to 1 plain-language slider + decision box + 3 jargon-free cards while keeping kWp/kWh/heat-stress 1 click away) and de-jargoned Hero/Tab-2 labels."}
             </p>
           </div>
         </div>
@@ -662,7 +691,7 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
             </thead>
             <tbody className="divide-y divide-[#F2F0EA]">
               <tr className="bg-teal-50/45 font-semibold text-[#0C2D2B]">
-                <td className="py-2.5 px-4">NADA (v5.3)</td>
+                <td className="py-2.5 px-4">NADA (v5.4)</td>
                 <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ T_coil=2.5°C, ±15%</td>
                 <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ 3.3× spread</td>
                 <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ +104.3% vs -15.2%</td>

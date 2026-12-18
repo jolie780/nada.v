@@ -408,17 +408,17 @@ export default function ForecastWorkspace({
           </select>
           <p className="text-[11px] text-gray-500 mt-1">
             {isAr
-              ? `الحد الأدنى: ≥ ${model.minTempC}°C، ≥ ${model.minRhPct}% رطوبة`
-              : `Cutoff: ≥ ${model.minTempC}°C, ≥ ${model.minRhPct}% RH (±15% band)`}
+              ? `يتوقف الجهاز تلقائياً دون: ≥ ${model.minTempC}°C، ≥ ${model.minRhPct}% رطوبة`
+              : `Auto-stops below ≥ ${model.minTempC}°C or ≥ ${model.minRhPct}% RH`}
           </p>
         </div>
 
         <div>
           <div className="flex justify-between items-baseline mb-1">
             <label className="text-xs font-semibold text-gray-700 inline-flex items-center gap-1">
-              {isAr ? "٣. ميزانية الطاقة اليومية" : "3. Daily Energy Budget"}
+              {isAr ? "٣. حد الكهرباء اليومي" : "3. Daily Electricity Cap"}
               <InfoTip
-                label="Daily energy budget info"
+                label="Daily electricity cap info"
                 text={
                   isAr
                     ? "يوزع ندى هذه الميزانية على أكثر الساعات رطوبةً لتعظيم عدد اللترات لكل كيلوواط ساعة."
@@ -441,15 +441,15 @@ export default function ForecastWorkspace({
           />
           <p className="text-[11px] text-gray-500 mt-0.5">
             {isAr
-              ? "مقارنة مع نفس الميزانية بتشغيل نهاراً"
-              : "Compared against equal kWh spent from 08:00"}
+              ? "يحصر الكهرباء اليومية في أكثر الساعات رطوبة"
+              : "Limits daily power use to the most humid hours"}
           </p>
         </div>
 
         <div>
           <div className="flex justify-between items-baseline mb-1">
             <label className="text-xs font-semibold text-gray-700 inline-flex items-center gap-1">
-              {isAr ? "٤. حد حماية الفلاتر (PM₁₀)" : "4. Filter Dust Lockout (PM₁₀)"}
+              {isAr ? "٤. إيقاف العاصفة الغبارية (PM₁₀)" : "4. Sandstorm Pause Level (PM₁₀)"}
               <InfoTip
                 align="end"
                 label="Dust lockout info"
@@ -475,8 +475,8 @@ export default function ForecastWorkspace({
           />
           <p className="text-[11px] text-gray-500 mt-0.5">
             {isAr
-              ? "يقلل تآكل الفلاتر المسبقة أثناء الغبار"
-              : "Avoids unnecessary pre-filter dust loading"}
+              ? "يوقف السحب أثناء الغبار الشديد لحماية الفلاتر"
+              : "Pauses intake during heavy dust to protect filters"}
           </p>
         </div>
       </div>

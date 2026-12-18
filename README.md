@@ -34,7 +34,7 @@ Atmospheric Water Generators produce clean drinking water without pumping bracki
 
 ## How NADA Differs from Existing Tools (Novelty)
 
-| Capability | NADA (v5.3) | PVWatts / PVGIS | HOMER Pro / REopt | Vendor Brochures | Open-Meteo API |
+| Capability | NADA (v5.4) | PVWatts / PVGIS | HOMER Pro / REopt | Vendor Brochures | Open-Meteo API |
 |---|---|---|---|---|---|
 | ASHRAE moist-air coil physics (`T_coil=2.5°C`, `±15%`) | **Yes** | No | No (generic load) | Single 26.7°C/60% pt | No (raw T/RH) |
 | 20-site Al Dhafra 8,760h atlas (`3.3×` spread) | **Yes** | No | Single-site import | No | No |
@@ -46,7 +46,11 @@ Atmospheric Water Generators produce clean drinking water without pumping bracki
 
 ## Evidence from Real Users (`docs/USER_TESTING.md`)
 
-Tested live on `https://nada-v.vercel.app` (15 Dec 2026) with a **2nd-year pharmacy student** (non-technical) and an **external engineering reviewer**. Both summarized NADA accurately in one sentence, and their feedback drove concrete `v5.0–v5.3` fixes (full log in [`docs/USER_TESTING.md`](docs/USER_TESTING.md)):
+Tested live on `https://nada-v.vercel.app` across **2 rounds (3 external testers)**:
+- **Round 1 (15 Dec 2026):** Tested by a **2nd-year pharmacy student** (non-technical) and an **external engineering reviewer**.
+- **Round 2 (18 Dec 2026):** Re-verified with a **legal counsel** (non-technical), who confirmed he understood most of the redesigned site right away while flagging that the engineering toolbar numbers remained heavy without a math/physics background.
+
+Every friction point drove concrete `v5.0–v5.4` code changes (full log in [`docs/USER_TESTING.md`](docs/USER_TESTING.md)):
 
 | User Friction Found | Shipped Change in Code |
 |---|---|
@@ -54,6 +58,7 @@ Tested live on `https://nada-v.vercel.app` (15 Dec 2026) with a **2nd-year pharm
 | *"Is water made of dusty desert air safe to drink?"* | Water-Safety panel on Tab 1 (`<2.5 µm` intake filter, carbon + `0.2 µm`, `UV-C`, WHO mineral balance) |
 | Missing cost breakdown & opaque `4.5 kWp` / `18 kWh` math | Inline 3-part stacked CAPEX bar, `5.5 m²/kWp` solar footprint & explicit sizing equations |
 | Filter swaps, lab tests & `40–50°C` losses hidden in Tab 3 | Front-page 5-item exclusions notice + live `0.20 / 0.30 / 0.40 kWh/L` power-draw stress test |
+| Round-2 Legal Counsel: toolbar numbers confusing without math/physics | Unified **Simple View \| Engineering & Math** mode defaulting to 1 plain demand slider + 3 clean cards, plus simplified Hero/Tab-2 labels |
 
 ---
 

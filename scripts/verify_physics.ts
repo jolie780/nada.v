@@ -217,7 +217,7 @@ assert.ok(
   `Expected 0.30 Field SEC near published 0.35 kWh/L at 26.7C/60% RH, got ${fieldSecGenL}`
 );
 
-console.log("ALL V5.3 VERIFICATION TESTS PASSED:");
+console.log("ALL V5.4 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
 console.log(`  Published Std Cross-Check GEN-L (26.7C, 60% RH): ${stdGenLDaily} L/d vs 3,600 L/d published | Field SEC=${fieldSecGenL} kWh/L vs 0.350 published`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);

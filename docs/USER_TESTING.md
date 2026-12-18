@@ -1,8 +1,8 @@
 # Real User Testing Log (Evidence from Real Users)
 
 **App Tested:** https://nada-v.vercel.app  
-**Date:** 15 December 2026 (Milestone 3 external validation → Finals iteration)  
-**Method:** Both external testers opened the live deployed Vercel URL on their own devices and answered 5 structured evaluation questions:
+**Dates:** 15 & 18 December 2026 (2 Rounds: Milestone 3 → Finals Verification)  
+**Method:** External testers opened the live deployed Vercel URL on their own devices (`Round 1` on `v4.2`; `Round 2` on `v5.3`) and answered structured usability questions:
 1. *In one sentence, what does this tool do?*
 2. *What was the most confusing moment?*
 3. *Would you use this? For what, and who would pay?*
@@ -31,7 +31,15 @@
 
 ---
 
-## Concrete Product Changes Shipped from Feedback (`v5.0` → `v5.3`)
+## Round 2 — Tester 3: Legal Counsel (Non-Technical Verification, 18 Dec 2026 on `v5.3`)
+
+- **Core Comprehension:** Passed — stated he ***"understood most of it"*** right away, confirming that Round-1 plain-English guides, `InfoTip` definitions, and water-safety cards largely eliminated the acronym barrier for a non-technical reader.
+- **Key Friction Discovered:**
+  1. Flagged that ***"the toolbar with all those numbers, even when it's explained, is confusing for someone with no math and physics background"*** (specifically having `Target Demand`, `Ma Hawa Model`, `0.20 / 0.30 / 0.40 Power Draw Test`, and 5 dense physics/CAPEX/kWp KPI cards all shown at once on the main planner).
+
+---
+
+## Concrete Product Changes Shipped from Feedback (`v5.0` → `v5.4`)
 
 | Friction Reported by Real Testers | Root UX/Engineering Cause | Shipped Code Change (`src/` + Commits) |
 |---|---|---|
@@ -41,3 +49,4 @@
 | Excluded filter swaps, lab tests & dust shutdowns hard to spot | Disclosed only in Tab 3 footer | Moved explicit 5-item exclusion notice directly beside Tab 1 LCOW breakdown + added live `0.20 / 0.30 / 0.40 kWh/L` UAE 40–50°C heat stress buttons (`7eb70f8`) |
 | Dense 20-site table awkward on phones | Wide HTML table forced horizontal scrolling on small screens | Shipped dedicated mobile site cards (`< md`) + non-overflowing mobile navigation bar (`b2e8b2c`) |
 | Cross-tab selection reset, Dalma card math sign (`+15.2%` vs `+17.9%`), PDF box overflow | Static UI copy & missing Tab 1→Tab 2 sync callback | Fixed in `v5.3` across [`page.tsx`](../src/app/page.tsx), [`AlDhafraAtlasView.tsx`](../src/components/AlDhafraAtlasView.tsx), and [`exportSchedule.ts`](../src/lib/exportSchedule.ts) |
+| Round-2 Legal Counsel: top toolbar with all the numbers/physics still confusing even with tooltips | Engineering controls (`Ma Hawa Model`, `0.20/0.30/0.40` stress test, `kWp`/`kWh`/`PR`) mixed into default landing toolbar | Shipped unified **Simple View \| Engineering & Math** toggle in `v5.4`: Tab 1 opens in jargon-free **Simple View** (1 daily water slider, 1-sentence decision box, 3 plain summary cards) while keeping full formulas 1 click away, plus de-jargoned Hero/Tab-2 labels ([`AlDhafraAtlasView.tsx`](../src/components/AlDhafraAtlasView.tsx), [`ForecastWorkspace.tsx`](../src/components/ForecastWorkspace.tsx)) |
