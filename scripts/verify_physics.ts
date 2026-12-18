@@ -9,7 +9,11 @@ import {
   computeSensitivityMatrix,
 } from "../src/lib/economics";
 import { estimateHourlyAwgPerformance } from "../src/lib/psychrometrics";
-import { runOptimalAwgSchedule, type RawForecastHour } from "../src/lib/scheduler";
+import {
+  computeWaterEnergyTradeoffCurve,
+  runOptimalAwgSchedule,
+  type RawForecastHour,
+} from "../src/lib/scheduler";
 import {
   recommendOffGridSystem,
   simulateOffGridSolarVsNightShift,
@@ -68,6 +72,15 @@ assert.ok(
   `Expected fixedNightTimer kWh (${sched.fixedNightTimer.totalKwh}) to match smart kWh (${sched.smart.totalKwh})`
 );
 
+const curve = computeWaterEnergyTradeoffCurve(testHours, cachedRaw.elevationM, genM1, 100);
+assert.equal(curve[0].budgetKwhPerDay, 0);
+assert.equal(curve[0].nadaLiters, 0);
+assert.equal(curve[0].naiveEqualEnergyLiters, 0);
+assert.ok(
+  curve.every((pt) => pt.nadaLiters >= pt.naiveEqualEnergyLiters),
+  "Expected NADA Pareto curve >= Equal-Energy daytime baseline at every budget step"
+);
+
 // 5. Economics & Equal-CAPEX Off-Grid Solar + Battery Night-Shift Check
 const eqPv = computeEqualCapexPvOnlyKwp(4.5, 18);
 assert.ok(eqPv > 4.5, `Expected equal-CAPEX PV-only (${eqPv} kWp) > 4.5 kWp`);
@@ -120,6 +133,7 @@ const atlas = JSON.parse(
 ) as AtlasDataset;
 assert.equal(atlas.sites.length, 20);
 const lcows8760: number[] = [];
+const gridLcows8760: number[] = [];
 for (const s of atlas.sites) {
   assert.ok(s.backtest.oracleCapturePct > 90 && s.backtest.oracleCapturePct < 100);
   assert.ok(s.backtest.fixedTimerOracleCapturePct > 90 && s.backtest.fixedTimerOracleCapturePct < 100);
@@ -127,7 +141,10 @@ for (const s of atlas.sites) {
   assert.ok(s.offGridAnnual8760 && Number.isFinite(s.offGridAnnual8760.annualOffGridLcowAedPerL));
   assert.ok(s.dustStats && s.dustStats.hoursAbove150 > 0, `Expected CAMS dust stats on ${s.id}`);
   lcows8760.push(s.offGridAnnual8760!.annualOffGridLcowAedPerL);
+  gridLcows8760.push(s.offGridAnnual8760!.annualGridLcowAedPerL);
 }
+assert.equal(Math.min(...gridLcows8760).toFixed(2), "0.20");
+assert.equal(Math.max(...gridLcows8760).toFixed(2), "0.56");
 
 if (atlas.archivedForecastBacktest) {
   assert.ok(
@@ -157,6 +174,18 @@ for (const row of sensMatrix) {
 
 const mez = atlas.sites.find((s) => s.id === "mezairaa")!;
 const dal = atlas.sites.find((s) => s.id === "dalma")!;
+const dalPvBeatsBatPct =
+  Math.round(
+    (((dal.offGridAnnual8760?.equalCapexMultiUnitPvOnlyLiters ?? 0) -
+      (dal.offGridAnnual8760?.batteryFixedTimerLiters ?? 0)) /
+      Math.max(1, dal.offGridAnnual8760?.batteryFixedTimerLiters ?? 1)) *
+      1000
+  ) / 10;
+assert.ok(
+  Math.abs(dalPvBeatsBatPct - 17.9) <= 0.2,
+  `Expected Dalma 4x PV-only advantage over batteries ~17.9%, got ${dalPvBeatsBatPct}%`
+);
+assert.equal(dal.offGridAnnual8760?.batteryVsMultiUnitPvPct, -15.2);
 const fleet02 = recommendOffGridSystem(150, mez, genM1, 0.2);
 const fleet04 = recommendOffGridSystem(150, mez, genM1, 0.4);
 assert.ok(
@@ -188,7 +217,7 @@ assert.ok(
   `Expected 0.30 Field SEC near published 0.35 kWh/L at 26.7C/60% RH, got ${fieldSecGenL}`
 );
 
-console.log("ALL V5.1 VERIFICATION TESTS PASSED:");
+console.log("ALL V5.3 VERIFICATION TESTS PASSED:");
 console.log(`  Ref (30C, 80% RH): ${ref.litersPerHour} L/h (${ref.litersLow}-${ref.litersHigh} L/h) @ ${ref.litersPerKwh} L/kWh`);
 console.log(`  Published Std Cross-Check GEN-L (26.7C, 60% RH): ${stdGenLDaily} L/d vs 3,600 L/d published | Field SEC=${fieldSecGenL} kWh/L vs 0.350 published`);
 console.log(`  Smooth Ramp (16C, 85% RH): ramp=${nearCutoff.rampFactor}, yield=${nearCutoff.litersPerHour} L/h`);
@@ -199,7 +228,10 @@ console.log(
   `  Mezaira'a 150 L/d Stress (0.20->0.40 kWh/L): PV ${fleet02.recommendedPvKwp}->${fleet04.recommendedPvKwp} kWp (~${fleet04.pvAreaM2} m2), Bat ${fleet02.recommendedBatteryKwh}->${fleet04.recommendedBatteryKwh} kWh, LCOW AED ${fleet02.estimatedOffGridLcowAedPerL.toFixed(2)}->${fleet04.estimatedOffGridLcowAedPerL.toFixed(2)}/L`
 );
 console.log(
-  `  Atlas 20-site 8,760h Off-Grid GEN-M1 LCOW range: AED ${Math.min(...lcows8760).toFixed(2)} - AED ${Math.max(...lcows8760).toFixed(2)} / L`
+  `  Atlas 20-site 8,760h LCOW ranges: Grid AED ${Math.min(...gridLcows8760).toFixed(2)}-${Math.max(...gridLcows8760).toFixed(2)}/L | Off-Grid AED ${Math.min(...lcows8760).toFixed(2)}-${Math.max(...lcows8760).toFixed(2)}/L`
+);
+console.log(
+  `  Dalma Fair Counterfactual: Bat+Timer vs 4xPV=${dal.offGridAnnual8760?.batteryVsMultiUnitPvPct}% (4x PV-only leads by +${dalPvBeatsBatPct}%)`
 );
 console.log(
   `  Uniform SEC 0.20->0.40 kWh/L: Dalma ${baseRow.dalmaLcowAedPerL}->${sensMatrix[2].dalmaLcowAedPerL}, Mezaira'a ${baseRow.mezairaaLcowAedPerL}->${sensMatrix[2].mezairaaLcowAedPerL} (${sensMatrix[2].rankNoteEn})`

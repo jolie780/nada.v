@@ -3,10 +3,19 @@ import type { AwgModelSpec } from "./awgModels";
 import type { SchedulerResult } from "./scheduler";
 import type { SolarSizingResult } from "./solarSizing";
 
+function buildSafeFileSlug(rawName: string): string {
+  const slug = rawName
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || "al-dhafra";
+}
+
 export function downloadScheduleCsv(
   siteName: string,
   modelName: string,
-  result: SchedulerResult
+  result: SchedulerResult,
+  fileSlugName?: string
 ): void {
   const header = [
     "Timestamp (Asia/Dubai)",
@@ -45,7 +54,7 @@ export function downloadScheduleCsv(
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `NADA-Schedule-${siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.csv`;
+  a.download = `NADA-Schedule-${buildSafeFileSlug(fileSlugName || siteName)}.csv`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -60,7 +69,8 @@ export function exportSchedulePdf(
   dataSourceLabel: string,
   solarSim?: SolarSizingResult,
   pvCostAedPerKwp = 3200,
-  batteryCostAedPerKwh = 1350
+  batteryCostAedPerKwh = 1350,
+  annual8760OffGridLcow?: number
 ): void {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = 210;
@@ -187,34 +197,50 @@ export function exportSchedulePdf(
     doc.setTextColor(17, 24, 39);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10.5);
-    doc.text("3. EQUAL-CAPEX OFF-GRID SOLAR COMPARISON (1 UNIT INDICATIVE LCOW)", 14, y);
+    doc.text("3. EQUAL-CAPEX OFF-GRID SOLAR COMPARISON (48H PREVIEW + 8,760H LCOW)", 14, y);
     y += 3.5;
+
+    doc.setFontSize(8.5);
+    const eqSign = solarSim.forecastVsTimerOnBatteryPct >= 0 ? "+" : "";
+    const dispatchLine =
+      `48h Dispatch Preview: Equal-CAPEX 1x PV-Only (${solarSim.equalCapexPvOnlyKwp} kWp, 0 bat) = ` +
+      `${solarSim.equalCapexPvOnlyLiters} L | Bat + 00-06 Timer = ${solarSim.batteryFixedTimerLiters} L | ` +
+      `Bat + NADA = ${solarSim.nightShiftLiters} L (${eqSign}${solarSim.forecastVsTimerOnBatteryPct}% vs Timer).`;
+    const wrappedDispatch: string[] = doc.splitTextToSize(dispatchLine, W - 36);
+    const lcowLine =
+      annual8760OffGridLcow !== undefined
+        ? `Full-Year 8,760h Off-Grid LCOW (2025 ERA5, 1x GEN-M1): AED ${annual8760OffGridLcow.toFixed(
+            2
+          )}/L (excludes filters, lab tests, PV wash & dust pauses).`
+        : null;
+    const wrappedLcow: string[] = lcowLine ? doc.splitTextToSize(lcowLine, W - 36) : [];
+    const boxH = 11 + (wrappedDispatch.length + wrappedLcow.length) * 4.6;
+
     doc.setFillColor(240, 253, 250);
     doc.setDrawColor(15, 118, 110);
-    doc.roundedRect(14, y, W - 28, 18, 1.5, 1.5, "FD");
+    doc.roundedRect(14, y, W - 28, boxH, 1.5, 1.5, "FD");
+
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8.5);
     doc.setTextColor(17, 24, 39);
-    const eqSign = solarSim.gainVsEqualCapexPvOnlyPct >= 0 ? "+" : "";
     doc.text(
       `Identical System CAPEX: AED ${solarSim.totalCapexAed.toLocaleString()} (Solar ${pvCostAedPerKwp.toLocaleString()}/kWp, LiFePO4 ${batteryCostAedPerKwh.toLocaleString()}/kWh)`,
       18,
       y + 6.2
     );
+
+    let textY = y + 11.4;
     doc.setFont("helvetica", "bold");
     doc.setTextColor(15, 118, 110);
-    doc.text(
-      `Equal-CAPEX PV-Only (${solarSim.equalCapexPvOnlyKwp} kWp, 0 bat): ${solarSim.equalCapexPvOnlyLiters} L (AED ${solarSim.lcowEqualCapexPvOnlyAedPerL.toFixed(
-        2
-      )}/L)  vs  NADA (${solarSim.pvArrayKwp} kWp + ${solarSim.batteryCapacityKwh} kWh): ${
-        solarSim.nightShiftLiters
-      } L (${eqSign}${solarSim.gainVsEqualCapexPvOnlyPct}%, AED ${solarSim.lcowNightShiftAedPerL.toFixed(
-        2
-      )}/L)`,
-      18,
-      y + 13
-    );
-    y += 24;
+    doc.text(wrappedDispatch, 18, textY);
+    textY += wrappedDispatch.length * 4.6;
+
+    if (wrappedLcow.length > 0) {
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(55, 65, 81);
+      doc.text(wrappedLcow, 18, textY);
+    }
+
+    y += boxH + 6;
   } else {
     y += 8;
   }
@@ -265,5 +291,5 @@ export function exportSchedulePdf(
     286
   );
 
-  doc.save(`NADA-Schedule-${siteName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}.pdf`);
+  doc.save(`NADA-Schedule-${buildSafeFileSlug(siteName)}.pdf`);
 }

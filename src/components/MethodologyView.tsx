@@ -28,8 +28,8 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
   const gridLcows = atlas.sites
     .map((s) => s.offGridAnnual8760?.annualGridLcowAedPerL)
     .filter((v): v is number => typeof v === "number" && v > 0);
-  const minGridLcow = gridLcows.length ? Math.min(...gridLcows).toFixed(2) : "0.22";
-  const maxGridLcow = gridLcows.length ? Math.max(...gridLcows).toFixed(2) : "0.54";
+  const minGridLcow = gridLcows.length ? Math.min(...gridLcows).toFixed(2) : "0.20";
+  const maxGridLcow = gridLcows.length ? Math.max(...gridLcows).toFixed(2) : "0.56";
 
   return (
     <div dir={isAr ? "rtl" : "ltr"} className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-5 text-sm">
@@ -547,6 +547,229 @@ export default function MethodologyView({ atlas, lang }: MethodologyViewProps) {
                 : "Open-Meteo non-commercial CC-BY 4.0 used for research/hackathon prototyping; municipal rollout transitions to Open-Meteo Commercial or UAE NCM station feeds."}
             </li>
           </ul>
+        </div>
+      </div>
+
+      {/* 7. Real User Testing — What We Learned & Changed */}
+      <div className="nada-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="text-sm sm:text-base font-bold text-[#111827]">
+              {isAr
+                ? "٧. اختبارات المستخدمين الحقيقية — ما تعلمناه وما غيّرناه في التطبيق (١٥ ديسمبر ٢٠٢٦)"
+                : "7. Evidence from Real Users — What We Learned & Changed (15 Dec 2026)"}
+            </h3>
+            <p className="text-xs text-gray-500 mt-0.5">
+              {isAr
+                ? "اختبر شخصان خارج الفريق النسخة الحية على https://nada-v.vercel.app عبر ٥ أسئلة منظمة؛ وقد قاد كل عائق كشفاه إلى تعديل برمجي فوري."
+                : "Two outside testers independently evaluated https://nada-v.vercel.app using 5 structured usability questions; every friction point triggered concrete v5.0–v5.3 product changes."}
+            </p>
+          </div>
+          <span className="font-mono text-[11px] bg-teal-50 text-[#0F766E] border border-teal-200 px-2.5 py-0.5 rounded-full">
+            {isAr ? "٢ مختبرين مستقلين • docs/USER_TESTING.md" : "2 External Testers • docs/USER_TESTING.md"}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-[#111827]">
+                {isAr
+                  ? "المختبر ١ — طالبة صيدلة سنة ثانية (غير تقنية)"
+                  : "Tester 1 — 2nd-Year Pharmacy Student (Non-Technical)"}
+              </span>
+              <span className="text-[10.5px] font-mono text-gray-500">15 Dec 2026</span>
+            </div>
+            <p className="text-gray-700">
+              <strong>{isAr ? "ما نجح:" : "What worked:"}</strong>{" "}
+              {isAr
+                ? "لخصت الفكرة بدقة في جملة واحدة (اختيار مواقع أجهزة استخلاص الماء من الهواء وحجم الطاقة الشمسية والتكلفة)، ورأت أهميتها للجهات الحكومية والبيئية حيث يصعب توصيل المياه."
+                : "Captured the core idea in one sentence (\"decides where to install machines that produce water from the air and how much solar energy it needs... also about the cost\") and identified government & remote-supply buyers."}
+            </p>
+            <p className="text-amber-900">
+              <strong>{isAr ? "ما أربكها:" : "What confused them:"}</strong>{" "}
+              {isAr
+                ? "مصطلحات مثل AWG وLCOW وERA5 على الشاشة الأولى بلا شرح، وعدم وضوح مكونات التكلفة، وطرحت سؤالاً مهماً: «هل الماء من الهواء الصحراوي المغبّر آمن للشرب؟»"
+                : "Unexplained acronyms (AWG, LCOW, ERA5) on the first screen, missing cost breakdown, and asked: \"is water made of dusty desert air safe to drink?\""}
+            </p>
+            <p className="text-[#0F766E]">
+              <strong>{isAr ? "التعديلات المنفذة (v5.0–v5.2):" : "What we changed (v5.0–v5.2):"}</strong>{" "}
+              {isAr
+                ? "أضفنا نوافذ شرح مبسطة (InfoTip)، ودليل المبتدئين مع بطاقة سلامة مياه الشرب (ترشيح دون ميكروني + كربون نشط + UV-C + معادن WHO)، وشريط تفصيل CAPEX، وبطاقات متوافقة كلياً مع الهاتف."
+                : "Shipped tap-friendly InfoTip glossary popovers, the Plain-English Beginner Guide with multi-stage WHO/UAE filtration & UV safety card on Tab 1, inline 3-part CAPEX stacked bar, and full mobile card layout."}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-4 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-[#111827]">
+                {isAr
+                  ? "المختبر ٢ — مراجعة هندسية خارجية"
+                  : "Tester 2 — External Engineering Reviewer"}
+              </span>
+              <span className="text-[10.5px] font-mono text-gray-500">15 Dec 2026</span>
+            </div>
+            <p className="text-gray-700">
+              <strong>{isAr ? "ما نجح:" : "What worked:"}</strong>{" "}
+              {isAr
+                ? "حددت المشتري الفعلي بدقة: شركات أجهزة استخلاص المياه، شركات الطاقة الشمسية، البلديات، والشركات الصحراوية قبل إنفاق رأس المال على التركيب."
+                : "Accurately mapped commercial buyers: AWG vendors, solar EPCs, municipalities, and desert businesses evaluating remote installation investments before spending CAPEX."}
+            </p>
+            <p className="text-amber-900">
+              <strong>{isAr ? "ما أربكها:" : "What confused them:"}</strong>{" "}
+              {isAr
+                ? "كيفية اشتقاق 4.5 kWp و18 kWh للبطارية، وافتراضات كفاءة البطارية وغبار الألواح في حرارة الصيف، وتأخر ظهور استثناءات الفلاتر وتوقفات الغبار حتى التبويب الثالث."
+                : "Unclear derivation of 4.5 kWp solar / 18 kWh battery numbers, hidden battery/soiling assumptions, and noticing filter/dust exclusions only later in Tab 3."}
+            </p>
+            <p className="text-[#0F766E]">
+              <strong>{isAr ? "التعديلات المنفذة (v5.0–v5.3):" : "What we changed (v5.0–v5.3):"}</strong>{" "}
+              {isAr
+                ? "عرضنا معادلات التحجيم ومساحة الألواح (5.5 م²/kWp، PR=0.78، DoD=85%، RTE=90%) أمام التكلفة مباشرة، نقلنا الاستثناءات الخمسة للشاشة الأولى، وأضفنا اختبار الإجهاد 0.20 / 0.30 / 0.40 kWh/L."
+                : "Exposed inline sizing math & 5.5 m²/kWp footprint (PR=0.78, DoD=85%, RTE=90%), moved the 5-item LCOW exclusions beside the price, and added live 0.20 / 0.30 / 0.40 kWh/L UAE 40–50°C heat stress controls."}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* 8. Novelty — Why Existing Solutions Don't Do This */}
+      <div className="nada-card rounded-2xl overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-[#E5E3DC] bg-[#FAF9F6]">
+          <h3 className="text-sm font-bold text-[#111827]">
+            {isAr
+              ? "٨. الابتكار: لماذا لا تقوم الأدوات الحالية بهذا العمل؟"
+              : "8. Novelty: What NADA Solves That Existing Tools Miss"}
+          </h3>
+          <p className="text-xs text-gray-500 mt-0.5">
+            {isAr
+              ? "تجمع أدوات الطاقة الشمسية الحالية الإشعاع دون فيزياء التكثيف، بينما تذكر نشرات الأجهزة نقطة كتالوج واحدة — يدمج ندى الخمس طبقات معاً."
+              : "Solar calculators model kWh without moist-air condensation; microgrid tools lack AWG coil curves; AWG brochures quote a single point. NADA fuses all 5 layers."}
+          </p>
+        </div>
+        <div className="sm:hidden px-4 py-1.5 bg-[#FAF9F6] border-b border-[#EFECE6] text-[10.5px] text-gray-500">
+          {isAr ? "اسحب الجدول ↔" : "Swipe table horizontally ↔"}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[600px] text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-[#EFECE6] text-gray-500">
+                <th className="py-2.5 px-4 text-start font-medium">{isAr ? "الأداة / البديل" : "Existing Tool / Baseline"}</th>
+                <th className="py-2.5 px-3 text-center font-medium">{isAr ? "فيزياء ASHRAE" : "ASHRAE Coil Physics"}</th>
+                <th className="py-2.5 px-3 text-center font-medium">{isAr ? "أطلس الظفرة ٨,٧٦٠س" : "20-Site 8,760h Atlas"}</th>
+                <th className="py-2.5 px-3 text-center font-medium">{isAr ? "انعكاس CAPEX المتساوي" : "Equal-CAPEX Reversal"}</th>
+                <th className="py-2.5 px-3 text-center font-medium">{isAr ? "معيار ٥ جالون والاستثناءات" : "5-Gal + Exclusions"}</th>
+                <th className="py-2.5 px-4 text-center font-medium">{isAr ? "قاطع غبار Fail-Safe" : "Dust-Safe Relay API"}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#F2F0EA]">
+              <tr className="bg-teal-50/45 font-semibold text-[#0C2D2B]">
+                <td className="py-2.5 px-4">NADA (v5.3)</td>
+                <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ T_coil=2.5°C, ±15%</td>
+                <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ 3.3× spread</td>
+                <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ +104.3% vs -15.2%</td>
+                <td className="py-2.5 px-3 text-center text-[#0F766E]">✓ Verified AED 0.42–0.63</td>
+                <td className="py-2.5 px-4 text-center text-[#0F766E]">✓ nada.relay.v2</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium text-gray-800">PVWatts / PVGIS</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗ {isAr ? "لا ماء" : "No water physics"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗ {isAr ? "شمس فقط" : "Solar kWh only"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-4 text-center text-gray-400">✗</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium text-gray-800">HOMER Pro / REopt</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗ {isAr ? "حمل ثابت" : "Generic electric load"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗ {isAr ? "موقع واحد/استيراد" : "Single-site import"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-500">△ {isAr ? "بلا مقارنة ١×/٣×/٤×" : "No AWG fleet flip"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗ {isAr ? "بلا أسعار أبوظبي" : "No UAE water bar"}</td>
+                <td className="py-2.5 px-4 text-center text-gray-400">✗</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium text-gray-800">
+                  {isAr ? "نشرات مصنعي AWG" : "AWG Vendor Brochures"}
+                </td>
+                <td className="py-2.5 px-3 text-center text-gray-500">△ {isAr ? "نقطة ٢٦.٧°م/٦٠٪ فقط" : "Single 26.7°C/60% pt"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-4 text-center text-gray-400">✗</td>
+              </tr>
+              <tr>
+                <td className="py-2.5 px-4 font-medium text-gray-800">
+                  {isAr ? "واجهات الطقس العامة" : "Weather APIs (Open-Meteo)"}
+                </td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗ T/RH {isAr ? "خام" : "raw data"}</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-3 text-center text-gray-400">✗</td>
+                <td className="py-2.5 px-4 text-center text-gray-400">✗</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 9. Real-World Feasibility: Who Runs It, What It Costs & Who Benefits */}
+      <div className="nada-card rounded-2xl p-5 sm:p-6 space-y-4">
+        <div>
+          <h3 className="text-sm sm:text-base font-bold text-[#111827]">
+            {isAr
+              ? "٩. الجدوى العملية والأثر: من يديره، كم يكلف، ومن يستفيد؟"
+              : "9. Real-World Feasibility: Who Runs It, What It Costs & Who Benefits"}
+          </h3>
+          <p className="text-xs text-gray-500 mt-0.5">
+            {isAr
+              ? "نموذج تشغيلي واقعي بدون تعقيد على عمال المزارع وبانتظار التعاون الميداني المحلي في الظفرة."
+              : "Zero manual daily toggling for farm staff — paired with transparent software, hardware, and scale-up impact economics."}
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs leading-relaxed">
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-4 space-y-1.5">
+            <div className="font-bold text-[#0C2D2B]">
+              {isAr ? "١. من يديره؟" : "1. Who Runs It?"}
+            </div>
+            <p className="text-gray-700">
+              {isAr
+                ? "قبل الشراء: يستخدم مهندسو ماء الهوا، بلدية الظفرة، ومقاولو الطاقة الشمسية ندى لاختيار الموقع والميزانية. وأثناء التشغيل: يستعلم مفتاح DIN ذكي (Shelly Pro / Tuya / PLC) عن /api/schedule تلقائياً كل ١٥ دقيقة مع مؤقت ليلي احتياطي محلي."
+                : "Pre-purchase: Ma Hawa / AWG engineers, Al Dhafra planners, and solar EPCs use the web atlas to site & size units. In daily operation: a DIN-rail Wi-Fi relay (Shelly Pro / Tuya / PLC) polls GET /api/schedule automatically — zero manual farm-worker switching."}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-4 space-y-1.5">
+            <div className="font-bold text-[#0369A1]">
+              {isAr ? "٢. كم يكلف؟" : "2. What Does It Cost?"}
+            </div>
+            <p className="text-gray-700">
+              {isAr
+                ? "تكلفة البرمجية والاستضافة ~٠–٢٠٠ درهم/شهر للأسطول (مع ترخيص Open-Meteo التجاري أو NCM)، وقاطع ذكي بـ١٢٠–٢٥٠ درهم للموقع (<0.5٪ من سعر GEN-M1 البالغ ٥٥ ألف درهم). تكلفة الماء الشاملة: 0.20–0.56 د/ل على الشبكة و0.58–1.03 د/ل شمسياً."
+                : "Software hosting + Commercial Open-Meteo/NCM API runs ~AED 0–200/mo fleet-wide, plus ~AED 120–250 per site for a smart relay (<0.5% of an AED 55,000 GEN-M1). All-in water cost: AED 0.20–0.56/L on grid; AED 0.58–1.03/L off-grid solar."}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-[#FAF9F6] border border-[#EFECE6] p-4 space-y-1.5">
+            <div className="font-bold text-[#0F766E]">
+              {isAr ? "٣. من يستفيد والأثر؟" : "3. Who Benefits & Impact?"}
+            </div>
+            <p className="text-gray-700">
+              {isAr
+                ? "الساحل والمدن (دلما/المرفأ/الرويس): مياه شرب دون محلول ملحي RO تنافس ٥ جالون. مخيمات ليوا والجزر البعيدة: استبدال العبوات (١–٢ د/ل). تشغيل ١٠ مخيمات نائية بـ١٥٠ لتر/يوم يتجنب ١,٠٩٥,٠٠٠ عبوة بلاستيك (~١٣.١ طن PET/سنة) ويمنع هدر ٥٤ ك.و.س بطاريات في الجزر."
+                : "Towns/islands (Dalma, Al Mirfa): brine-free grid water beating 5-gal prices. Remote Liwa camps, off-grid farms & wildlife outposts: replaces AED 1–2/L plastic bottles. At just 10 × 150 L/d camps (1,500 L/d), NADA avoids 1,095,000 bottles (~13.1 t PET/yr) and prevents wasted 3.3× mis-siting."}
+            </p>
+          </div>
+        </div>
+
+        <div className="rounded-xl bg-amber-50/70 border border-amber-200 px-4 py-2.5 text-xs text-amber-950 leading-relaxed">
+          {isAr ? (
+            <>
+              <strong>سجل التواصل المحلي (docs/OUTREACH_LOG.md):</strong> أُرسل بريد طلب معايرة وتجربة ميدانية إلى <strong>ماء الهوا / شركة بينونة لتقنيات توليد المياه من الهواء (wg@baynunah.ae) بتاريخ ١٧ ديسمبر ٢٠٢٦</strong> — الطلب قيد الانتظار حالياً (نموذج طلابي مستقل دون أي شراكة أو اعتماد رسمي مُدّعى بعد).
+            </>
+          ) : (
+            <>
+              <strong>Local Entity Outreach Status (docs/OUTREACH_LOG.md):</strong> Technical curve &amp; pilot request sent to <strong>Ma Hawa / Baynunah Watergeneration Technologies (wg@baynunah.ae) on 17 Dec 2026</strong> — status: <em>awaiting reply</em>. Independent student prototype; no affiliation or endorsement is claimed unless confirmed.
+            </>
+          )}
         </div>
       </div>
     </div>

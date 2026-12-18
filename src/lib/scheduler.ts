@@ -373,7 +373,9 @@ export function computeWaterEnergyTradeoffCurve(
   pm10LockoutThreshold: number
 ): TradeoffPoint[] {
   const maxDailyBudget = Math.max(8, Math.round(model.ratedLitersPerDay * 0.25));
-  const points: TradeoffPoint[] = [];
+  const points: TradeoffPoint[] = [
+    { budgetKwhPerDay: 0, nadaLiters: 0, naiveEqualEnergyLiters: 0 },
+  ];
   const steps = 8;
 
   for (let i = 1; i <= steps; i++) {

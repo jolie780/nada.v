@@ -21,6 +21,7 @@ import InfoTip from "./InfoTip";
 interface AlDhafraAtlasViewProps {
   atlas: AtlasDataset;
   selectedSiteId: string;
+  onSyncSelection?: (site: AtlasSite, modelId: string, solarKwp: number, batteryKwh: number) => void;
   onLoadSiteInForecast: (site: AtlasSite, modelId: string, solarKwp: number, batteryKwh: number) => void;
   lang: "en" | "ar";
 }
@@ -127,6 +128,7 @@ type ZoneFilter = "all" | "coastal" | "inland" | "desert";
 export default function AlDhafraAtlasView({
   atlas,
   selectedSiteId,
+  onSyncSelection,
   onLoadSiteInForecast,
   lang,
 }: AlDhafraAtlasViewProps) {
@@ -163,6 +165,27 @@ export default function AlDhafraAtlasView({
     () => recommendOffGridSystem(targetLitersDay, inspectedSite, plannerModel, secStressKwhPerL),
     [targetLitersDay, inspectedSite, plannerModel, secStressKwhPerL]
   );
+
+  const syncSelection = (
+    nextSite: AtlasSite,
+    nextModelId: string,
+    nextTargetLitersDay: number,
+    nextSecStress: 0.2 | 0.3 | 0.4
+  ) => {
+    if (!onSyncSelection) return;
+    const nextModel = getAwgModel(nextModelId);
+    const plan = recommendOffGridSystem(nextTargetLitersDay, nextSite, nextModel, nextSecStress);
+    const single = toPerUnitSizing(plan.unitsNeeded, plan.recommendedPvKwp, plan.recommendedBatteryKwh);
+    onSyncSelection(nextSite, nextModelId, single.pvKwp, single.batteryKwh);
+  };
+
+  const selectAtlasSite = (siteId: string) => {
+    setInspectedId(siteId);
+    const nextSite = atlas.sites.find((s) => s.id === siteId);
+    if (nextSite) {
+      syncSelection(nextSite, plannerModelId, targetLitersDay, secStressKwhPerL);
+    }
+  };
 
   const totalCapexSafe = Math.max(1, fleetPlan.estimatedCapexAed);
   const awgCapexPct = Math.round((fleetPlan.awgCapexAed / totalCapexSafe) * 100);
@@ -205,12 +228,17 @@ export default function AlDhafraAtlasView({
         s.offGridAnnual8760?.annualOffGridLcowAedPerL ??
         recommendOffGridSystem(s.annualAvgDailyLiters, s, genM1).estimatedOffGridLcowAedPerL
     );
+    const gridLcows = atlas.sites
+      .map((s) => s.offGridAnnual8760?.annualGridLcowAedPerL)
+      .filter((v): v is number => typeof v === "number" && v > 0);
     return {
       best,
       lowest,
       ratio,
       minLcow: Math.min(...lcows).toFixed(2),
       maxLcow: Math.max(...lcows).toFixed(2),
+      minGridLcow: (gridLcows.length ? Math.min(...gridLcows) : 0.205).toFixed(2),
+      maxGridLcow: (gridLcows.length ? Math.max(...gridLcows) : 0.562).toFixed(2),
     };
   }, [atlas.sites]);
 
@@ -262,6 +290,14 @@ export default function AlDhafraAtlasView({
 
   const dalmaSite = atlas.sites.find((s) => s.id === "dalma");
   const mezairaaSite = atlas.sites.find((s) => s.id === "mezairaa");
+  const dalmaPvBeatsBatPct = dalmaSite?.offGridAnnual8760
+    ? Math.round(
+        ((dalmaSite.offGridAnnual8760.equalCapexMultiUnitPvOnlyLiters -
+          dalmaSite.offGridAnnual8760.batteryFixedTimerLiters) /
+          Math.max(1, dalmaSite.offGridAnnual8760.batteryFixedTimerLiters)) *
+          1000
+      ) / 10
+    : 17.9;
 
   const annualTargetLiters = targetLitersDay * 365;
   const annualBottles500ml = annualTargetLiters * 2;
@@ -304,8 +340,8 @@ export default function AlDhafraAtlasView({
             </h2>
             <p className="text-[11.5px] sm:text-xs text-teal-100/90 leading-relaxed">
               {isAr
-                ? "مساران ناجحان: على الشبكة (0.22–0.54 درهم/لتر) تنافس توصيل ٥ جالون دون مخلفات محاليل مالحة (RO)، وبالطاقة الشمسية (0.58–1.03 درهم/لتر) تستبدل العبوات الصغيرة (١–٢ درهم) في الجزر ومخيمات ليوا. (اختبرنا التنبؤ قبل ٢٤ ساعة فوجدناه يضيف +٢.٤٪ فقط عن المؤقت الليلي — فالقيمة الكبرى في اختيار الموقع والتحجيم)."
-                : "Two winning pathways: Grid AWGs (AED 0.22–0.54/L) beat or match 5-gal delivery trucks across towns with zero RO brine; Off-grid solar AWGs (AED 0.58–1.03/L) replace AED 1–2/L plastic bottles at remote islands, Liwa camps & field outposts. (24h weather forecasting adds just +2.4% over a 00–06 timer — siting & sizing drive impact.)"}
+                ? `مساران ناجحان: على الشبكة (${executiveSummary.minGridLcow}–${executiveSummary.maxGridLcow} درهم/لتر) تنافس توصيل ٥ جالون دون مخلفات محاليل مالحة (RO)، وبالطاقة الشمسية (${executiveSummary.minLcow}–${executiveSummary.maxLcow} درهم/لتر) تستبدل العبوات الصغيرة (١–٢ درهم) في الجزر ومخيمات ليوا. (اختبرنا التنبؤ قبل ٢٤ ساعة فوجدناه يضيف +٢.٤٪ فقط عن المؤقت الليلي — فالقيمة الكبرى في اختيار الموقع والتحجيم).`
+                : `Two winning pathways: Grid AWGs (AED ${executiveSummary.minGridLcow}–${executiveSummary.maxGridLcow}/L) beat or match 5-gal delivery trucks across towns with zero RO brine; Off-grid solar AWGs (AED ${executiveSummary.minLcow}–${executiveSummary.maxLcow}/L) replace AED 1–2/L plastic bottles at remote islands, Liwa camps & field outposts. (24h weather forecasting adds just +2.4% over a 00–06 timer — siting & sizing drive impact.)`}
             </p>
             {/* 1-click climate contrast presets */}
             <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -317,7 +353,7 @@ export default function AlDhafraAtlasView({
                 return (
                   <button
                     key={preset.id}
-                    onClick={() => setInspectedId(preset.id)}
+                    onClick={() => selectAtlasSite(preset.id)}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition ${
                       active
                         ? "bg-[#D4B483] text-[#0C2D2B] font-semibold"
@@ -494,7 +530,7 @@ export default function AlDhafraAtlasView({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
           <button
             type="button"
-            onClick={() => setInspectedId(dalmaSite.id)}
+            onClick={() => selectAtlasSite(dalmaSite.id)}
             className={`text-start nada-card rounded-2xl p-4 transition border-s-4 ${
               inspectedSite.id === dalmaSite.id
                 ? "border-s-[#0F766E] ring-1 ring-[#0F766E]/30 bg-teal-50/35"
@@ -514,14 +550,16 @@ export default function AlDhafraAtlasView({
               {isAr ? (
                 <>
                   <strong>كهرباء الشبكة: AED {dalmaSite.offGridAnnual8760?.annualGridLcowAedPerL.toFixed(2)}/لتر</strong>{" "}
-                  (أرخص من عبوات ٥ جالون!). رطوبة النهار ٦٧٪، لذا <strong>٤ وحدات شمسية نهارية بلا بطاريات تتفوق بـ+١٥.٢٪</strong>{" "}
-                  على شراء البطاريات بنفس الميزانية.
+                  (أرخص من عبوات ٥ جالون!). رطوبة النهار ٦٧٪، لذا{" "}
+                  <strong>٤ وحدات شمسية نهارية بلا بطاريات تتفوق بـ+{dalmaPvBeatsBatPct}٪</strong>{" "}
+                  (البطارية تتراجع {dalmaSite.offGridAnnual8760?.batteryVsMultiUnitPvPct}٪) بنفس الميزانية.
                 </>
               ) : (
                 <>
                   <strong>Grid AWG: AED {dalmaSite.offGridAnnual8760?.annualGridLcowAedPerL.toFixed(2)}/L</strong>{" "}
                   (cheaper than 5-gal delivery!). Daytime RH stays ~{dalmaSite.daytimeMeanRhPct}%, so{" "}
-                  <strong>4× PV-Only beats batteries by +15.2%</strong> at equal CAPEX.
+                  <strong>4× PV-Only beats batteries by +{dalmaPvBeatsBatPct}%</strong>{" "}
+                  (batteries trail {dalmaSite.offGridAnnual8760?.batteryVsMultiUnitPvPct}%) at equal CAPEX.
                 </>
               )}
             </p>
@@ -529,7 +567,7 @@ export default function AlDhafraAtlasView({
 
           <button
             type="button"
-            onClick={() => setInspectedId(mezairaaSite.id)}
+            onClick={() => selectAtlasSite(mezairaaSite.id)}
             className={`text-start nada-card rounded-2xl p-4 transition border-s-4 ${
               inspectedSite.id === mezairaaSite.id
                 ? "border-s-[#D97706] ring-1 ring-amber-400/50 bg-amber-50/35"
@@ -599,7 +637,11 @@ export default function AlDhafraAtlasView({
                 max={3000}
                 step={10}
                 value={targetLitersDay}
-                onChange={(e) => setTargetLitersDay(parseInt(e.target.value, 10))}
+                onChange={(e) => {
+                  const val = parseInt(e.target.value, 10);
+                  setTargetLitersDay(val);
+                  syncSelection(inspectedSite, plannerModelId, val, secStressKwhPerL);
+                }}
                 className="w-full nada-slider"
               />
               <div className="flex flex-wrap gap-1">
@@ -614,7 +656,10 @@ export default function AlDhafraAtlasView({
                   <button
                     key={val}
                     type="button"
-                    onClick={() => setTargetLitersDay(val)}
+                    onClick={() => {
+                      setTargetLitersDay(val);
+                      syncSelection(inspectedSite, plannerModelId, val, secStressKwhPerL);
+                    }}
                     className={`px-1.5 py-0.5 rounded text-[10px] font-medium transition ${
                       targetLitersDay === val
                         ? "bg-[#0F766E] text-white"
@@ -633,7 +678,11 @@ export default function AlDhafraAtlasView({
               </label>
               <select
                 value={plannerModelId}
-                onChange={(e) => setPlannerModelId(e.target.value)}
+                onChange={(e) => {
+                  const nextId = e.target.value;
+                  setPlannerModelId(nextId);
+                  syncSelection(inspectedSite, nextId, targetLitersDay, secStressKwhPerL);
+                }}
                 className="w-full bg-white border border-[#E5E3DC] rounded-lg px-2 py-1 text-xs font-medium text-gray-900"
               >
                 {MA_HAWA_MODELS.map((m) => (
@@ -674,7 +723,10 @@ export default function AlDhafraAtlasView({
                   <button
                     key={secVal}
                     type="button"
-                    onClick={() => setSecStressKwhPerL(secVal)}
+                    onClick={() => {
+                      setSecStressKwhPerL(secVal);
+                      syncSelection(inspectedSite, plannerModelId, targetLitersDay, secVal);
+                    }}
                     className={`rounded-lg py-1 px-1 text-center border transition ${
                       secStressKwhPerL === secVal
                         ? "bg-[#0C2D2B] text-white border-[#0C2D2B]"
@@ -1038,8 +1090,26 @@ export default function AlDhafraAtlasView({
               <span className="font-mono font-bold text-[#111827] text-sm">
                 {inspectedSite.offGridAnnual8760
                   ? inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct >= 0
-                    ? `+${inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct}% via night battery`
-                    : "Avoids 54 kWh unused bat"
+                    ? isAr
+                      ? `+${inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct}٪ بالبطارية الليلية (٣×)`
+                      : `+${inspectedSite.offGridAnnual8760.batteryVsMultiUnitPvPct}% via night battery (3× fleet)`
+                    : isAr
+                    ? `+${
+                        Math.round(
+                          ((inspectedSite.offGridAnnual8760.equalCapexMultiUnitPvOnlyLiters -
+                            inspectedSite.offGridAnnual8760.batteryFixedTimerLiters) /
+                            Math.max(1, inspectedSite.offGridAnnual8760.batteryFixedTimerLiters)) *
+                            1000
+                        ) / 10
+                      }٪ بـ٤× شمس فقط (بلا بطارية)`
+                    : `+${
+                        Math.round(
+                          ((inspectedSite.offGridAnnual8760.equalCapexMultiUnitPvOnlyLiters -
+                            inspectedSite.offGridAnnual8760.batteryFixedTimerLiters) /
+                            Math.max(1, inspectedSite.offGridAnnual8760.batteryFixedTimerLiters)) *
+                            1000
+                        ) / 10
+                      }% via 4× PV-only (avoids 54 kWh bat)`
                   : `${executiveSummary.ratio}× site spread`}
               </span>
               <span className="text-[10.5px] text-gray-600 block">
@@ -1088,6 +1158,9 @@ export default function AlDhafraAtlasView({
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#6B7280] inline-block" /> {isAr ? "صحراء" : "Desert"}
+              </span>
+              <span className="text-[10px] font-mono text-gray-500 bg-white border border-[#E5E3DC] px-1.5 py-0.5 rounded">
+                1× GEN-M1
               </span>
             </div>
           </div>
@@ -1194,7 +1267,7 @@ export default function AlDhafraAtlasView({
                 return (
                   <g
                     key={site.id}
-                    onClick={() => setInspectedId(site.id)}
+                    onClick={() => selectAtlasSite(site.id)}
                     onMouseEnter={() => setHoveredSiteId(site.id)}
                     onMouseLeave={() => setHoveredSiteId(null)}
                     className="cursor-pointer"
@@ -1525,7 +1598,7 @@ export default function AlDhafraAtlasView({
             return (
               <div
                 key={`mob-${s.id}`}
-                onClick={() => setInspectedId(s.id)}
+                onClick={() => selectAtlasSite(s.id)}
                 className={`p-3.5 space-y-2.5 cursor-pointer transition tabular-nums ${
                   active ? "bg-teal-50/75" : "bg-white hover:bg-[#FAF9F6]"
                 }`}
@@ -1688,7 +1761,7 @@ export default function AlDhafraAtlasView({
                 return (
                   <tr
                     key={s.id}
-                    onClick={() => setInspectedId(s.id)}
+                    onClick={() => selectAtlasSite(s.id)}
                     className={`cursor-pointer transition ${
                       s.id === inspectedSite.id ? "bg-teal-50/75" : "hover:bg-[#FAF9F6]"
                     }`}
@@ -1713,7 +1786,11 @@ export default function AlDhafraAtlasView({
                             className="h-full rounded-full"
                             style={{
                               width: `${barPct}%`,
-                              backgroundColor: yieldColor(s.annualAvgDailyLiters),
+                              backgroundColor: yieldColor(
+                                monthIdx === 0
+                                  ? s.annualAvgDailyLiters
+                                  : s.monthly[monthIdx - 1].avgDailyLiters
+                              ),
                             }}
                           />
                         </div>

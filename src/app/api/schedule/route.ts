@@ -81,6 +81,12 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     source,
+    ...(source === "cached-offline"
+      ? {
+          fallbackNotice:
+            "Upstream live forecast unavailable; schedule computed from bundled Mezaira'a cached snapshot.",
+        }
+      : {}),
     ...relayPayload,
     smartSummary: sched.smart,
     fixedNightTimerComparison: sched.fixedNightTimer,

@@ -34,6 +34,7 @@ export default function NadaAppPage() {
   const [isLoadingForecast, setIsLoadingForecast] = useState<boolean>(false);
   const [offlineDemoMode, setOfflineDemoMode] = useState<boolean>(false);
   const fetchSeqRef = useRef<number>(0);
+  const lastFetchedKeyRef = useRef<string>("");
 
   const isAr = lang === "ar";
 
@@ -51,6 +52,7 @@ export default function NadaAppPage() {
   const fetchSiteForecast = useCallback(
     async (site: AtlasSite) => {
       const reqId = ++fetchSeqRef.current;
+      lastFetchedKeyRef.current = `${site.id}:${offlineDemoMode}`;
       if (offlineDemoMode) {
         applyCachedOfflineSnapshot(" (Offline Demo Rehearsal)");
         return;
@@ -88,16 +90,22 @@ export default function NadaAppPage() {
   );
 
   useEffect(() => {
-    fetchSiteForecast(selectedSite);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offlineDemoMode]);
+    if (activeTab !== "forecast") return;
+    const key = `${selectedSite.id}:${offlineDemoMode}`;
+    if (key !== lastFetchedKeyRef.current) {
+      fetchSiteForecast(selectedSite);
+    }
+  }, [activeTab, selectedSite, offlineDemoMode, fetchSiteForecast]);
 
   const toggleOfflineDemoMode = () => {
     setOfflineDemoMode((prev) => {
       const next = !prev;
       if (next) {
         fetchSeqRef.current++;
+        lastFetchedKeyRef.current = `${selectedSite.id}:true`;
         applyCachedOfflineSnapshot(" (Offline Demo Rehearsal)");
+      } else {
+        lastFetchedKeyRef.current = "";
       }
       return next;
     });
@@ -107,6 +115,16 @@ export default function NadaAppPage() {
     setSelectedSite(site);
     fetchSiteForecast(site);
   };
+
+  const handleSyncFromAtlas = useCallback(
+    (site: AtlasSite, modelId: string, pvKwp: number, batteryKwh: number) => {
+      setSelectedSite(site);
+      setPlannerModelId(modelId);
+      setPlannerPvKwp(pvKwp);
+      setPlannerBatteryKwh(batteryKwh);
+    },
+    []
+  );
 
   const handleProbeCustomGps = (lat: number, lon: number, label: string) => {
     const customSite: AtlasSite = {
@@ -278,6 +296,7 @@ export default function NadaAppPage() {
           <AlDhafraAtlasView
             atlas={ATLAS}
             selectedSiteId={selectedSite.id}
+            onSyncSelection={handleSyncFromAtlas}
             onLoadSiteInForecast={(site, modelId, pvKwp, batteryKwh) => {
               setPlannerModelId(modelId);
               setPlannerPvKwp(pvKwp);

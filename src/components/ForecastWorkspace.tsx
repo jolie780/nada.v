@@ -94,6 +94,16 @@ export default function ForecastWorkspace({
   const [copiedWhatsApp, setCopiedWhatsApp] = useState<boolean>(false);
   const [copiedRelay, setCopiedRelay] = useState<boolean>(false);
   const [showFailsafeSim, setShowFailsafeSim] = useState<boolean>(false);
+  const [liveRelayProbe, setLiveRelayProbe] = useState<{
+    loading: boolean;
+    status?: number;
+    latencyMs?: number;
+    source?: string;
+    schema?: string;
+    relayState?: string;
+    error?: string;
+  } | null>(null);
+  const [dubaiOutageHour, setDubaiOutageHour] = useState<number | null>(null);
   const [gpsStatus, setGpsStatus] = useState<string>("");
 
   useEffect(() => {
@@ -192,7 +202,36 @@ export default function ForecastWorkspace({
     [selectedSite, model, pm10Threshold, result]
   );
 
-  const apiScheduleEndpoint = `/api/schedule?lat=${selectedSite.lat}&lon=${selectedSite.lon}&model=${model.id}&budget=${dailyEnergyBudgetKwh}&pm10=${pm10Threshold}`;
+  const apiScheduleEndpoint = `/api/schedule?lat=${selectedSite.lat}&lon=${selectedSite.lon}&model=${model.id}&budget=${dailyEnergyBudgetKwh}&pm10=${pm10Threshold}&name=${encodeURIComponent(
+    selectedSite.nameEn
+  )}`;
+
+  const handleRunFailsafeTest = async (openDrawer = true) => {
+    if (openDrawer) setShowFailsafeSim(true);
+    setLiveRelayProbe({ loading: true });
+    const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
+    try {
+      const res = await fetch(apiScheduleEndpoint, { cache: "no-store" });
+      const elapsed = Math.round(
+        (typeof performance !== "undefined" ? performance.now() : Date.now()) - t0
+      );
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      setLiveRelayProbe({
+        loading: false,
+        status: res.status,
+        latencyMs: elapsed,
+        source: String(data.source || "live"),
+        schema: String(data.schemaVersion || "nada.relay.v2"),
+        relayState: String(data.relayStateNow || relayJson.relayStateNow),
+      });
+    } catch (err) {
+      setLiveRelayProbe({
+        loading: false,
+        error: err instanceof Error ? err.message : "Network unreachable",
+      });
+    }
+  };
 
   const handleCopyText = async (txt: string, setter: (v: boolean) => void) => {
     try {
@@ -958,7 +997,13 @@ export default function ForecastWorkspace({
               <div className="flex items-center gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setShowFailsafeSim((v) => !v)}
+                  onClick={() => {
+                    if (showFailsafeSim) {
+                      setShowFailsafeSim(false);
+                    } else {
+                      handleRunFailsafeTest(true);
+                    }
+                  }}
                   className="text-[11px] font-semibold px-2 py-0.5 rounded bg-white border border-[#E5E3DC] text-[#111827] hover:bg-teal-50 hover:text-[#0F766E] transition"
                 >
                   {showFailsafeSim
@@ -966,8 +1011,8 @@ export default function ForecastWorkspace({
                       ? "إغلاق الاختبار"
                       : "Hide Test"
                     : isAr
-                    ? "اختبار الطوارئ"
-                    : "Test Fail-Safe"}
+                    ? "اختبار حي + الطوارئ"
+                    : "Test Live & Fail-Safe"}
                 </button>
                 <a
                   href={apiScheduleEndpoint}
@@ -989,20 +1034,64 @@ export default function ForecastWorkspace({
                 : `Reverts to ${relayJson.failsafePolicy.fallbackWindowLocal} local clock timer if API polling stalls > ${relayJson.failsafePolicy.stalePayloadTimeoutMinutes} min (~95% efficiency retained).`}
             </div>
             {showFailsafeSim && (
-              <div className="rounded-lg bg-[#0C2D2B] text-white p-3 space-y-1 text-[11px] font-mono">
-                <div className="text-[#D4B483] font-semibold">
-                  {isAr ? "محاكاة تفاعلية لانقطاع الاتصال:" : "LIVE FAIL-SAFE RELAY TRACE:"}
+              <div className="rounded-lg bg-[#0C2D2B] text-white p-3 space-y-1.5 text-[11px] font-mono">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[#D4B483] font-semibold">
+                    {isAr ? "فحص واجهة JSON ومحاكاة انقطاع الاتصال:" : "LIVE API POLL + FAIL-SAFE TRACE:"}
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleRunFailsafeTest(false)}
+                      className="px-2 py-0.5 rounded bg-white/15 hover:bg-white/25 text-white text-[10px]"
+                    >
+                      {isAr ? "إعادة فحص API" : "Re-Poll API"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDubaiOutageHour((prev) =>
+                          prev === null ? new Date(Date.now() + 4 * 3600 * 1000).getUTCHours() : null
+                        )
+                      }
+                      className={`px-2 py-0.5 rounded text-[10px] font-semibold transition ${
+                        dubaiOutageHour !== null
+                          ? "bg-amber-400 text-[#0C2D2B]"
+                          : "bg-white/15 hover:bg-white/25 text-white"
+                      }`}
+                    >
+                      {dubaiOutageHour !== null
+                        ? isAr
+                          ? "إلغاء المحاكاة"
+                          : "Restore Wi-Fi"
+                        : isAr
+                        ? "محاكاة انقطاع Wi-Fi"
+                        : "Simulate Wi-Fi Drop (>180m)"}
+                    </button>
+                  </div>
                 </div>
                 <div>
-                  1. Cloud Poll: schema={relayJson.schemaVersion} | state={relayJson.relayStateNow} | guard=PM10≥
-                  {pm10Threshold} µg/m³
+                  {liveRelayProbe?.loading
+                    ? "1. Live GET /api/schedule -> polling server..."
+                    : liveRelayProbe?.error
+                    ? `1. Live GET /api/schedule -> unreachable (${liveRelayProbe.error}) -> triggering fallback`
+                    : liveRelayProbe
+                    ? `1. Live GET /api/schedule -> HTTP ${liveRelayProbe.status} (${liveRelayProbe.latencyMs} ms) | source=${liveRelayProbe.source} | schema=${liveRelayProbe.schema} | state=${liveRelayProbe.relayState}`
+                    : `1. Cloud Poll: schema=${relayJson.schemaVersion} | state=${relayJson.relayStateNow} | guard=PM10≥${pm10Threshold} µg/m³`}
                 </div>
                 <div>
-                  2. Wi-Fi Drop (&gt;{relayJson.failsafePolicy.stalePayloadTimeoutMinutes}m stale) → Engage{" "}
-                  {relayJson.failsafePolicy.offlineFallbackMode}
+                  2. Outage Policy (&gt;{relayJson.failsafePolicy.stalePayloadTimeoutMinutes}m stale) → Engage{" "}
+                  {relayJson.failsafePolicy.offlineFallbackMode} ({relayJson.failsafePolicy.fallbackWindowLocal})
                 </div>
-                <div className="text-[#5EEAD4]">
-                  3. Local Clock Check → 02:00 Dubai: ON | 14:00 Dubai: OFF (~95% water capture retained)
+                <div className={dubaiOutageHour !== null ? "text-amber-300 font-semibold" : "text-[#5EEAD4]"}>
+                  {dubaiOutageHour !== null
+                    ? `3. FAIL-SAFE ACTIVE: Current Dubai hour ${String(dubaiOutageHour).padStart(
+                        2,
+                        "0"
+                      )}:00 → Local Contactor=${
+                        dubaiOutageHour >= 0 && dubaiOutageHour < 6 ? "ON" : "OFF"
+                      } (02:00=ON, 14:00=OFF • ~95% efficiency retained)`
+                    : "3. Local Clock Rule → 02:00 Dubai: ON | 14:00 Dubai: OFF (~95% water capture retained)"}
                 </div>
               </div>
             )}
@@ -1049,7 +1138,7 @@ export default function ForecastWorkspace({
             </a>
 
             <button
-              onClick={() => downloadScheduleCsv(siteDisplayName, model.name, result)}
+              onClick={() => downloadScheduleCsv(siteDisplayName, model.name, result, selectedSite.nameEn)}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"
             >
               <Download className="w-3.5 h-3.5" />
@@ -1068,7 +1157,8 @@ export default function ForecastWorkspace({
                   dataSourceLabel,
                   solarSim,
                   pvCostAedPerKwp,
-                  batteryCostAedPerKwh
+                  batteryCostAedPerKwh,
+                  selectedSite.offGridAnnual8760?.annualOffGridLcowAedPerL
                 )
               }
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E5E3DC] bg-white hover:bg-[#F8F7F4] text-gray-800 text-xs font-medium"
