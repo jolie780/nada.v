@@ -1,18 +1,19 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Activity, Compass, Languages, ShieldCheck, Wifi, WifiOff } from "lucide-react";
+import { Activity, Compass, Languages, PlayCircle, ShieldCheck, Wifi, WifiOff } from "lucide-react";
 import atlasJson from "@/data/alDhafraAtlas.json";
 import cachedForecastJson from "@/data/cachedForecast.json";
 import type { RawForecastHour } from "@/lib/scheduler";
 import type { AtlasDataset, AtlasSite } from "@/lib/types";
 import AlDhafraAtlasView from "@/components/AlDhafraAtlasView";
+import DemoVideoView from "@/components/DemoVideoView";
 import ForecastWorkspace from "@/components/ForecastWorkspace";
 import MethodologyView from "@/components/MethodologyView";
 
 const ATLAS = atlasJson as AtlasDataset;
 
-type ActiveTab = "atlas" | "forecast" | "methodology";
+type ActiveTab = "atlas" | "forecast" | "methodology" | "demo";
 
 export default function NadaAppPage() {
   // Lead with Deployment Atlas & Siting as the primary executive planning tool
@@ -222,12 +223,13 @@ export default function NadaAppPage() {
           </div>
 
           <div className="flex items-center gap-2 w-full lg:w-auto">
-            <nav className="grid grid-cols-3 lg:flex w-full lg:w-auto items-center bg-[#F4F2EC] border border-[#E5E3DC] rounded-xl p-1 text-[11px] sm:text-xs">
+            <nav className="grid grid-cols-4 lg:flex w-full lg:w-auto items-center bg-[#F4F2EC] border border-[#E5E3DC] rounded-xl p-1 text-[10.5px] sm:text-xs">
               {(
                 [
-                  ["atlas", isAr ? "١. الأطلس" : "1. Atlas", isAr ? "١. الأطلس والجدوى" : "1. Deployment Atlas", Compass],
-                  ["forecast", isAr ? "٢. الشمس" : "2. Solar", isAr ? "٢. التوقعات والشمس" : "2. Forecast, Solar & Control", Activity],
-                  ["methodology", isAr ? "٣. التحقق" : "3. Proof", isAr ? "٣. التحقق والاقتصاد" : "3. Validation & Economics", ShieldCheck],
+                  ["atlas", isAr ? "١. الأطلس" : "1. Atlas", isAr ? "١. الأطلس" : "1. Deployment Atlas", Compass],
+                  ["forecast", isAr ? "٢. الشمس" : "2. Solar", isAr ? "٢. التوقعات" : "2. Forecast & Control", Activity],
+                  ["methodology", isAr ? "٣. التحقق" : "3. Proof", isAr ? "٣. التحقق" : "3. Validation", ShieldCheck],
+                  ["demo", isAr ? "٤. الفيديو" : "4. Demo", isAr ? "٤. فيديو العرض" : "4. Demo Video", PlayCircle],
                 ] as const
               ).map(([tabKey, shortLabel, fullLabel, Icon]) => (
                 <button
@@ -328,6 +330,10 @@ export default function NadaAppPage() {
         )}
 
         {activeTab === "methodology" && <MethodologyView atlas={ATLAS} lang={lang} />}
+
+        {activeTab === "demo" && (
+          <DemoVideoView onOpenAtlas={() => setActiveTab("atlas")} lang={lang} />
+        )}
       </main>
 
       {/* FOOTER */}

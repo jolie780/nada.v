@@ -3,6 +3,7 @@
 **Siting, off-grid solar sizing, full-year water economics, and dust-safe relay control for Atmospheric Water Generators (AWGs) across Al Dhafra, UAE.**
 
 **Live App:** https://nada-v.vercel.app  
+**Demo Video (3m 39s, 1080p):** https://nada-v.vercel.app/NADA_Demo_2026.mp4 *(also available in Tab 4 inside the app; voice generated with ElevenLabs)*  
 **Track:** Tatweer Hackathon 2026 — Environment (Ma Hawa Award)  
 **Basis:** Simulation across 20 real Al Dhafra coordinates using 2025 ERA5 climate and CAMS dust data (175,200 hourly records).
 
